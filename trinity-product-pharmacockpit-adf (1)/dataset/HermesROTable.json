@@ -1,0 +1,26 @@
+{
+	"name": "HermesROTable",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "HermesRO",
+			"type": "LinkedServiceReference"
+		},
+		"parameters": {
+			"kv_sql_connection_secret_name": {
+				"type": "string"
+			},
+			"dstTable": {
+				"type": "string"
+			}
+		},
+		"annotations": [],
+		"type": "SqlServerTable",
+		"schema": [],
+		"typeProperties": {
+			"table": {
+				"value": "@dataset().dstTable",
+				"type": "Expression"
+			}
+		}
+	}
+}

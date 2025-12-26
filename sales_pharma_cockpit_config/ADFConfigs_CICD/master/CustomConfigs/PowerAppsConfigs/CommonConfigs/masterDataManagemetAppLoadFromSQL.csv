@@ -1,0 +1,3 @@
+schemaName,tableName,mergeAttributes,powerAppArea
+mart,execrelatedproduct,ProductId,PRODUCTMAPPING
+mart,relatedcustomer,CustomerId,CUSTOMERMAPPING

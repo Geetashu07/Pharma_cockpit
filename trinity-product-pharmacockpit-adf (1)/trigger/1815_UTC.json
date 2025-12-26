@@ -1,0 +1,41 @@
+{
+	"name": "1815_UTC",
+	"properties": {
+		"description": "Newspage_PH (AU)",
+		"annotations": [
+			"PROD"
+		],
+		"runtimeState": "Started",
+		"pipelines": [
+			{
+				"pipelineReference": {
+					"referenceName": "ArchiveNewspage",
+					"type": "PipelineReference"
+				},
+				"parameters": {
+					"p_cluster_id": "0115-122858-link915",
+					"p_countries": "('AU')",
+					"p_channel": "PH",
+					"p_uat": false
+				}
+			}
+		],
+		"type": "ScheduleTrigger",
+		"typeProperties": {
+			"recurrence": {
+				"frequency": "Day",
+				"interval": 1,
+				"startTime": "2024-10-18T13:49:00Z",
+				"timeZone": "UTC",
+				"schedule": {
+					"minutes": [
+						15
+					],
+					"hours": [
+						18
+					]
+				}
+			}
+		}
+	}
+}

@@ -1,0 +1,2169 @@
+raw:
+  read_strategy:
+    name: autoloader
+    # cloudFiles options
+    # https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/options
+    autoloader_options:
+      cloudFiles.format: csv
+      cloudFiles.includeExistingFiles: "true"
+      cloudFiles.partitionColumns: "tenant_id,month_id,date_id"
+    file_format_options:
+      delimiter: "|"
+      header: "true"
+      inferSchema: "true"
+      dateFormat: yyyy-MM-dd
+    write_options:
+      mergeSchema: "true" 
+  entities:
+    RB01_CUSTOMER:
+      primary_keys:
+        - CompanyCode
+        - CustomerCode
+      columns:
+        - name: CompanyCode
+        - name: CustomerCode
+        - name: CustomerDesc
+        - name: TelephoneNumber
+        - name: PoC
+        - name: Address
+        - name: PostalCode
+        - name: City
+        - name: SubArea
+        - name: Area
+        - name: AreaGroup
+        - name: CountryCode
+        - name: CountryDesc
+        - name: CustomerStatus
+        - name: AccHierLevel1
+        - name: AccHierLevel1Desc
+        - name: CustomerCreationDate
+        - name: HQDefine1
+        - name: HQDefine2
+        - name: HQDefine3
+        - name: HQDefine4
+        - name: HQDefine5
+    RB01_PARTNERPOS:
+      primary_keys:
+        - CompanyCode
+        - PartnerCode
+        - POSCode
+        - SalesRepCode
+      columns:
+        - name: CompanyCode
+        - name: PartnerCode
+        - name: POSCode
+        - name: POSDesc
+        - name: BusinessName
+        - name: Address
+        - name: City
+        - name: District
+        - name: Country
+        - name: POSStatus
+        - name: VATCode
+        - name: Telephone
+        - name: POSCreationDate
+        - name: NeighborhoodName
+        - name: GovName
+        - name: State
+        - name: DistributorChannel
+        - name: POSType
+        - name: SalesRepCode
+        - name: SalesRepType
+        - name: VisitCycleCode
+        - name: SalesRepStatus
+        - name: VisionStoreFlag
+        - name: SalesRepName
+        - name: KeyAccRegGroup
+        - name: KeyAccCode
+        - name: KeyAccDesc
+        - name: OldPOSCode
+        - name: Latitude
+        - name: Longitude
+        - name: UserDefine1
+        - name: UserDefine2
+        - name: UserDefine3
+        - name: UserDefine4
+        - name: UserDefine5
+        - name: HQDefine1
+        - name: HQDefine2
+        - name: HQDefine3
+        - name: HQDefine4
+        - name: HQDefine5
+        - name: Geography
+        - name: PostalCode
+        - name: VillageCode
+        - name: Attribute1
+        - name: Attribute2
+        - name: Attribute3
+        - name: Attribute4
+        - name: MSLCode
+        - name: MSLDesc
+        - name: Txt1
+        - name: Txt2
+        - name: Txt3
+        - name: Txt4
+        - name: Txt5
+        - name: Decimal1
+        - name: Decimal2
+        - name: Decimal3
+        - name: Decimal4
+        - name: Decimal5
+    RB01_PRODUCT:
+      primary_keys:
+        - CompanyCode
+        - ProductCode
+      columns:
+        - name: CompanyCode
+        - name: ProductCode
+        - name: ProductDesc
+        - name: ProductTypeCode
+        - name: ProductTypeDesc
+        - name: ProductGroup
+        - name: BrandHierLevel1Code
+        - name: BrandHierLevel1Desc
+        - name: BrandHierLevel2Code
+        - name: BrandHierLevel2Desc
+        - name: BrandHierLevel3Code
+        - name: BrandHierLevel3Desc
+        - name: BrandHierLevel4Code
+        - name: BrandHierLevel4Desc
+        - name: BrandHierLevel5Code
+        - name: BrandHierLevel5Desc
+        - name: BrandHierLevel6Code
+        - name: BrandHierLevel6Desc
+        - name: BrandHierLevel7Code
+        - name: BrandHierLevel7Desc
+        - name: BrandHierLevel8Code
+        - name: BrandHierLevel8Desc
+        - name: BrandHierLevel9Code
+        - name: BrandHierLevel9Desc
+        - name: UomCode
+        - name: ProductStatus
+        - name: UomLevel
+        - name: GrossWeightQty
+        - name: WeightUnitQty
+        - name: NetWeightQty
+        - name: EANUPCCode
+    RB01_SALESMAN:
+      primary_keys:
+        - CompanyCode
+        - PartnerCode
+        - SalesRepCode
+      columns:
+        - name: CompanyCode
+        - name: PartnerCode
+        - name: PartnerName
+        - name: SalesRepCode
+        - name: SalesRepName
+        - name: SalesRepType
+        - name: SalesmanStatus
+        - name: VanCode
+        - name: WarehouseCode
+        - name: BranchCode
+        - name: OldSalesRepCode
+    RB01_VISITEXEC:
+      primary_keys:
+        - CompanyCode
+        - PartnerCode
+        - VisitKey
+      columns:
+        - name: CompanyCode
+        - name: PartnerCode
+        - name: SalesRepCode
+        - name: TruckCode
+        - name: CustomerCode
+        - name: VisitDate
+        - name: VisitKey
+        - name: VisitStatus
+        - name: VisitCycleCode
+        - name: TimeIn
+        - name: TimeOut
+        - name: ReasonCode
+        - name: ReasonDesc
+        - name: TimeInLatitude
+        - name: TimeInLongitude
+    RB01_VISITPLAN:
+      primary_keys:
+        - CompanyCode
+        - PartnerCode
+        - SalesRepCode
+        - CustomerCode
+        - VisitDate
+      columns:
+        - name: CompanyCode
+        - name: PartnerCode
+        - name: SalesRepCode
+        - name: CustomerCode
+        - name: VisitDate
+        - name: VisitCycleCode
+        - name: VisitCycleDesc
+        - name: VisitCycleType
+    RB01_WAREHOUSE:
+      primary_keys:
+        - CompanyCode
+        - PartnerCode
+        - WarehouseCode
+      columns:
+        - name: CompanyCode
+        - name: PartnerCode
+        - name: WarehouseCode
+        - name: WarehouseDesc
+    RB02_DCCDTL:
+      primary_keys:
+        - CompanyCode
+        - TxnKey
+        - QuesCd
+        - SubCd
+        - AnsCd
+      columns:
+        - name: CompanyCode
+        - name: VisitID
+        - name: TxnKey
+        - name: QuesCd
+        - name: GrpCd
+        - name: SubCd
+        - name: AnsCd
+        - name: Pic
+        - name: Rmk
+        - name: Rsn
+        - name: CreateDt
+        - name: Txt1
+        - name: Txt2
+        - name: Txt3
+        - name: Txt4
+        - name: Txt5
+        - name: Decimal1
+        - name: Decimal2
+        - name: Decimal3
+        - name: Decimal4
+        - name: Decimal5
+        - name: TrxKey
+    RB02_DCCHDR:
+      primary_keys:
+        - CompanyCode
+        - TxnKey
+        - QuesCd
+        - SubCd
+      columns:
+        - name: CompanyCode
+        - name: PartnerCode
+        - name: PartnerName
+        - name: SalesRepCode
+        - name: SalesRepName
+        - name: POSCode
+        - name: POSName
+        - name: VisitID
+        - name: TrxNo
+        - name: TxnKey
+        - name: TrxDt
+        - name: TrxSts
+        - name: SrvyCd
+        - name: SrvyDesc
+        - name: SrvyType
+        - name: EfftStrtDt
+        - name: EfftEndDt
+        - name: UsgTyp
+        - name: Mandtry
+        - name: QuesCd
+        - name: QuesDesc
+        - name: AnsType
+        - name: AnsFrmt
+        - name: MinVal
+        - name: MaxVal
+        - name: GrpCd
+        - name: GrpDesc
+        - name: SubTyp
+        - name: SubCd
+        - name: SubDesc
+        - name: SubSeq
+        - name: Txt1
+        - name: Txt2
+        - name: Txt3
+        - name: Txt4
+        - name: Txt5
+        - name: Decimal1
+        - name: Decimal2
+        - name: Decimal3
+        - name: Decimal4
+        - name: Decimal5
+        - name: TrxKey
+    RB02_GEOTREE:
+      primary_keys:
+        - CompanyCode
+        - NodeId
+        - POSCode
+      columns:
+        - name: CompanyCode
+        - name: TreeId
+        - name: NodeId
+        - name: LevelNo
+        - name: PnodeId
+        - name: NodeDesc
+        - name: SalesOfficeCd
+        - name: CreateDate
+        - name: POSCode
+        - name: Txt1
+        - name: Txt2
+        - name: Txt3
+        - name: Txt4
+        - name: Txt5
+        - name: Decimal1
+        - name: Decimal2
+        - name: Decimal3
+        - name: Decimal4
+        - name: Decimal5
+    RB02_MERCACTV:
+      primary_keys:
+        - CompanyCode
+        - PartnerCode
+        - SalesRepCode
+        - POSCode
+        - ActivityCode
+        - ActivityDte
+        - LocCode
+        - CatCode
+      columns:
+        - name: CompanyCode
+        - name: PartnerCode
+        - name: PartnerName
+        - name: SalesRepCode
+        - name: SalesRepName
+        - name: RACode
+        - name: ActivityDte
+        - name: ActivityCode
+        - name: ActivityType
+        - name: POSCode
+        - name: POSName
+        - name: LocCode
+        - name: CatCode
+        - name: VisitFrq
+        - name: SeqNo
+        - name: Status
+        - name: TImeAct
+        - name: TimeActAcc
+        - name: Remark
+        - name: TxnType
+        - name: WeekMth
+        - name: Txt1
+        - name: Txt2
+        - name: Txt3
+        - name: Txt4
+        - name: Txt5
+        - name: Decimal1
+        - name: Decimal2
+        - name: Decimal3
+        - name: Decimal4
+        - name: Decimal5
+    RB02_MERCHDTL_DC:
+      primary_keys:
+        - CompanyCode
+        - TxnKey
+        - PrdCode
+      columns:
+        - name: CompanyCode
+        - name: TxnKey
+        - name: TxnCode
+        - name: TxnDesc
+        - name: Value
+        - name: LocCode
+        - name: LocName
+        - name: PrdType
+        - name: PrdCode
+        - name: DistStatus
+        - name: RsnCd
+        - name: Txt1
+        - name: Txt2
+        - name: Txt3
+        - name: Txt4
+        - name: Txt5
+        - name: Txt6
+        - name: Decimal1
+        - name: Decimal2
+        - name: Decimal3
+        - name: Decimal4
+        - name: PicIndex
+        - name: PicName
+        - name: Remark
+        - name: CompInd
+        - name: PhotoStatus
+        - name: Display
+        - name: Brand
+        - name: SubBrand
+        - name: KPIStartDate
+        - name: KPIEndDate
+        - name: AuditPrc
+        - name: RetailPrc
+        - name: MinPrc
+        - name: MaxPrc
+        - name: StrtDt
+        - name: EndDt
+        - name: OOS
+        - name: MerchCode
+        - name: Decimal5
+    RB02_MERCHDTL_DMI:
+      primary_keys:
+        - CompanyCode
+        - TxnKey
+        - PrdCode
+        - LocCode
+        - SubLoc
+      columns:
+        - name: CompanyCode
+        - name: TxnKey
+        - name: TxnCode
+        - name: MercGrpCode
+        - name: LocCode
+        - name: LocName
+        - name: SubLoc
+        - name: PrdCode
+        - name: MSL
+        - name: Facing
+        - name: SOF
+        - name: SOS
+        - name: Txt1
+        - name: Txt2
+        - name: Txt3
+        - name: Txt4
+        - name: Txt5
+        - name: Txt6
+        - name: Decimal1
+        - name: Decimal2
+        - name: Decimal3
+        - name: Decimal4
+    RB02_MERCHDTL_FA:
+      primary_keys:
+        - CompanyCode
+        - TxnKey
+        - TxnCode
+        - LocCode
+      columns:
+        - name: CompanyCode
+        - name: TxnKey
+        - name: TxnCode
+        - name: TxnDesc
+        - name: Brand
+        - name: Value
+        - name: LocCode
+        - name: LocName
+        - name: Txt1
+        - name: Txt2
+        - name: Txt3
+        - name: Txt4
+        - name: Txt5
+        - name: Txt6
+        - name: Decimal1
+        - name: Decimal2
+        - name: Decimal3
+        - name: Decimal4
+    RB02_MERCHDTL_PA:
+      primary_keys:
+        - CompanyCode
+        - TxnKey
+        - TxnCode
+        - LocCode
+      columns:
+        - name: CompanyCode
+        - name: TxnKey
+        - name: TxnCode
+        - name: TxnDesc
+        - name: Value
+        - name: LocCode
+        - name: LocName
+        - name: PrdType
+        - name: PrdCode
+        - name: AuditPrc
+        - name: RetailPrc
+        - name: MinPrc
+        - name: MaxPrc
+        - name: TXT1
+        - name: TXT2
+        - name: TXT3
+        - name: TXT4
+        - name: TXT5
+        - name: TXT6
+        - name: Decimal1
+        - name: Decimal2
+        - name: Decimal3
+        - name: Decimal4
+    RB02_MERCHHDR_DC:
+      primary_keys:
+        - CompanyCode
+        - TxnKey
+      columns:
+        - name: CompanyCode
+        - name: PartnerCode
+        - name: PartnerName
+        - name: SalesRepCode
+        - name: SalesRepName
+        - name: POSCode
+        - name: POSName
+        - name: UserID
+        - name: TreeID
+        - name: NodeID
+        - name: TxnKey
+        - name: TrxNo
+        - name: TrxStatus
+        - name: TrxDate
+        - name: TrxTimestamp
+        - name: Rexcode
+        - name: VisitKey
+        - name: VisitCycleCode
+        - name: TimeIn
+        - name: TimeOut
+        - name: Txt1
+        - name: Txt2
+        - name: Txt3
+        - name: Txt4
+        - name: Txt5
+        - name: Txt6
+        - name: Decimal1
+        - name: Decimal2
+        - name: Decimal3
+        - name: Decimal4
+        - name: LocCode
+        - name: CatCode
+        - name: PlayBkCd
+        - name: PlayBkDesc
+        - name: PlayBkType
+        - name: PlayBkCat
+        - name: MerchCode
+        - name: Decimal5
+    RB02_MERCHHDR_DMI:
+      primary_keys:
+        - CompanyCode
+        - TxnKey
+      columns:
+        - name: CompanyCode
+        - name: PartnerCode
+        - name: PartnerName
+        - name: SalesRepCode
+        - name: SalesRepName
+        - name: POSCode
+        - name: POSName
+        - name: UserID
+        - name: TreeID
+        - name: NodeID
+        - name: TxnKey
+        - name: TrxNo
+        - name: TrxStatus
+        - name: TrxDate
+        - name: TrxTimestamp
+        - name: Rexcode
+        - name: VisitKey
+        - name: VisitCycleCode
+        - name: TimeIn
+        - name: TimeOut
+        - name: Txt1
+        - name: Txt2
+        - name: Txt3
+        - name: Txt4
+        - name: Txt5
+        - name: Txt6
+        - name: Decimal1
+        - name: Decimal2
+        - name: Decimal3
+        - name: Decimal4
+    RB02_MERCHHDR_FA:
+      primary_keys:
+        - CompanyCode
+        - TxnKey
+      columns:
+        - name: CompanyCode
+        - name: PartnerCode
+        - name: PartnerName
+        - name: SalesRepCode
+        - name: SalesRepName
+        - name: POSCode
+        - name: POSName
+        - name: UserID
+        - name: TreeID
+        - name: NodeID
+        - name: TxnKey
+        - name: TrxNo
+        - name: TrxStatus
+        - name: TrxDate
+        - name: TrxTimestamp
+        - name: Rexcode
+        - name: VisitKey
+        - name: VisitCycleCode
+        - name: TimeIn
+        - name: TimeOut
+        - name: Txt1
+        - name: Txt2
+        - name: Txt3
+        - name: Txt4
+        - name: Txt5
+        - name: Txt6
+        - name: Decimal1
+        - name: Decimal2
+        - name: Decimal3
+        - name: Decimal4
+    RB02_MERCHHDR_PA:
+      primary_keys:
+        - CompanyCode
+        - TxnKey
+      columns:
+        - name: CompanyCode
+        - name: PartnerCode
+        - name: PartnerName
+        - name: SalesRepCode
+        - name: SalesRepName
+        - name: POSCode
+        - name: POSName
+        - name: UserID
+        - name: TreeID
+        - name: NodeID
+        - name: TxnKey
+        - name: TrxNo
+        - name: TrxStatus
+        - name: TrxDate
+        - name: TrxTimestamp
+        - name: Rexcode
+        - name: VisitKey
+        - name: VisitCycleCode
+        - name: TimeIn
+        - name: TimeOut
+        - name: Txt1
+        - name: Txt2
+        - name: Txt3
+        - name: Txt4
+        - name: Txt5
+        - name: Txt6
+        - name: Decimal1
+        - name: Decimal2
+        - name: Decimal3
+        - name: Decimal4
+    RB02_VS:
+      primary_keys:
+        - CompanyCode
+        - TrxNo
+        - LineCD
+      columns:
+        - name: CompanyCode
+        - name: PartnerCode
+        - name: PartnerName
+        - name: SalesRepCode
+        - name: SalesRepName
+        - name: SalesRepType
+        - name: POSCode
+        - name: POSName
+        - name: VSScoreCode
+        - name: VSScoreDesc
+        - name: VSType
+        - name: TrxNo
+        - name: LineCD
+        - name: SeqNo
+        - name: Category
+        - name: Brand
+        - name: VSKPI
+        - name: VSScore
+        - name: MSLInd
+        - name: Measurement
+        - name: TargetKPI
+        - name: TargetOperand
+        - name: OwnPrd
+        - name: CompPrd
+        - name: VSStartYear
+        - name: VSStartMth
+        - name: VSEndYear
+        - name: VSEndMth
+        - name: Status
+        - name: Version
+        - name: VisitCycleCode
+        - name: VisitDate
+        - name: TargetScore
+        - name: AchievedScore
+        - name: AchievedPercentage
+        - name: VSYear
+        - name: VSMonth
+        - name: VSWeek
+        - name: VSQuarter
+        - name: VSCode
+        - name: Txt1
+        - name: Txt2
+        - name: Txt3
+        - name: Txt4
+        - name: Txt5
+        - name: Txt6
+        - name: Decimal1
+        - name: Decimal2
+        - name: Decimal3
+        - name: Decimal4
+        - name: Decimal5
+bronze:
+  write_strategy:
+    name: delta
+    mode: merge
+    table_type: external
+
+  dedup_strategy:
+    name: primary
+    order:
+      - trinity_raw_file_name
+
+  entities:
+    rb01_customer:
+      primary_keys:
+        - CompanyCode
+        - CustomerCode
+      columns:
+        - name: CompanyCode
+        - name: CustomerCode
+        - name: CustomerDesc
+        - name: TelephoneNumber
+        - name: PoC
+        - name: Address
+        - name: PostalCode
+        - name: City
+        - name: SubArea
+        - name: Area
+        - name: AreaGroup
+        - name: CountryCode
+        - name: CountryDesc
+        - name: CustomerStatus
+        - name: AccHierLevel1
+        - name: AccHierLevel1Desc
+        - name: CustomerCreationDate
+        - name: HQDefine1
+        - name: HQDefine2
+        - name: HQDefine3
+        - name: HQDefine4
+        - name: HQDefine5
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: RB01_CUSTOMER
+    rb01_partnerpos:
+      primary_keys:
+        - CompanyCode
+        - PartnerCode
+        - POSCode
+        - SalesRepCode
+        - date_id
+      columns:
+        - name: CompanyCode
+        - name: PartnerCode
+        - name: POSCode
+        - name: POSDesc
+        - name: BusinessName
+        - name: Address
+        - name: City
+        - name: District
+        - name: Country
+        - name: POSStatus
+        - name: VATCode
+        - name: Telephone
+        - name: POSCreationDate
+        - name: NeighborhoodName
+        - name: GovName
+        - name: State
+        - name: DistributorChannel
+        - name: POSType
+        - name: SalesRepCode
+        - name: SalesRepType
+        - name: VisitCycleCode
+        - name: SalesRepStatus
+        - name: VisionStoreFlag
+        - name: SalesRepName
+        - name: KeyAccRegGroup
+        - name: KeyAccCode
+        - name: KeyAccDesc
+        - name: OldPOSCode
+        - name: Latitude
+        - name: Longitude
+        - name: UserDefine1
+        - name: UserDefine2
+        - name: UserDefine3
+        - name: UserDefine4
+        - name: UserDefine5
+        - name: HQDefine1
+        - name: HQDefine2
+        - name: HQDefine3
+        - name: HQDefine4
+        - name: HQDefine5
+        - name: Geography
+        - name: PostalCode
+        - name: VillageCode
+        - name: Attribute1
+        - name: Attribute2
+        - name: Attribute3
+        - name: Attribute4
+        - name: MSLCode
+        - name: MSLDesc
+        - name: Txt1
+        - name: Txt2
+        - name: Txt3
+        - name: Txt4
+        - name: Txt5
+        - name: Decimal1
+        - name: Decimal2
+        - name: Decimal3
+        - name: Decimal4
+        - name: Decimal5
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: RB01_PARTNERPOS
+    rb01_product:
+      primary_keys:
+        - CompanyCode
+        - ProductCode
+      columns:
+        - name: CompanyCode
+        - name: ProductCode
+        - name: ProductDesc
+        - name: ProductTypeCode
+        - name: ProductTypeDesc
+        - name: ProductGroup
+        - name: BrandHierLevel1Code
+        - name: BrandHierLevel1Desc
+        - name: BrandHierLevel2Code
+        - name: BrandHierLevel2Desc
+        - name: BrandHierLevel3Code
+        - name: BrandHierLevel3Desc
+        - name: BrandHierLevel4Code
+        - name: BrandHierLevel4Desc
+        - name: BrandHierLevel5Code
+        - name: BrandHierLevel5Desc
+        - name: BrandHierLevel6Code
+        - name: BrandHierLevel6Desc
+        - name: BrandHierLevel7Code
+        - name: BrandHierLevel7Desc
+        - name: BrandHierLevel8Code
+        - name: BrandHierLevel8Desc
+        - name: BrandHierLevel9Code
+        - name: BrandHierLevel9Desc
+        - name: UomCode
+        - name: ProductStatus
+        - name: UomLevel
+        - name: GrossWeightQty
+        - name: WeightUnitQty
+        - name: NetWeightQty
+        - name: EANUPCCode
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: RB01_PRODUCT
+    rb01_salesman:
+      primary_keys:
+        - CompanyCode
+        - PartnerCode
+        - SalesRepCode
+        - date_id
+      columns:
+        - name: CompanyCode
+        - name: PartnerCode
+        - name: PartnerName
+        - name: SalesRepCode
+        - name: SalesRepName
+        - name: SalesRepType
+        - name: SalesmanStatus
+        - name: VanCode
+        - name: WarehouseCode
+        - name: BranchCode
+        - name: OldSalesRepCode
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: RB01_SALESMAN
+    rb01_visitexec:
+      primary_keys:
+        - CompanyCode
+        - PartnerCode
+        - VisitKey
+      columns:
+        - name: CompanyCode
+        - name: PartnerCode
+        - name: SalesRepCode
+        - name: TruckCode
+        - name: CustomerCode
+        - name: VisitDate
+        - name: VisitKey
+        - name: VisitStatus
+        - name: VisitCycleCode
+        - name: TimeIn
+        - name: TimeOut
+        - name: ReasonCode
+        - name: ReasonDesc
+        - name: TimeInLatitude
+        - name: TimeInLongitude
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: RB01_VISITEXEC
+    rb01_visitplan:
+      primary_keys:
+        - CompanyCode
+        - SalesRepCode
+        - VisitCycleDesc
+      columns:
+        - name: CompanyCode
+        - name: PartnerCode
+        - name: SalesRepCode
+        - name: CustomerCode
+        - name: VisitDate
+        - name: VisitCycleCode
+        - name: VisitCycleDesc
+        - name: VisitCycleType
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: RB01_VISITPLAN
+    rb01_warehouse:
+      primary_keys:
+        - CompanyCode
+        - PartnerCode
+        - WarehouseCode
+      columns:
+        - name: CompanyCode
+        - name: PartnerCode
+        - name: WarehouseCode
+        - name: WarehouseDesc
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: RB01_WAREHOUSE
+    rb02_dccdtl:
+      primary_keys:
+        - CompanyCode
+        - TxnKey
+        - QuesCd
+        - SubCd
+        - AnsCd
+      columns:
+        - name: CompanyCode
+        - name: VisitID
+        - name: TxnKey
+        - name: QuesCd
+        - name: GrpCd
+        - name: SubCd
+        - name: AnsCd
+        - name: Pic
+        - name: Rmk
+        - name: Rsn
+        - name: CreateDt
+        - name: Txt1
+        - name: Txt2
+        - name: Txt3
+        - name: Txt4
+        - name: Txt5
+        - name: Decimal1
+        - name: Decimal2
+        - name: Decimal3
+        - name: Decimal4
+        - name: Decimal5
+        - name: TrxKey
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: RB02_DCCDTL
+    rb02_dcchdr:
+      primary_keys:
+        - CompanyCode
+        - TxnKey
+        - QuesCd
+        - SubCd
+      columns:
+        - name: CompanyCode
+        - name: PartnerCode
+        - name: PartnerName
+        - name: SalesRepCode
+        - name: SalesRepName
+        - name: POSCode
+        - name: POSName
+        - name: VisitID
+        - name: TrxNo
+        - name: TxnKey
+        - name: TrxDt
+        - name: TrxSts
+        - name: SrvyCd
+        - name: SrvyDesc
+        - name: SrvyType
+        - name: EfftStrtDt
+        - name: EfftEndDt
+        - name: UsgTyp
+        - name: Mandtry
+        - name: QuesCd
+        - name: QuesDesc
+        - name: AnsType
+        - name: AnsFrmt
+        - name: MinVal
+        - name: MaxVal
+        - name: GrpCd
+        - name: GrpDesc
+        - name: SubTyp
+        - name: SubCd
+        - name: SubDesc
+        - name: SubSeq
+        - name: Txt1
+        - name: Txt2
+        - name: Txt3
+        - name: Txt4
+        - name: Txt5
+        - name: Decimal1
+        - name: Decimal2
+        - name: Decimal3
+        - name: Decimal4
+        - name: Decimal5
+        - name: TrxKey
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: RB02_DCCHDR
+    rb02_geotree:
+      primary_keys:
+        - CompanyCode
+        - NodeId
+        - POSCode
+        - date_id
+      columns:
+        - name: CompanyCode
+        - name: TreeId
+        - name: NodeId
+        - name: LevelNo
+        - name: PnodeId
+        - name: NodeDesc
+        - name: SalesOfficeCd
+        - name: CreateDate
+        - name: POSCode
+        - name: Txt1
+        - name: Txt2
+        - name: Txt3
+        - name: Txt4
+        - name: Txt5
+        - name: Decimal1
+        - name: Decimal2
+        - name: Decimal3
+        - name: Decimal4
+        - name: Decimal5
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: RB02_GEOTREE
+    rb02_mercactv:
+      primary_keys:
+        - CompanyCode
+        - PartnerCode
+        - SalesRepCode
+        - POSCode
+        - ActivityCode
+        - ActivityDte
+        - LocCode
+        - CatCode
+      columns:
+        - name: CompanyCode
+        - name: PartnerCode
+        - name: PartnerName
+        - name: SalesRepCode
+        - name: SalesRepName
+        - name: RACode
+        - name: ActivityDte
+        - name: ActivityCode
+        - name: ActivityType
+        - name: POSCode
+        - name: POSName
+        - name: LocCode
+        - name: CatCode
+        - name: VisitFrq
+        - name: SeqNo
+        - name: Status
+        - name: TImeAct
+        - name: TimeActAcc
+        - name: Remark
+        - name: TxnType
+        - name: WeekMth
+        - name: Txt1
+        - name: Txt2
+        - name: Txt3
+        - name: Txt4
+        - name: Txt5
+        - name: Decimal1
+        - name: Decimal2
+        - name: Decimal3
+        - name: Decimal4
+        - name: Decimal5
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: RB02_MERCACTV
+    rb02_merchdtl_dc:
+      primary_keys:
+        - CompanyCode
+        - TxnKey
+        - PrdCode
+      columns:
+        - name: CompanyCode
+        - name: TxnKey
+        - name: TxnCode
+        - name: TxnDesc
+        - name: Value
+        - name: LocCode
+        - name: LocName
+        - name: PrdType
+        - name: PrdCode
+        - name: DistStatus
+        - name: RsnCd
+        - name: Txt1
+        - name: Txt2
+        - name: Txt3
+        - name: Txt4
+        - name: Txt5
+        - name: Txt6
+        - name: Decimal1
+        - name: Decimal2
+        - name: Decimal3
+        - name: Decimal4
+        - name: PicIndex
+        - name: PicName
+        - name: Remark
+        - name: CompInd
+        - name: PhotoStatus
+        - name: Display
+        - name: Brand
+        - name: SubBrand
+        - name: KPIStartDate
+        - name: KPIEndDate
+        - name: AuditPrc
+        - name: RetailPrc
+        - name: MinPrc
+        - name: MaxPrc
+        - name: StrtDt
+        - name: EndDt
+        - name: OOS
+        - name: MerchCode
+        - name: Decimal5
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: RB02_MERCHDTL_DC
+    rb02_merchdtl_dmi:
+      primary_keys:
+        - CompanyCode
+        - TxnKey
+        - PrdCode
+        - LocCode
+        - SubLoc
+      columns:
+        - name: CompanyCode
+        - name: TxnKey
+        - name: TxnCode
+        - name: MercGrpCode
+        - name: LocCode
+        - name: LocName
+        - name: SubLoc
+        - name: PrdCode
+        - name: MSL
+        - name: Facing
+        - name: SOF
+        - name: SOS
+        - name: Txt1
+        - name: Txt2
+        - name: Txt3
+        - name: Txt4
+        - name: Txt5
+        - name: Txt6
+        - name: Decimal1
+        - name: Decimal2
+        - name: Decimal3
+        - name: Decimal4
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: RB02_MERCHDTL_DMI
+    rb02_merchdtl_fa:
+      primary_keys:
+        - CompanyCode
+        - TxnKey
+        - TxnCode
+        - LocCode
+      columns:
+        - name: CompanyCode
+        - name: TxnKey
+        - name: TxnCode
+        - name: TxnDesc
+        - name: Brand
+        - name: Value
+        - name: LocCode
+        - name: LocName
+        - name: Txt1
+        - name: Txt2
+        - name: Txt3
+        - name: Txt4
+        - name: Txt5
+        - name: Txt6
+        - name: Decimal1
+        - name: Decimal2
+        - name: Decimal3
+        - name: Decimal4
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: RB02_MERCHDTL_FA
+    rb02_merchdtl_pa:
+      primary_keys:
+        - CompanyCode
+        - TxnKey
+        - TxnCode
+        - LocCode
+      columns:
+        - name: CompanyCode
+        - name: TxnKey
+        - name: TxnCode
+        - name: TxnDesc
+        - name: Value
+        - name: LocCode
+        - name: LocName
+        - name: PrdType
+        - name: PrdCode
+        - name: AuditPrc
+        - name: RetailPrc
+        - name: MinPrc
+        - name: MaxPrc
+        - name: TXT1
+        - name: TXT2
+        - name: TXT3
+        - name: TXT4
+        - name: TXT5
+        - name: TXT6
+        - name: Decimal1
+        - name: Decimal2
+        - name: Decimal3
+        - name: Decimal4
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: RB02_MERCHDTL_PA
+    rb02_merchhdr_dc:
+      primary_keys:
+        - CompanyCode
+        - TxnKey
+      columns:
+        - name: CompanyCode
+        - name: PartnerCode
+        - name: PartnerName
+        - name: SalesRepCode
+        - name: SalesRepName
+        - name: POSCode
+        - name: POSName
+        - name: UserID
+        - name: TreeID
+        - name: NodeID
+        - name: TxnKey
+        - name: TrxNo
+        - name: TrxStatus
+        - name: TrxDate
+        - name: TrxTimestamp
+        - name: Rexcode
+        - name: VisitKey
+        - name: VisitCycleCode
+        - name: TimeIn
+        - name: TimeOut
+        - name: Txt1
+        - name: Txt2
+        - name: Txt3
+        - name: Txt4
+        - name: Txt5
+        - name: Txt6
+        - name: Decimal1
+        - name: Decimal2
+        - name: Decimal3
+        - name: Decimal4
+        - name: LocCode
+        - name: CatCode
+        - name: PlayBkCd
+        - name: PlayBkDesc
+        - name: PlayBkType
+        - name: PlayBkCat
+        - name: MerchCode
+        - name: Decimal5
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: RB02_MERCHHDR_DC
+    rb02_merchhdr_dmi:
+      primary_keys:
+        - CompanyCode
+        - TxnKey
+      columns:
+        - name: CompanyCode
+        - name: PartnerCode
+        - name: PartnerName
+        - name: SalesRepCode
+        - name: SalesRepName
+        - name: POSCode
+        - name: POSName
+        - name: UserID
+        - name: TreeID
+        - name: NodeID
+        - name: TxnKey
+        - name: TrxNo
+        - name: TrxStatus
+        - name: TrxDate
+        - name: TrxTimestamp
+        - name: Rexcode
+        - name: VisitKey
+        - name: VisitCycleCode
+        - name: TimeIn
+        - name: TimeOut
+        - name: Txt1
+        - name: Txt2
+        - name: Txt3
+        - name: Txt4
+        - name: Txt5
+        - name: Txt6
+        - name: Decimal1
+        - name: Decimal2
+        - name: Decimal3
+        - name: Decimal4
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: RB02_MERCHHDR_DMI
+    rb02_merchhdr_fa:
+      primary_keys:
+        - CompanyCode
+        - TxnKey
+      columns:
+        - name: CompanyCode
+        - name: PartnerCode
+        - name: PartnerName
+        - name: SalesRepCode
+        - name: SalesRepName
+        - name: POSCode
+        - name: POSName
+        - name: UserID
+        - name: TreeID
+        - name: NodeID
+        - name: TxnKey
+        - name: TrxNo
+        - name: TrxStatus
+        - name: TrxDate
+        - name: TrxTimestamp
+        - name: Rexcode
+        - name: VisitKey
+        - name: VisitCycleCode
+        - name: TimeIn
+        - name: TimeOut
+        - name: Txt1
+        - name: Txt2
+        - name: Txt3
+        - name: Txt4
+        - name: Txt5
+        - name: Txt6
+        - name: Decimal1
+        - name: Decimal2
+        - name: Decimal3
+        - name: Decimal4
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: RB02_MERCHHDR_FA
+    rb02_merchhdr_pa:
+      primary_keys:
+        - CompanyCode
+        - TxnKey
+      columns:
+        - name: CompanyCode
+        - name: PartnerCode
+        - name: PartnerName
+        - name: SalesRepCode
+        - name: SalesRepName
+        - name: POSCode
+        - name: POSName
+        - name: UserID
+        - name: TreeID
+        - name: NodeID
+        - name: TxnKey
+        - name: TrxNo
+        - name: TrxStatus
+        - name: TrxDate
+        - name: TrxTimestamp
+        - name: Rexcode
+        - name: VisitKey
+        - name: VisitCycleCode
+        - name: TimeIn
+        - name: TimeOut
+        - name: Txt1
+        - name: Txt2
+        - name: Txt3
+        - name: Txt4
+        - name: Txt5
+        - name: Txt6
+        - name: Decimal1
+        - name: Decimal2
+        - name: Decimal3
+        - name: Decimal4
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: RB02_MERCHHDR_PA
+    rb02_vs:
+      primary_keys:
+        - CompanyCode
+        - TrxNo
+        - LineCD
+      columns:
+        - name: CompanyCode
+        - name: PartnerCode
+        - name: PartnerName
+        - name: SalesRepCode
+        - name: SalesRepName
+        - name: SalesRepType
+        - name: POSCode
+        - name: POSName
+        - name: VSScoreCode
+        - name: VSScoreDesc
+        - name: VSType
+        - name: TrxNo
+        - name: LineCD
+        - name: SeqNo
+        - name: Category
+        - name: Brand
+        - name: VSKPI
+        - name: VSScore
+        - name: MSLInd
+        - name: Measurement
+        - name: TargetKPI
+        - name: TargetOperand
+        - name: OwnPrd
+        - name: CompPrd
+        - name: VSStartYear
+        - name: VSStartMth
+        - name: VSEndYear
+        - name: VSEndMth
+        - name: Status
+        - name: Version
+        - name: VisitCycleCode
+        - name: VisitDate
+        - name: TargetScore
+        - name: AchievedScore
+        - name: AchievedPercentage
+        - name: VSYear
+        - name: VSMonth
+        - name: VSWeek
+        - name: VSQuarter
+        - name: VSCode
+        - name: Txt1
+        - name: Txt2
+        - name: Txt3
+        - name: Txt4
+        - name: Txt5
+        - name: Txt6
+        - name: Decimal1
+        - name: Decimal2
+        - name: Decimal3
+        - name: Decimal4
+        - name: Decimal5
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: RB02_VS
+silver:
+  entities:
+    rb01_partnerpos_history:
+      primary_keys:
+        - semantic_hash
+      columns:
+        - name: semantic_hash
+          column_expression: sha2(concat_ws('|', coalesce(CAST(POSCode AS STRING), ''), coalesce(CAST(CompanyCode AS STRING), ''),coalesce(CAST(POSStatus AS STRING), '')), 256)
+        - name: country_code
+          source_name: CompanyCode
+        - name: partner_code
+          source_name: PartnerCode
+        - name: pos_code
+          source_name: POSCode
+        - name: pos_desc
+          source_name: POSDesc
+        - name: business_name
+          source_name: BusinessName
+        - name: address
+          source_name: Address
+        - name: city
+          source_name: City
+        - name: district
+          source_name: District
+        - name: country
+          source_name: Country
+        - name: pos_status
+          source_name: POSStatus
+        - name: vat_code
+          source_name: VATCode
+        - name: telephone
+          source_name: Telephone
+        - name: pos_creation_date
+          source_name: POSCreationDate
+        - name: neighborhood_name
+          source_name: NeighborhoodName
+        - name: gov_name
+          source_name: GovName
+        - name: state
+          source_name: State
+        - name: distributor_channel
+          source_name: DistributorChannel
+        - name: pos_type
+          source_name: POSType
+        - name: sales_rep_code
+          source_name: SalesRepCode
+        - name: sales_rep_type
+          source_name: SalesRepType
+        - name: visit_cycle_code
+          source_name: VisitCycleCode
+        - name: sales_rep_status
+          source_name: SalesRepStatus
+        - name: vision_store_flag
+          source_name: VisionStoreFlag
+        - name: sales_rep_name
+          source_name: SalesRepName
+        - name: key_acc_reg_group
+          source_name: KeyAccRegGroup
+        - name: key_acc_code
+          source_name: KeyAccCode
+        - name: key_acc_desc
+          source_name: KeyAccDesc
+        - name: old_pos_code
+          source_name: OldPOSCode
+        - name: latitude
+          source_name: Latitude
+        - name: longitude
+          source_name: Longitude
+        - name: user_define1
+          source_name: UserDefine1
+        - name: user_define2
+          source_name: UserDefine2
+        - name: user_define3
+          source_name: UserDefine3
+        - name: user_define4
+          source_name: UserDefine4
+        - name: user_define5
+          source_name: UserDefine5
+        - name: hq_define1
+          source_name: HQDefine1
+        - name: hq_define2
+          source_name: HQDefine2
+        - name: hq_define3
+          source_name: HQDefine3
+        - name: hq_define4
+          source_name: HQDefine4
+        - name: hq_define5
+          source_name: HQDefine5
+        - name: geography
+          source_name: Geography
+        - name: postal_code
+          source_name: PostalCode
+        - name: village_code
+          source_name: VillageCode
+        - name: attribute1
+          source_name: Attribute1
+        - name: attribute2
+          source_name: Attribute2
+        - name: attribute3
+          source_name: Attribute3
+        - name: attribute4
+          source_name: Attribute4
+        - name: msl_code
+          source_name: MSLCode
+        - name: msl_desc
+          source_name: MSLDesc
+        - name: txt1
+          source_name: Txt1
+        - name: txt2
+          source_name: Txt2
+        - name: txt3
+          source_name: Txt3
+        - name: txt4
+          source_name: Txt4
+        - name: txt5
+          source_name: Txt5
+        - name: decimal1
+          source_name: Decimal1
+        - name: decimal2
+          source_name: Decimal2
+        - name: decimal3
+          source_name: Decimal3
+        - name: decimal4
+          source_name: Decimal4
+        - name: decimal5
+          source_name: Decimal5
+        - name: start_date
+          data_type: date
+        - name: end_date
+          data_type: date
+        - name: is_current
+          data_type: boolean
+        - name: is_latest
+          data_type: boolean
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: rb01_partnerpos
+      clustering_columns:
+        - country_code
+        - pos_code
+
+    rb02_geotree_history:
+      primary_key:
+        - semantic_hash
+      columns:
+        - name: semantic_hash
+          column_expression: sha2(concat_ws('|', coalesce(CAST(POSCode AS STRING), ''), coalesce(CAST(CompanyCode AS STRING), ''), coalesce(CAST(NodeId AS STRING), '')), 256)
+        - name: node_id
+          source_name: NodeId
+        - name: pnode_id
+          source_name: PnodeId
+        - name: pos_code
+          source_name: POSCode
+        - name: tree_id
+          source_name: TreeId
+        - name: country_code
+          source_name: CompanyCode
+        - name: start_date
+          data_type: date
+        - name: end_date
+          data_type: date
+        - name: level_no
+          source_name: LevelNo
+        - name: node_desc
+          source_name: NodeDesc
+        - name: sales_office_cd
+          source_name: SalesOfficeCd
+        - name: is_current
+          data_type: boolean
+        - name: is_latest
+          data_type: boolean
+        - name: last_modified_date
+          source_name: LastModifiedDate
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: rb02_geotree
+      clustering_columns:
+        - country_code
+        - node_id
+        - pos_code
+
+    rb01_visitexec:
+      primary_key:
+        - visit_key
+        - comapany_code
+      columns:
+        - name: visit_key
+          source_name: VisitKey
+        - name: visit_date
+          source_name: VisitDate
+        - name: customer_code
+          source_name: CustomerCode
+        - name: sales_rep_code
+          source_name: SalesRepCode
+        - name: country_code
+          source_name: CompanyCode
+        - name: visit_status
+          source_name: VisitStatus
+        - name: time_in
+          source_name: TimeIn
+          data_type: timestamp
+        - name: time_out
+          source_name: TimeOut
+          data_type: timestamp
+        - name: call_duration
+          column_expression: ROUND((TO_UNIX_TIMESTAMP(TimeOut) - TO_UNIX_TIMESTAMP(TimeIn)) / 60)
+        - name: time_in_latitude
+          source_name: TimeInLatitude
+        - name: time_in_longitude
+          source_name: TimeInLongitude
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: rb01_visitexec
+      clustering_columns:
+        - country_code
+        - visit_key
+
+    rb02_merch_dc:
+      primary_key:
+        primary_keys:
+        - country_code
+        - txn_key
+        - prd_code
+      columns:
+        - name: country_code
+          source_name: CompanyCode
+          data_type: string
+        - name: loc_code
+          source_name: LocCode
+          data_type: string
+        - name: node_id
+          source_name: NodeID
+          data_type: string
+        - name: partner_code
+          source_name: PartnerCode
+          data_type: string
+        - name: pos_code
+          source_name: POSCode
+          data_type: string
+        - name: prd_code
+          source_name: PrdCode
+          data_type: string
+        - name: rexcode
+          source_name: Rexcode
+          data_type: string
+        - name: sales_rep_code
+          source_name: SalesRepCode
+          data_type: string
+        - name: tree_id
+          source_name: TreeID
+          data_type: string
+        - name: txn_code
+          source_name: TxnCode
+          data_type: string
+        - name: txn_key
+          source_name: TxnKey
+          data_type: string
+        - name: user_id
+          source_name: UserID
+          data_type: string
+        - name: visit_cycle_code
+          source_name: VisitCycleCode
+          data_type: string
+        - name: visit_key
+          source_name: VisitKey
+          data_type: string
+        - name: trx_date
+          source_name: TrxDate
+          data_type: date
+        - name: trx_timestamp
+          source_name: TrxTimestamp
+          data_type: timestamp
+        - name: time_in
+          source_name: TimeIn
+          data_type: timestamp
+        - name: time_out
+          source_name: TimeOut
+          data_type: timestamp
+        - name: decimal1
+          source_name: Decimal1
+          data_type: string
+        - name: decimal2
+          source_name: Decimal2
+          data_type: string
+        - name: decimal3
+          source_name: Decimal3
+          data_type: string
+        - name: decimal4
+          source_name: Decimal4
+          data_type: string
+        - name: dist_status
+          source_name: DistStatus
+          data_type: string
+        - name: is_msl
+          column_expression: IF(Txt1='Y', True, False)
+          data_type: boolean
+        - name: in_stock
+          column_expression: IF(DistStatus='Y', True, False)
+          data_type: boolean
+        - name: loc_name
+          source_name: LocName
+          data_type: string
+        - name: msl_in_stock
+          column_expression: IF(DistStatus='Y' AND Txt1='Y', True, False)
+          data_type: boolean        
+        - name: partner_name
+          source_name: PartnerName
+          data_type: string
+        - name: pos_name
+          source_name: POSName
+          data_type: string
+        - name: prd_type
+          source_name: PrdType
+          data_type: string
+        - name: rsn_cd
+          source_name: RsnCd
+          data_type: string
+        - name: sales_rep_name
+          source_name: SalesRepName
+          data_type: string
+        - name: trx_no
+          source_name: TrxNo
+          data_type: string
+        - name: trx_status
+          source_name: TrxStatus
+          data_type: string
+        - name: txn_desc
+          source_name: TxnDesc
+          data_type: string
+        - name: txt2
+          source_name: Txt2
+          data_type: string
+        - name: txt3
+          source_name: Txt3
+          data_type: string
+        - name: txt4
+          source_name: Txt4
+          data_type: string
+        - name: txt5
+          source_name: Txt5
+          data_type: string
+        - name: txt6
+          source_name: Txt6
+          data_type: string
+        - name: value
+          source_name: Value
+          data_type: string
+        - name: tenant_id
+          source_name: tenant_id
+        - name: month_id
+          source_name: month_id
+        - name: date_id
+          source_name: date_id
+        - name: trinity_created_at
+          source_name: trinity_created_at
+        - name: trinity_updated_at
+          source_name: trinity_updated_at
+        - name: trinity_raw_file_path
+          source_name: trinity_raw_file_path
+      source_entity: rb02_merchdtl_dc
+      clustering_columns:
+        - country_code
+        - txn_key
+        - visit_key
+        - prd_code
+
+    rb01_customer:
+      primary_key:
+        - customer_code
+        - country_code
+      columns:
+        - name: country_code
+          source_name: CompanyCode
+        - name: customer_code
+          source_name: CustomerCode
+        # - name: country_code -- no data in bronze
+        #   source_name: CountryCode
+        - name: postal_code
+          source_name: PostalCode
+        - name: customer_creation_date
+          source_name: CustomerCreationDate
+          data_type: date
+        - name: telephone_number
+          source_name: TelephoneNumber
+        - name: acc_hier_level1
+          source_name: AccHierLevel1
+        - name: acc_hier_level1_desc
+          source_name: AccHierLevel1Desc
+        - name: address
+          source_name: Address
+        - name: area
+          source_name: Area
+        - name: area_group
+          source_name: AreaGroup
+        - name: city
+          source_name: City
+        - name: country_desc
+          source_name: CountryDesc
+        - name: customer_desc
+          source_name: CustomerDesc
+        - name: customer_status
+          source_name: CustomerStatus
+        - name: hq_define1
+          source_name: HQDefine1
+        - name: hq_define2
+          source_name: HQDefine2
+        - name: hq_define3
+          source_name: HQDefine3
+        - name: hq_define4
+          source_name: HQDefine4
+        - name: hq_define5
+          source_name: HQDefine5
+        - name: po_c
+          source_name: PoC
+        - name: sub_area
+          source_name: SubArea
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+      source_entity: rb01_customer
+      clustering_columns:
+        - country_code
+        - customer_code
+
+    rb01_salesman_history:
+      primary_key:
+        - semantic_hash
+      columns:
+        - name: semantic_hash
+          column_expression: sha2(concat_ws('|', coalesce(CAST(CompanyCode AS STRING), ''), coalesce(CAST(SalesRepCode AS STRING), ''), coalesce(CAST(SalesManStatus AS STRING), ''), coalesce(CAST(SalesRepType AS STRING), '')), 256)
+        - name: branch_code
+          source_name: BranchCode
+        - name: country_code
+          source_name: CompanyCode
+        - name: old_sales_rep_code
+          source_name: OldSalesRepCode
+        - name: partner_code
+          source_name: PartnerCode
+        - name: sales_rep_code
+          source_name: SalesRepCode
+        - name: van_code
+          source_name: VanCode
+        - name: warehouse_code
+          source_name: WarehouseCode
+        - name: start_date
+          data_type: date
+        - name: end_date
+          data_type: date
+        - name: partner_name
+          source_name: PartnerName
+        - name: sales_rep_name
+          source_name: SalesRepName
+        - name: sales_rep_type
+          source_name: SalesRepType
+        - name: salesman_status
+          source_name: SalesmanStatus
+        - name: is_current
+          data_type: boolean
+        - name: is_latest
+          data_type: boolean
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+      source_entity: rb01_salesman
+      clustering_columns:
+        - country_code
+        - sales_rep_code
+
+    rb01_product:
+      primary_key:
+        - product_code
+        - country_code
+      columns:
+        - name: country_code
+          source_name: CompanyCode
+        - name: product_code
+          source_name: ProductCode
+        - name: product_desc
+          source_name: ProductDesc
+        - name: product_type_code
+          source_name: ProductTypeCode
+        - name: product_type_desc
+          source_name: ProductTypeDesc
+        - name: product_group
+          source_name: ProductGroup
+        - name: brand_hier_level1_code
+          source_name: BrandHierLevel1Code
+        - name: brand_hier_level1_desc
+          source_name: BrandHierLevel1Desc
+        - name: brand_hier_level2_code
+          source_name: BrandHierLevel2Code
+        - name: brand_hier_level2_desc
+          source_name: BrandHierLevel2Desc
+        - name: brand_hier_level3_code
+          source_name: BrandHierLevel3Code
+        - name: brand_hier_level3_desc
+          source_name: BrandHierLevel3Desc
+        - name: brand_hier_level4_code
+          source_name: BrandHierLevel4Code
+        - name: brand_hier_level4_desc
+          source_name: BrandHierLevel4Desc
+        - name: brand_hier_level5_code
+          source_name: BrandHierLevel5Code
+        - name: brand_hier_level5_desc
+          source_name: BrandHierLevel5Desc
+        - name: brand_hier_level6_code
+          source_name: BrandHierLevel6Code
+        - name: brand_hier_level6_desc
+          source_name: BrandHierLevel6Desc
+        - name: brand_hier_level7_code
+          source_name: BrandHierLevel7Code
+        - name: brand_hier_level7_desc
+          source_name: BrandHierLevel7Desc
+        - name: brand_hier_level8_code
+          source_name: BrandHierLevel8Code
+        - name: brand_hier_level8_desc
+          source_name: BrandHierLevel8Desc
+        - name: brand_hier_level9_code
+          source_name: BrandHierLevel9Code
+        - name: brand_hier_level9_desc
+          source_name: BrandHierLevel9Desc
+        - name: uom_code
+          source_name: UomCode
+        - name: product_status
+          source_name: ProductStatus
+        - name: uom_level
+          source_name: UomLevel
+        - name: gross_weight_qty
+          source_name: GrossWeightQty
+        - name: weight_unit_qty
+          source_name: WeightUnitQty
+        - name: net_weight_qty
+          source_name: NetWeightQty
+        - name: eanupc_code
+          source_name: EANUPCCode
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+      source_entity: rb01_product
+      clustering_columns:
+        - country_code
+        - product_code
+
+    rb01_visitplan:
+      primary_key:
+        - country_code
+        - visit_cycle_desc
+        - sales_rep_code
+      columns:
+        - name: country_code
+          source_name: CompanyCode
+          data_type: string
+        - name: partner_code
+          source_name: PartnerCode
+          data_type: string
+        - name: sales_rep_code
+          source_name: SalesRepCode
+          data_type: string
+        - name: customer_code
+          source_name: CustomerCode
+          data_type: string
+        - name: visit_date
+          source_name: VisitDate
+          data_type: date
+        - name: visit_cycle_code
+          source_name: VisitCycleCode
+          data_type: string
+        - name: visit_cycle_desc
+          source_name: VisitCycleDesc
+          data_type: string
+        - name: visit_cycle_type
+          source_name: VisitCycleType
+          data_type: string
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: rb01_visitplan
+      clustering_columns:
+        - country_code
+        - visit_cycle_desc
+        - sales_rep_code

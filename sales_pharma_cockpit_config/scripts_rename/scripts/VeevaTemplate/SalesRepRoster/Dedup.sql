@@ -1,0 +1,61 @@
+CREATE OR REPLACE TEMP VIEW DEDUP 
+AS
+SELECT * 
+FROM (
+  SELECT ROW_NUMBER() OVER(PARTITION BY AllColumnHashKey ORDER BY AllColumnHashKey) as RowNum,
+          *
+  FROM (
+    SELECT sha1(CONCAT_WS(" ", Id, OwnerId, IsDeleted, Name, CurrencyIsoCode, CreatedDate, LastModifiedDate, SystemModStamp, MayEdit, IsLocked, 
+                          LastViewedDate, LastReferencedDate, Address_Line_1_vod__c, Address_Line_2_vod__c, Country_Code__c,
+                          RB_Home_Address_Line_1__c, Address_Line_2_vod__c, City_vod__c, Computer_Asset_Tag__c, Fax_Number__c, Home_Phone__c, 
+                          Mobile_Number__c, Organization_Id__c, State_vod__c, Territory_vod__c, Username_External_Id_vod__c, VIN__c, Zip_vod__c, 
+                          RB_Home_City__c, RB_Home_State__c, RB_Home_Zip_Code__c, RB_iPad_Cell_Plan_Number__c, RB_iPad_ICCID__c, RB_iPad_IMEI__c, 
+                          RB_iPad_Model_Number__c)
+                ) as AllColumnHashKey,
+          Id as RepRosterSrcId,
+          OwnerId as OwnerSrcId,
+          IsDeleted,
+          Name,
+          CurrencyIsoCode as Currency,
+          CreatedDate,
+          CreatedById,
+          LastModifiedDate,
+          LastModifiedById,
+          date_format(cast(SystemModStamp as timestamp),'yyyyMMdd') as SystemModStampKey,
+          MayEdit,
+          IsLocked,
+          LastViewedDate,
+          LastReferencedDate,
+          Address_Line_1_vod__c AS AddressLine1,
+          Address_Line_2_vod__c AS AddressLine2,
+          Country_Code__c as country,
+          RB_Home_Address_Line_1__c AS RBHomeAddressLine1,
+          RB_Home_Address_Line_2__c AS RBHomeAddressLine2,
+          City_vod__c AS City,
+          Computer_Asset_Tag__c AS ComputerAssetTag,
+          Fax_Number__c AS Fax,
+          regexp_replace(Home_Phone__c, "[^a-zA-Z0-9]+", "") AS HomePhone,
+          regexp_replace(Mobile_Number__c, "[^a-zA-Z0-9]+", "") AS MobileNumber,
+          Organization_Id__c AS OrganizationId,
+          State_vod__c AS State,
+          Territory_vod__c AS Territory,
+          Username_External_Id_vod__c AS UsernameExternalId,
+          VIN__c AS VIN,
+          Zip_vod__c AS Zip,
+          RB_Home_City__c AS RBHomeCity,
+          RB_Home_State__c AS RBHomeState,
+          RB_Home_Zip_Code__c AS RBHomeZipCode,
+          regexp_replace(RB_iPad_Cell_Plan_Number__c, "[^a-zA-Z0-9]+", "") AS RBiPadCellPlanNumber,
+          RB_iPad_ICCID__c AS RBiPadICCID,
+          RB_iPad_IMEI__c AS RBiPadIMEI,
+          RB_iPad_Model_Number__c AS RBiPadModelNumber,
+          date_inserted,
+          '$source' AS Source,
+          month_id,
+          date_id,
+          Source_Filename,
+          NULL as DQ,
+          NULL as DQR
+    from LAND_RepRoster
+       )
+     ) WHERE RowNum = 1

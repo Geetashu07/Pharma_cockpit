@@ -1,0 +1,44 @@
+{
+	"name": "SalesExExtractFile_parquet",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "LS_ADLS_satrinitypcdatast01",
+			"type": "LinkedServiceReference"
+		},
+		"parameters": {
+			"file_name": {
+				"type": "string"
+			},
+			"folderpath_month": {
+				"type": "string"
+			},
+			"folderpath_day": {
+				"type": "string"
+			},
+			"container_name": {
+				"type": "string"
+			}
+		},
+		"annotations": [],
+		"type": "Parquet",
+		"typeProperties": {
+			"location": {
+				"type": "AzureBlobFSLocation",
+				"fileName": {
+					"value": "@dataset().file_name",
+					"type": "Expression"
+				},
+				"folderPath": {
+					"value": "@concat('sales_pharma_cockpit_raw/universal/', dataset().folderpath_month, '/', dataset().folderpath_day)",
+					"type": "Expression"
+				},
+				"fileSystem": {
+					"value": "@dataset().container_name",
+					"type": "Expression"
+				}
+			},
+			"compressionCodec": "snappy"
+		},
+		"schema": []
+	}
+}

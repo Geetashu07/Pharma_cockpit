@@ -1,0 +1,40 @@
+{
+	"name": "2300_Sunday",
+	"properties": {
+		"description": "Sunday evening trigger",
+		"annotations": [],
+		"runtimeState": "Stopped",
+		"pipelines": [
+			{
+				"pipelineReference": {
+					"referenceName": "BronzeToSilver_ArchiveToSilver",
+					"type": "PipelineReference"
+				},
+				"parameters": {
+					"country": "('ES','PT','NG')",
+					"partition_dictionary": "{'p1':'UM5'}"
+				}
+			}
+		],
+		"type": "ScheduleTrigger",
+		"typeProperties": {
+			"recurrence": {
+				"frequency": "Week",
+				"interval": 1,
+				"startTime": "2024-09-25T14:12:00Z",
+				"timeZone": "UTC",
+				"schedule": {
+					"minutes": [
+						0
+					],
+					"hours": [
+						23
+					],
+					"weekDays": [
+						"Sunday"
+					]
+				}
+			}
+		}
+	}
+}

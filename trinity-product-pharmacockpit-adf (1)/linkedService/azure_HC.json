@@ -1,0 +1,19 @@
+{
+	"name": "azure_HC",
+	"properties": {
+		"parameters": {
+			"kv_sql_connection_secret_name": {
+				"type": "String",
+				"defaultValue": "rb-ceu-connectionstringHC"
+			},
+			"dbname": {
+				"type": "string"
+			}
+		},
+		"annotations": [],
+		"type": "AzureSqlDatabase",
+		"typeProperties": {
+			"connectionString": "Integrated Security=False;Encrypt=True;Connection Timeout=30;Data Source=rb-ceu.database.windows.net;Initial Catalog=@{linkedService().dbname}"
+		}
+	}
+}

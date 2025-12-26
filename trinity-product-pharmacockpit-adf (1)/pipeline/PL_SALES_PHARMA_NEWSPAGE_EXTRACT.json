@@ -1,0 +1,496 @@
+{
+	"name": "PL_SALES_PHARMA_NEWSPAGE_EXTRACT",
+	"properties": {
+		"activities": [
+			{
+				"name": "LOOKUP_NEWSPAGE_MASKS",
+				"type": "Lookup",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "DelimitedTextSource",
+						"storeSettings": {
+							"type": "AzureBlobFSReadSettings",
+							"recursive": true,
+							"enablePartitionDiscovery": false
+						},
+						"formatSettings": {
+							"type": "DelimitedTextReadSettings"
+						}
+					},
+					"dataset": {
+						"referenceName": "DS_CSV_CONFIG_FILE",
+						"type": "DatasetReference",
+						"parameters": {
+							"FileName": {
+								"value": "@concat(toLower(pipeline().parameters.p_datasource),'_extraction_config.csv')\n\n",
+								"type": "Expression"
+							},
+							"ContainerName": {
+								"value": "@pipeline().globalParameters.adlstrinity_blob_config",
+								"type": "Expression"
+							},
+							"FolderName": {
+								"value": "@concat('sales_pharma_', toLower(pipeline().parameters.p_datasource), '_config')\n",
+								"type": "Expression"
+							}
+						}
+					},
+					"firstRowOnly": false
+				}
+			},
+			{
+				"name": "SET_DATE_FROM",
+				"type": "SetVariable",
+				"dependsOn": [
+					{
+						"activity": "LOOKUP_NEWSPAGE_MASKS",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "v_date_from",
+					"value": {
+						"value": "@if(\n    equals(pipeline().parameters.p_extraction_mode, 'full'),\n    null,\n    if(\n        equals(pipeline().parameters.p_backfill_start_date, null),\n        addToTime(utcnow(), -2, 'Day'),\n        if(\n            equals(length(pipeline().parameters.p_backfill_start_date), 8),\n            formatDateTime(\n                concat(\n                    substring(pipeline().parameters.p_backfill_start_date, 0, 4), '-',\n                    substring(pipeline().parameters.p_backfill_start_date, 4, 2), '-',\n                    substring(pipeline().parameters.p_backfill_start_date, 6, 2)\n                )\n            ),\n            formatDateTime(\n                pipeline().parameters.p_backfill_start_date\n            )\n        )\n    )\n)\n\n",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "SET_DATE_TO",
+				"type": "SetVariable",
+				"dependsOn": [
+					{
+						"activity": "LOOKUP_NEWSPAGE_MASKS",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "v_date_to",
+					"value": {
+						"value": "@if(\n    equals(pipeline().parameters.p_backfill_end_date, null),\n    utcNow(),\n    if(\n        equals(length(pipeline().parameters.p_backfill_end_date), 8),\n        formatDateTime(\n            concat(\n                substring(pipeline().parameters.p_backfill_end_date, 0, 4), '-',\n                substring(pipeline().parameters.p_backfill_end_date, 4, 2), '-',\n                substring(pipeline().parameters.p_backfill_end_date, 6, 2)\n            )\n        ),\n        formatDateTime(\n            pipeline().parameters.p_backfill_end_date\n        )\n    )\n)\n\n",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "FILTER_DATASOURCE",
+				"type": "Filter",
+				"dependsOn": [
+					{
+						"activity": "SET_DATE_TO",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					},
+					{
+						"activity": "SET_DATE_FROM",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('LOOKUP_NEWSPAGE_MASKS').output.value",
+						"type": "Expression"
+					},
+					"condition": {
+						"value": "@equals(\n    toLower(item().datasource),\n    toLower(pipeline().parameters.p_datasource)\n)",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "FILTER_COUNTRIES",
+				"type": "Filter",
+				"dependsOn": [
+					{
+						"activity": "FILTER_DATASOURCE",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('FILTER_DATASOURCE').output.value",
+						"type": "Expression"
+					},
+					"condition": {
+						"value": "@or(\n    equals(first(pipeline().parameters.p_countries), 'all'),\n    contains(pipeline().parameters.p_countries, item().country)\n)\n",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "FOREACH_MASK",
+				"type": "ForEach",
+				"dependsOn": [
+					{
+						"activity": "FILTER_COUNTRIES",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('FILTER_COUNTRIES').output.value\n",
+						"type": "Expression"
+					},
+					"activities": [
+						{
+							"name": "SWITCH_SRC",
+							"type": "Switch",
+							"dependsOn": [
+								{
+									"activity": "SET_CURRENT_SRC_NAME",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"userProperties": [],
+							"typeProperties": {
+								"on": {
+									"value": "@variables('v_current_src_name')",
+									"type": "Expression"
+								},
+								"cases": [
+									{
+										"value": "saveritasprodnewspage",
+										"activities": [
+											{
+												"name": "COPY_FILES_TO_STAGING_saveritasprodnewspage",
+												"type": "Copy",
+												"dependsOn": [],
+												"policy": {
+													"timeout": "0.12:00:00",
+													"retry": 0,
+													"retryIntervalInSeconds": 30,
+													"secureOutput": false,
+													"secureInput": false
+												},
+												"userProperties": [],
+												"typeProperties": {
+													"source": {
+														"type": "BinarySource",
+														"storeSettings": {
+															"type": "AzureBlobFSReadSettings",
+															"recursive": true,
+															"modifiedDatetimeStart": {
+																"value": "@variables('v_date_from')",
+																"type": "Expression"
+															},
+															"modifiedDatetimeEnd": {
+																"value": "@variables('v_date_to')",
+																"type": "Expression"
+															},
+															"wildcardFileName": {
+																"value": "@concat(\n    if(\n        equals(pipeline().parameters.p_uat_mode, true),\n        item().uat_mask,\n        item().source_mask\n    ),\n    '*'\n)\n",
+																"type": "Expression"
+															},
+															"deleteFilesAfterCompletion": false
+														},
+														"formatSettings": {
+															"type": "BinaryReadSettings"
+														}
+													},
+													"sink": {
+														"type": "BinarySink",
+														"storeSettings": {
+															"type": "AzureBlobFSWriteSettings"
+														}
+													},
+													"enableStaging": false
+												},
+												"inputs": [
+													{
+														"referenceName": "DS_BIN_NEWSPAGE_VERITAS_LANDING_DIR",
+														"type": "DatasetReference"
+													}
+												],
+												"outputs": [
+													{
+														"referenceName": "DS_BIN_NEWSPAGE_STAGING",
+														"type": "DatasetReference",
+														"parameters": {
+															"ContainerName": {
+																"value": "@pipeline().globalParameters.adlstrinity_blob_raw\n",
+																"type": "Expression"
+															},
+															"RootFolder": {
+																"value": "@concat(\n    pipeline().globalParameters.SALES_DATA_DOMAIN,\n    '_',\n    pipeline().globalParameters.PHARMA_DATA_SUB_DOMAIN,\n    '_',\n    pipeline().parameters.p_datasource,\n    '_raw/_staging'\n)",
+																"type": "Expression"
+															},
+															"CountryName": "@item().country"
+														}
+													}
+												]
+											}
+										]
+									},
+									{
+										"value": "satrinityprodpcst4",
+										"activities": [
+											{
+												"name": "COPY_FILES_TO_STAGING_satrinityprodpcst4",
+												"type": "Copy",
+												"dependsOn": [],
+												"policy": {
+													"timeout": "0.12:00:00",
+													"retry": 0,
+													"retryIntervalInSeconds": 30,
+													"secureOutput": false,
+													"secureInput": false
+												},
+												"userProperties": [],
+												"typeProperties": {
+													"source": {
+														"type": "BinarySource",
+														"storeSettings": {
+															"type": "AzureBlobFSReadSettings",
+															"recursive": true,
+															"modifiedDatetimeStart": {
+																"value": "@variables('v_date_from')",
+																"type": "Expression"
+															},
+															"modifiedDatetimeEnd": {
+																"value": "@variables('v_date_to')",
+																"type": "Expression"
+															},
+															"wildcardFileName": {
+																"value": "@concat(\n    if(\n        equals(pipeline().parameters.p_uat_mode, true),\n        item().uat_mask,\n        item().source_mask\n    ),\n    '*'\n)\n",
+																"type": "Expression"
+															},
+															"deleteFilesAfterCompletion": false
+														},
+														"formatSettings": {
+															"type": "BinaryReadSettings"
+														}
+													},
+													"sink": {
+														"type": "BinarySink",
+														"storeSettings": {
+															"type": "AzureBlobFSWriteSettings"
+														}
+													},
+													"enableStaging": false
+												},
+												"inputs": [
+													{
+														"referenceName": "DS_BIN_NEWSPAGE_PHARMA_LANDING_DIR",
+														"type": "DatasetReference"
+													}
+												],
+												"outputs": [
+													{
+														"referenceName": "DS_BIN_NEWSPAGE_STAGING",
+														"type": "DatasetReference",
+														"parameters": {
+															"ContainerName": {
+																"value": "@pipeline().globalParameters.adlstrinity_blob_raw\n",
+																"type": "Expression"
+															},
+															"RootFolder": {
+																"value": "@concat(\n    pipeline().globalParameters.SALES_DATA_DOMAIN,\n    '_',\n    pipeline().globalParameters.PHARMA_DATA_SUB_DOMAIN,\n    '_',\n    pipeline().parameters.p_datasource,\n    '_raw/_staging'\n)",
+																"type": "Expression"
+															},
+															"CountryName": "@item().country"
+														}
+													}
+												]
+											}
+										]
+									}
+								]
+							}
+						},
+						{
+							"name": "SET_CURRENT_SRC_NAME",
+							"type": "SetVariable",
+							"dependsOn": [],
+							"policy": {
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"variableName": "v_current_src_name",
+								"value": {
+									"value": "@item().src_name",
+									"type": "Expression"
+								}
+							}
+						},
+						{
+							"name": "APPEND_SUCCESSFUL_COUNTRY",
+							"type": "AppendVariable",
+							"dependsOn": [
+								{
+									"activity": "SWITCH_SRC",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"userProperties": [],
+							"typeProperties": {
+								"variableName": "v_successful_countries",
+								"value": {
+									"value": "@item().country",
+									"type": "Expression"
+								}
+							}
+						}
+					]
+				}
+			},
+			{
+				"name": "EXEC_MOVE_RAW",
+				"type": "ExecutePipeline",
+				"dependsOn": [
+					{
+						"activity": "FOREACH_MASK",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"pipeline": {
+						"referenceName": "PL_SALES_GNR_RUN_DATABRICKS_JOBNAME",
+						"type": "PipelineReference"
+					},
+					"waitOnCompletion": true,
+					"parameters": {
+						"job_payload": {
+							"value": "@concat(\n    '\"job_parameters\": { \"countries\": \"',\n    replace(\n        replace(\n            replace(string(variables('v_successful_countries')), '[', ''),\n        ']', ''),\n    '\"', ''),\n    '\", \"datasource\": \"', \n    pipeline().parameters.p_datasource,\n    '\", \"entities\": \"', \n    replace(\n        replace(\n            replace(string(pipeline().parameters.p_entities), '[', ''),\n        ']', ''),\n    '\"', ''),\n    '\"}'\n)",
+							"type": "Expression"
+						},
+						"databricks_job_name": {
+							"value": "@concat(\n    pipeline().globalParameters.SALES_DATA_DOMAIN,\n    '_',\n    pipeline().globalParameters.PHARMA_DATA_SUB_DOMAIN,\n    '_',\n    pipeline().parameters.p_datasource,\n    '_raw'\n)",
+							"type": "Expression"
+						}
+					}
+				}
+			},
+			{
+				"name": "EXEC_EVALUATE_RAW_JOB_STATUS",
+				"type": "ExecutePipeline",
+				"dependsOn": [
+					{
+						"activity": "EXEC_MOVE_RAW",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"pipeline": {
+						"referenceName": "PL_SALES_GNR_EVALUATE_DATABRICKS_JOB_STATUS",
+						"type": "PipelineReference"
+					},
+					"waitOnCompletion": true,
+					"parameters": {
+						"databricks_job_run_id": {
+							"value": "@activity('EXEC_MOVE_RAW').output.pipelineReturnValue.databricks_job_run_id",
+							"type": "Expression"
+						}
+					}
+				}
+			}
+		],
+		"parameters": {
+			"p_extraction_mode": {
+				"type": "string",
+				"defaultValue": "incremental"
+			},
+			"p_countries": {
+				"type": "array",
+				"defaultValue": [
+					"all"
+				]
+			},
+			"p_entities": {
+				"type": "array",
+				"defaultValue": [
+					"all"
+				]
+			},
+			"p_backfill_start_date": {
+				"type": "string"
+			},
+			"p_backfill_end_date": {
+				"type": "string"
+			},
+			"p_datasource": {
+				"type": "string",
+				"defaultValue": "newspage_ph"
+			},
+			"p_uat_mode": {
+				"type": "bool",
+				"defaultValue": false
+			}
+		},
+		"variables": {
+			"v_date_from": {
+				"type": "String"
+			},
+			"v_date_to": {
+				"type": "String"
+			},
+			"v_current_mask": {
+				"type": "String"
+			},
+			"v_current_src_name": {
+				"type": "String"
+			},
+			"v_successful_countries": {
+				"type": "Array",
+				"defaultValue": []
+			}
+		},
+		"folder": {
+			"name": "SALES/DATASOURCES/PHARMA/NEWSPAGE/EXTRACT"
+		},
+		"annotations": [
+			"Pharma"
+		]
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}

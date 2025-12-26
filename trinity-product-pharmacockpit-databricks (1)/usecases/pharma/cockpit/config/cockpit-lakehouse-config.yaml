@@ -1,0 +1,1064 @@
+gold:
+  write_strategy:
+    name: delta
+    mode: merge
+    table_type: managed
+
+  dedup_strategy:
+    name: primary
+    order:
+      - date_id
+
+  entities:
+    mart_dim_cycle:
+      primary_keys:
+        - CycleId
+      columns:
+        - name: CycleId
+          data_type: string
+          column_expression: concat_ws('_', Source, Country, CycleSrcId)
+          comment: Unique Id of a cycle
+        - name: CycleSrcId
+          data_type: string
+        - name: CycleIdNumHash
+          data_type: bigint
+          default_value: xxhash64(CycleId)
+          default_value_type: expression
+        - name: RouteType
+          data_type: string
+          default_value: O
+          comment: Denoting route types such as O (Pharmacy Rep), T (Telesales), M (Merchandiser)
+        - name: Country
+          data_type: string
+          comment: 2 digit ISO country code
+        - name: Source
+          data_type: string
+          comment: Source of data
+        - name: CycleName
+          data_type: string
+          default_value: concat_ws(' ', CycleDescription, RouteType)
+          default_value_type: expression
+          comment: Name given to the cycle
+        - name: CycleDescription
+          data_type: string
+        - name: StartDate
+          data_type: date
+          comment: 1st day of cycle
+        - name: EndDate
+          data_type: date
+          comment: Last day of Cycle (cycles must be consecutive)
+        - name: Channel
+          data_type: string
+          comment: Global list of distribution channels such as Modern Trade, Traditional, Trade, Drug, Pharmacy, Medical
+        - name: Channel_LOV
+          data_type: string
+          default_value: Pharmacy
+        - name: Status
+          data_type: string
+        - name: Status_LOV
+          data_type: string
+          default_value: Active
+        - name: ExternalId
+          data_type: string
+        - name: OverReachedThreshold
+          data_type: string
+        - name: UnderReachedThreshold
+          data_type: string
+        - name: IsDeleted
+          data_type: boolean
+          default_value: false
+        - name: EditedByApp
+          data_type: boolean
+          default_value: false
+        - name: PartitionCode
+          data_type: string
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: SourceFile
+          source_name: trinity_raw_file_name
+      lov_entity: cycle
+      write_strategy:
+        name: delta
+        mode: replace_where
+      clustering_columns:
+        - CycleId
+
+    mart_dim_account:
+      primary_keys:
+        - ExecAccountId
+      columns:
+        - name: AccountId
+          data_type: string
+          column_expression: concat_ws('_', Source, Country, ExecAccountSrcId)
+          comment: Unique identifier for the account
+        - name: AccountSrcId
+          data_type: string
+          column_expression: ExecAccountSrcId
+          comment: Source-specific identifier for the account
+        - name: AccountIdNumHash
+          data_type: bigint
+          default_value: xxhash64(AccountId)
+          default_value_type: expression
+          comment: Hashed numeric representation of AccountId for optimization
+        - name: ExecAccountId
+          data_type: string
+          column_expression: concat_ws('_', Source, Country, ExecAccountSrcId)
+          comment: Execution account ID, related to transactions or operations
+        - name: ExecAccountSrcId
+          data_type: string
+          comment: Source-specific identifier for the execution account
+        - name: ExecAccountIdNumHash
+          data_type: bigint
+          default_value: xxhash64(ExecAccountId)
+          default_value_type: expression
+          comment: Hashed numeric representation of ExecAccountId for optimization
+        - name: DistributorAccounts
+          data_type: string
+          comment: Concantenated list of DistributorAccountIds and its corresponding DistributorCode
+            for each AccountId
+        - name: DefaultDistributors
+          data_type: string
+          comment: Concantenated list of Default DistributorAccountIds and its corresponding
+            DistributorCode for each AccountId
+        - name: Country
+          data_type: string
+          comment: 2-digit ISO Country Code
+        - name: Source
+          data_type: string
+          comment: Name of data source
+        - name: ExternalId1
+          data_type: string
+          comment: External system identifier 1
+        - name: ExternalId2
+          data_type: string
+          comment: External system identifier 2
+        - name: ExternalId3
+          data_type: string
+          comment: External system identifier 3
+        - name: ExternalId4
+          data_type: string
+          comment: External system identifier 4
+        - name: ExternalId5
+          data_type: string
+          comment: External system identifier 5
+        - name: ExternalId14
+          data_type: string
+          comment: External system identifier 14
+        - name: SoldTo
+          data_type: string
+          comment: Sold-to party, derived from ExternalId2 or other source-specific fields
+        - name: Name
+          data_type: string
+          # column_expression: IF(Source = 'Newspage_PH', Name, '(' || COALESCE(ExternalId2, '') || ') ' || Name)
+          comment: Account name, possibly prefixed with ExternalId2
+        - name: Classification
+          data_type: string
+          comment: Category of the account, e.g., A, B, C, D, VIP
+          column_expression: coalesce(Classification, Classification_LOV, 'Unclassified')
+        - name: Classification_LOV
+          data_type: string
+          comment: Standardized classification from predefined values
+        - name: ClassificationWithOther
+          data_type: string
+          default_value: IF(Classification IN ('VIP', 'A', 'B', 'C', 'D'), Classification, 'OTHER')
+          default_value_type: expression
+          comment: Groups all non-standard classifications under "OTHER"
+          column_expression: if(Classification in ('VIP', 'A', 'B', 'C', 'D'), Classification, 'OTHER')
+        - name: CountryClassificationLOV
+          data_type: string
+          comment: Concatenated value of Country, Classification_LOV, and Classification
+          column_expression: Country || upper(coalesce(Classification_LOV, 'NULL')) || upper(Classification)
+        - name: AccountType
+          data_type: string
+          comment: Type of account, e.g., Hospital, Pharmacy
+        - name: AccountType_LOV
+          data_type: string
+          comment: Predefined list of account types
+        - name: DegreeOfFreedom
+          data_type: string
+          comment: Segmentation metric for the account
+        - name: DegreeOfFreedom_LOV
+          data_type: string
+          comment: Standardized value for DegreeOfFreedom
+        - name: Status
+          data_type: string
+          comment: Current account status, e.g., Active/Inactive
+        - name: Status_LOV
+          data_type: string
+          comment: Standardized value for Status
+        - name: SAPPlanTo
+          data_type: string
+          comment: SAP-related field, possibly indicating a plan or target
+        - name: ChainName
+          data_type: string
+          comment: Name of the business chain, if applicable
+        - name: AddressLine1
+          data_type: string
+          comment: Primary street address
+        - name: AddressLine2
+          data_type: string
+          comment: Secondary street address
+        - name: City
+          data_type: string
+          comment: City where the account is located
+        - name: PostalCode
+          data_type: string
+          comment: Postal code for the address
+        - name: State
+          data_type: string
+          comment: State or province of the account location
+        - name: DistributorChannel
+          data_type: string
+          comment: Distributor channel of the account
+        - name: StartDate
+          data_type: date
+          comment: Start date of account validity in yyyyMMdd format
+        - name: EndDate
+          data_type: date
+          comment: End date of account validity in yyyyMMdd format
+        - name: Region
+          data_type: string
+          comment: Region derived from mart_region table using postal code and country
+        - name: Place
+          data_type: string
+          comment: Concatenation of PostalCode and Country for lookup purposes
+          column_expression: PostalCode || "," || Country
+        - name: CatalogueAttribute
+          data_type: string
+          comment: Product catalog attribute linked to the account
+        - name: Channel
+          data_type: string
+          comment: Distribution channel, e.g., Pharmacy, Medical
+        - name: IMSLandscape
+          data_type: string
+          comment: IMS classification for the business
+        - name: LandscapeName
+          data_type: string
+          comment: Name associated with IMSLandscape
+        - name: Mailing
+          data_type: string
+          comment: Indicates if the account is included in mailing lists
+        - name: EmpID
+          data_type: string
+          comment: Employee ID associated with the account
+        - name: DebitMandate
+          data_type: string
+          comment: Indicates if a debit mandate exists for the account
+        - name: Wholesale
+          data_type: string
+          comment: Indicates if the account operates as a wholesaler
+        - name: SampleTrack
+          data_type: string
+          comment: Indicates if product samples are tracked
+        - name: CareService
+          data_type: string
+          comment: Indicates if care services are provided
+        - name: ContractPY
+          data_type: string
+          comment: Contract-related indicator for previous year
+        - name: ContractTY
+          data_type: string
+          comment: Contract-related indicator for current year
+        - name: GoodsPurchase
+          data_type: string
+          comment: Indicates if goods are purchased through the account
+        - name: OnlinePlatform
+          data_type: string
+          comment: Indicates if the account operates an online platform
+        - name: CrdtLimitExceeded
+          data_type: string
+          comment: Flag for credit limit exceedance
+        - name: TradeType
+          data_type: string
+          comment: Type of trade associated with the account
+        - name: VisionTargetPharmacy
+          data_type: string
+        - name: VisitFeedback
+          data_type: string
+          comment: Indicates if visit feedback is recorded
+        - name: Subclassification
+          data_type: string
+          comment: Additional categorization of the account
+        - name: LargePurchasingCoop
+          data_type: string
+          comment: Indicates participation in a large purchasing cooperative
+        - name: SmallPurchasingCoop
+          data_type: string
+          comment: Indicates participation in a small purchasing cooperative
+        - name: WholesaleCoop
+          data_type: string
+          comment: Indicates participation in a wholesale cooperative
+        - name: MarketingCoop
+          data_type: string
+          comment: Indicates participation in a marketing cooperative
+        - name: RegionalCoop
+          data_type: string
+          comment: Indicates participation in a regional cooperative
+        - name: Apochannel
+          data_type: string
+          comment: Indicates if the account is linked to an Automated Purchase Order channel
+        - name: AdvtShowcase
+          data_type: string
+          comment: Indicates if advertising showcases are used
+        - name: CounterDisplay
+          data_type: string
+          comment: Indicates if a counter display is available
+        - name: ExternalDetailing
+          data_type: string
+        - name: ExternalDetailingDate
+          data_type: date
+        - name: CoverageMethod
+          data_type: string
+          comment: Method used to cover the market
+        - name: Banner
+          data_type: string
+          comment: Indicates if the account is associated with a specific banner or brand
+        - name: ContractedCust
+          data_type: string
+          comment: Indicates if the account is a contracted customer
+        - name: BuyingGroup
+          data_type: string
+          comment: Indicates if the account belongs to a buying group
+        - name: ChainStoreType
+          data_type: string
+          comment: Type of chain store classification
+        - name: LocalArea
+          data_type: string
+          comment: Local area classification
+        - name: RBDistrict
+          data_type: string
+          comment: Regional Business District classification
+        - name: EmailAddress
+          data_type: string
+          comment: Contact email for the account
+        - name: OwnerName
+          data_type: string
+          comment: Name of the account owner
+        - name: PhoneNumber
+          data_type: string
+          comment: Contact phone number
+        - name: CustomerOrderEmail
+          data_type: string
+          comment: Email address used for receiving customer orders
+        - name: FaxNumber
+          data_type: string
+          comment: Fax number for the account
+        - name: PartitionCode
+          data_type: string
+          comment: Partition Code used to partition data in to files
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: SourceFile
+          source_name: trinity_raw_file_name
+      lov_entity: accounthistory_2
+      write_strategy:
+        name: delta
+        mode: replace_where
+      clustering_columns:
+        - ExecAccountId
+
+    mart_dim_product:
+      primary_keys:
+        - ExecProductId
+      columns:
+        - name: ExecProductId
+          data_type: string
+          column_expression: concat_ws('_', Source, Country, ExecProductSrcId)
+          comment: Integer Product Id taken from ProductSrcId
+        - name: ExecProductSrcId
+          data_type: string
+          comment: Original id/code from the source
+        - name: ExecProductIdNumHash
+          data_type: bigint
+          default_value: xxhash64(ExecProductId)
+          default_value_type: expression
+        - name: ExternalId2
+          data_type: string
+          comment: Columns for external keys
+        - name: Country
+          data_type: string
+          comment: Country Code Used to Partition Data
+        - name: Source
+          data_type: string
+          comment: Source of Data
+        - name: ProductDisplayName
+          data_type: string
+          comment: "Pharmacy, Pharmacy Chain, Surgery"
+        - name: ProductDesc
+          data_type: string
+          default_value: ProductDisplayName
+          default_value_type: expression
+          comment: Product description
+        - name: ProductRBCode
+          data_type: string
+          comment: RB SKU Code
+        - name: UnitOfMeasure
+          data_type: string
+          comment: Rep, Telesales
+        - name: BrandCode
+          data_type: string
+        - name: Brand
+          data_type: string
+          comment: Legal Name of Pharmacy
+        - name: Brand_LOV
+          data_type: string
+        - name: SubBrand
+          data_type: string
+          comment: Last Name of Person
+        - name: SubBrand_LOV
+          data_type: string
+        - name: SegmentCode
+          data_type: string
+        - name: Segment
+          data_type: string
+          comment: City
+        - name: HandheldDesc
+          data_type: string
+        - name: ProductStatus
+          data_type: string
+          comment: State / County where applicable
+        - name: ProductStatus_LOV
+          data_type: string
+          comment: Status of Product or SKU
+        - name: isDisplay
+          data_type: tinyint
+          default_value: 0
+        - name: isSample
+          data_type: tinyint
+          default_value: 0
+        - name: ProductTypeCode
+          data_type: string
+          comment: VIP, A, B, C, D
+        - name: ProductTypeCode_LOV
+          data_type: string
+          comment: Product Type
+        - name: ProductGroup
+          data_type: string
+          comment: Active, Inactive
+        - name: EANCode
+          data_type: string
+          comment: Bar Code
+        - name: ParentProductCode
+          data_type: string
+        - name: ParentProductDescription
+          data_type: string
+        - name: PartitionCode
+          data_type: string
+          comment: Partition Code used to partition data in to files
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: SourceFile
+          source_name: trinity_raw_file_name
+      lov_entity: execproduct
+      write_strategy:
+        name: delta
+        mode: replace_where
+      clustering_columns:
+        - ExecProductId
+
+    mart_dim_salesrep:
+      primary_keys:
+        - SalesRepId
+      columns:
+        - name: SalesRepId
+          data_type: string
+          comment: Foreign Key to Salesrep or salesrephistory
+          column_expression: concat_ws('_', Source, Country, SalesRepSrcId) 
+        - name: SalesRepIdNumHash
+          data_type: bigint
+          default_value: xxhash64(SalesRepId)
+          default_value_type: expression
+        - name: SalesRepSrcId
+          data_type: string
+          comment: Salesrep sourcekey
+        - name: Country
+          data_type: string
+          comment: 2 Digit ISO Country Code
+        - name: Source
+          data_type: string
+          comment: Name of data source
+        - name: Channel
+          data_type: string
+          comment: Distribution Channel, Pharmacy, Medical,...
+        - name: Channel_LOV
+          data_type: string
+          comment: Local channel for mapping to global values
+        - name: ManagerId
+          data_type: string
+          skip_selection: True
+          column_expression: if(ManagerSrcId IS NULL, NULL, concat_ws('_', Source, Country, ManagerSrcId))
+          skip_selection: True
+        - name: ManagerSrcId
+          data_type: string
+          skip_selection: True
+        - name: UserName
+          data_type: string
+          comment: Salesrep user name (ie name used for login to CRM)
+        - name: DisplayName
+          data_type: string
+          comment: Name for display in reports etc
+        - name: SalesRep
+          data_type: string
+        - name: AreaManager
+          data_type: string
+        - name: SalesTeamName
+          data_type: string
+          comment: Name of Sales Team
+        - name: SalesTeamName_LOV
+          data_type: string
+          comment: Local Sales Team Name to be mapped to global values
+        - name: ManualTeamOverride
+          data_type: string
+        - name: SalesRepProfile
+          data_type: string
+          comment: Sales Rep Profile
+        - name: lvl_1
+          data_type: string
+        - name: lvl_2
+          data_type: string
+        - name: lvl_3
+          data_type: string
+        - name: lvl_4
+          data_type: string
+        - name: lvl_5
+          data_type: string
+        - name: lvl_6
+          data_type: string
+        - name: lvl_7
+          data_type: string
+        - name: lvl_8
+          data_type: string
+        - name: SalesRepStatus
+          default_value: IF(DisplayName is null, 'Inactive', Null)
+          default_value_type: expression
+          data_type: string
+          comment: Active Inactive Status of SalesRep
+        - name: SalesRepStatus_LOV
+          default_value: IF(DisplayName is null, 'EmptyTerritoryNow', Null)
+          default_value_type: expression
+          data_type: string
+        - name: SalesRep_Default_ForIT
+          data_type:  tinyint
+          default_value: if(Country='IT', if(lvl_1 like '%(SV3)%', 1, 0), 1)
+          default_value_type: expression
+        - name: PartitionCode
+          data_type: string
+          comment: Partition Code used to partition data in to files
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: SourceFile
+          source_name: trinity_raw_file_name
+      lov_entity: salesrephistory_2
+      write_strategy:
+        name: delta
+        mode: replace_where
+      clustering_columns:
+        - SalesRepId
+
+    mart_dim_salesterritory:
+      primary_keys:
+        - SalesTerritoryId
+      columns:
+        - name: SalesTerritoryId
+          data_type: string
+          column_expression: concat_ws("_", Source, Country, SalesTerritorySrcId)
+          comment: Primary Key of Table
+        - name: SalesTerritoryIdNumHash
+          default_value: xxhash64(SalesTerritoryId)
+          default_value_type: expression
+          data_type: bigint
+          comment: Numeric hash representation of SalesTerritoryId
+        - name: SalesTerritorySrcId
+          data_type: string
+          comment: Key from Source System
+        - name: ParentTerritoryId
+          data_type: string
+          column_expression: concat_ws("_", Source, Country, ParentTerritorySrcId)
+          skip_selection: True
+        - name: ParentTerritorySrcId
+          data_type: string
+          skip_selection: True
+        - name: TerritoryName
+          data_type: string
+          comment: TerritoryName
+        - name: Description
+          data_type: string
+          comment: Description
+        - name: Country
+          data_type: string
+          comment: 2 Digit ISO Country Code
+        - name: Source
+          data_type: string
+          comment: Name of data source
+        - name: LatestSalesRep
+          data_type: string
+          comment: Name of the latest assigned sales representative
+        - name: LatestSalesRepWithoutTN
+          data_type: string
+          comment: Latest sales representative name excluding territory number
+        - name: PositionCode
+          data_type: string
+          comment: Unique code representing the sales representative position
+        - name: PositionDescription
+          data_type: string
+          comment: Description of the sales position or role
+        - name: PositionType
+          data_type: string
+          comment: Category or type of sales position (e.g., Manager, Representative)
+        - name: lvl_1_territory
+          data_type: string
+          comment: Territory Name
+        - name: lvl_2_territory
+          data_type: string
+          comment: Level 2 Territory Name
+        - name: lvl_3_territory
+          data_type: string
+          comment: Level 3 Territory Name
+        - name: lvl_4_territory
+          data_type: string
+          comment: Level 4 Territory Name
+        - name: lvl_5_territory
+          data_type: string
+          comment: Level 5 Territory Name
+        - name: lvl_6_territory
+          data_type: string
+          comment: Level 6 Territory Name
+        - name: lvl_7_territory
+          data_type: string
+          comment: Level 7 Territory Name
+        - name: lvl_8_territory
+          data_type: string
+          comment: Level 8 Territory Name
+        - name: PartitionCode
+          data_type: string
+          comment: Partition Code used to partition data in to files
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: SourceFile
+          source_name: trinity_raw_file_name
+      write_strategy:
+        name: delta
+        mode: replace_where
+      clustering_columns:
+        - SalesTerritoryId
+
+    mart_dim_survey:
+      primary_keys:
+        - SurveyId
+      columns:
+        - name: SurveyId
+          data_type: string
+          column_expression: concat_ws("_", Source, Country, SurveySrcId)
+          comment: Survey Id column taken from SrvyCd
+        - name: SurveyIdNumHash
+          data_type: bigint
+          default_value: xxhash64(SurveyId)
+          default_value_type: expression
+          comment: Hash of SurveyId
+        - name: SurveySrcId
+          data_type: string
+          comment: Key from Source System
+        - name: SurveyDescription
+          data_type: string
+          comment: Name description of the survey
+        - name: StartDate
+          data_type: date
+          comment: Date when the survey becomes active
+        - name: EndDate
+          data_type: date
+          comment: Date when the survey expires
+        - name: Status
+          data_type: string
+          comment: Current status of the survey
+        - name: Country
+          data_type: string
+          comment: Country Code Used to Partition Data
+        - name: Source
+          data_type: string
+          comment: Source of Data
+        - name: PartitionCode
+          data_type: string
+          comment: Partition Code used to partition data in to files
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: SourceFile
+          source_name: trinity_raw_file_name
+      write_strategy:
+        name: delta
+        mode: replace_where
+      clustering_columns:
+        - SurveyId
+    
+    mart_dim_route:
+      primary_keys:
+        - RouteId
+      columns:
+        - name: RouteId
+          data_type: string
+          comment: Integer RouteId
+          column_expression: concat_ws("_", Source, Country, replace(RouteName, " ", "_"), SalesRepSrcId)
+        - name: RouteSrcId
+          data_type: string
+          column_expression: concat_ws("_", RouteName, SalesRepSrcId)
+        - name: RouteIdNumHash
+          data_type: bigint
+          default_value: xxhash64(RouteId)
+          default_value_type: expression
+        - name: RouteName
+          data_type: string
+        - name: Source
+          data_type: string
+          comment: Source of Data
+        - name: Country
+          data_type: string
+        - name: SalesRepId
+          data_type: string
+          comment: Foreign Key to SalesRep
+          column_expression: concat_ws("_", Source, Country, SalesRepSrcId)
+        - name: SalesRepSrcId
+          data_type: string
+        - name: RouteType
+          data_type: string
+        - name: RouteType_LOV
+          data_type: string
+        - name: Channel
+          data_type: string
+        - name: Channel_LOV
+          data_type: string
+          default_value: 'Pharmacy'
+        - name: Status
+          data_type: string
+          comment: Active, Inactive
+        - name: Status_LOV
+          data_type: string
+          default_value: 'Active'
+        - name: PartitionCode
+          data_type: string
+          comment: Partition Code used to partition data in to files
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: SourceFile
+          source_name: trinity_raw_file_name
+      lov_entity: route
+      write_strategy:
+        name: delta
+        mode: replace_where
+      clustering_columns:
+        - RouteId
+
+    mart_dim_distributor:
+      primary_keys:
+        - DistributorId
+      columns:
+        - name: DistributorId
+          column_expression: concat_ws('_', Source, Country, upper(DistributorSrcId))
+          data_type: string
+          comment: Composite Key = Source + _ + DistributorSrcId
+        - name: DistributorSrcId
+          column_expression: upper(DistributorSrcId)
+          data_type: string
+          comment: Original Id/Code from source
+        - name: DistributorIdNumHash
+          data_type: bigint
+          default_value: xxhash64(DistributorId)
+          default_value_type: expression
+        - name: Country
+          column_expression: upper(Country)
+          data_type: string
+          comment: 2 Digit ISO Country Code
+        - name: Source
+          data_type: string
+          comment: Source of Data
+        - name: DistributorName
+          data_type: string
+          comment: Columns for external keys
+        - name: WholeSalerId
+          data_type: string
+        - name: PartitionCode
+          data_type: string
+          comment: Partition Code used to partition data in to files
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: SourceFile
+          source_name: trinity_raw_file_name
+      write_strategy:
+        name: delta
+        mode: replace_where
+      clustering_columns:
+        - DistributorId
+
+    mart_dim_presentation:
+      primary_keys:
+        - PresentationId
+      columns:
+        - name: PresentationId
+          column_expression: concat_ws('_', Source, Country, PresentationSrcId)
+          data_type: string
+          comment: Foreign Key to Presentation Table
+        - name: PresentationSrcId
+          data_type: string
+          comment: Source id/code from source
+        - name: PresentationIdNumHash
+          data_type: bigint
+          default_value: xxhash64(PresentationId)
+          default_value_type: expression
+        - name: PresentationName
+          data_type: string
+          comment: Presentation or Detailing Aid Name
+        - name: Brand_LOV
+          data_type: string
+        - name: Brand
+          data_type: string
+        - name: Source
+          data_type: string
+          comment: Source System from which the record was acquired
+        - name: Country
+          data_type: string
+          comment: 2 Digit ISO Country Code
+        - name: PartitionCode
+          data_type: string
+          comment: Partition Code used to partition data in to files
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: SourceFile
+          source_name: trinity_raw_file_name
+      write_strategy:
+        name: delta
+        mode: replace_where
+      lov_entity: presentation
+      clustering_columns:
+        - PresentationId
+
+    mart_dim_date:
+      primary_keys:
+        - DateKey
+      columns:
+        - name: DateKey
+          data_type: int
+          comment: "YYYYMMDD format integer\xC2 "
+        - name: Date
+          data_type: date
+        - name: Year
+          data_type: int
+          comment: Year
+        - name: YearMonth
+          data_type: int
+          comment: Year Month ie 202001
+        - name: Month
+          data_type: int
+          comment: January, February, ...
+        - name: MonthName
+          data_type: string
+        - name: Quarter
+          data_type: int
+        - name: QuarterName
+          data_type: string
+        - name: MTD
+          data_type: int
+          comment: Month to Date Calculation
+        - name: YTD
+          data_type: int
+          comment: Year to date inclusion
+        - name: DayOfMonth
+          data_type: int
+          comment: Extracts the day of the month from the date (1-31)
+        - name: FutureDate
+          data_type: boolean
+          comment: Indicates whether the date is in the future (TRUE/FALSE)
+        - name: WeekNum
+          data_type: int
+          comment: The week number of the year for the given date (1-53)
+        - name: WeekDayNumber
+          data_type: int
+          comment: Numeric representation of the weekday (Monday = 1, Sunday = 7)
+        - name: WeekDayName
+          data_type: string
+          comment: Three-letter abbreviation for the weekday (e.g., Mon, Tue, Wed)
+        - name: Workday
+          data_type: string
+          comment: Classifies the date as a "Working day" or "Weekend" based on the weekday
+      write_strategy:
+        name: delta
+        mode: overwrite
+      clustering_columns:
+        - DateKey
+
+    mart_dim_contract_master:
+      primary_keys:
+        - ContractId
+      columns:
+        - name: ContractId
+          data_type: string
+          column_expression: concat_ws('_', Source, Country, PartnerCode, ContractSrcId)
+        - name: ContractIdNumHash
+          data_type: bigint
+          default_value: xxhash64(ContractId)
+          default_value_type: expression
+        - name: ContractSrcId
+          data_type: string
+        - name: ContractCode
+          data_type: string
+        - name: ContractDescription
+          data_type: string
+        - name: StartDate
+          data_type: date
+        - name: EndDate
+          data_type: date
+        - name: ContractStatus
+          data_type: string
+        - name: TermCode
+          data_type: bigint
+        - name: TermDescription
+          data_type: string
+        - name: NationalCode
+          data_type: string
+        - name: Country
+          data_type: string
+          comment: Country Code Used to Partition Data
+        - name: Source
+          data_type: string
+          comment: Source of Data
+        - name: PartitionCode
+          data_type: string
+          comment: Partition Code used to partition data in to files
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: SourceFile
+          source_name: trinity_raw_file_name
+      write_strategy:
+        name: delta
+        mode: overwrite
+      clustering_columns:
+        - ContractId
+
+    mart_dim_productcatalogue:
+      primary_keys:
+        - ProductCatalogueId
+      columns:
+        - name: ProductCatalogueId
+          data_type: string
+          column_expression: concat_ws('_', Source, Country, ProductCatalogueSrcId)
+        - name: ProductCatalogueIdNumHash
+          data_type: bigint
+          default_value: xxhash64(ProductCatalogueId)
+          default_value_type: expression
+        - name: ProductCatalogueSrcId
+          data_type: string
+        - name: ProductCatalogueDescription
+          data_type: string
+        - name: StartDate
+          data_type: date
+        - name: EndDate
+          data_type: date
+        - name: ImportedFromSAP
+          data_type: tinyint
+        - name: NewCustomerFlag
+          data_type: tinyint
+        - name: ShortDesc
+          data_type: string
+        - name: Country
+          data_type: string
+          comment: Country Code Used to Partition Data
+        - name: Source
+          data_type: string
+          comment: Source of Data
+        - name: PartitionCode
+          data_type: string
+          comment: Partition Code used to partition data in to files
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: SourceFile
+          source_name: trinity_raw_file_name
+      write_strategy:
+        name: delta
+        mode: overwrite
+      clustering_columns:
+        - ProductCatalogueId
+
+    mart_dim_pricelist:
+      primary_keys:
+        - PriceListId
+      columns:
+        - name: PriceListId
+          data_type: string
+          column_expression: concat_ws('_', Source, Country, PriceListSrcId)
+        - name: PriceListIdNumHash
+          data_type: bigint
+          default_value: xxhash64(PriceListId)
+          default_value_type: expression
+        - name: PriceListSrcId
+          data_type: string
+        - name: PriceListDesc
+          data_type: string
+        - name: StartDate
+          data_type: date
+        - name: EndDate
+          data_type: date
+        - name: ImportedFromSAP
+          data_type: tinyint
+        - name: IsReturnPriceList
+          data_type: tinyint
+        - name: ReturnThresholdPerc
+          data_type: decimal(5,2)
+        - name: ThresholdValidationType
+          data_type: string
+        - name: DiscountPerc
+          data_type: decimal(5,2)
+        - name: Country
+          data_type: string
+          comment: Country Code Used to Partition Data
+        - name: Source
+          data_type: string
+          comment: Source of Data
+        - name: PartitionCode
+          data_type: string
+          comment: Partition Code used to partition data in to files
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: SourceFile
+          source_name: trinity_raw_file_name
+      write_strategy:
+        name: delta
+        mode: overwrite
+      clustering_columns:
+        - PriceListId
+
+    mart_dim_storecheck:
+      primary_keys:
+        - StoreCheckId
+      columns:
+        - name: StoreCheckId
+          data_type: string
+          column_expression: concat_ws('_', Source, Country, StoreCheckSrcId)
+        - name: StoreCheckIdNumHash
+          data_type: bigint
+          default_value: xxhash64(StoreCheckId)
+          default_value_type: expression
+        - name: StoreCheckSrcId
+          data_type: string
+        - name: StoreCheckDesc
+          data_type: string
+        - name: StartDate
+          data_type: date
+        - name: EndDate
+          data_type: date
+        - name: Status
+          data_type: string
+        - name: Country
+          data_type: string
+          comment: Country Code Used to Partition Data
+        - name: Source
+          data_type: string
+          comment: Source of Data
+        - name: PartitionCode
+          data_type: string
+          comment: Partition Code used to partition data in to files
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: SourceFile
+          source_name: trinity_raw_file_name
+      write_strategy:
+        name: delta
+        mode: overwrite
+      clustering_columns:
+        - StoreCheckId

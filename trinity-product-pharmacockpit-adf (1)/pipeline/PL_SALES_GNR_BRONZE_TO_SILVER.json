@@ -1,0 +1,145 @@
+{
+	"name": "PL_SALES_GNR_BRONZE_TO_SILVER",
+	"properties": {
+		"activities": [
+			{
+				"name": "EXEC_LOAD_BRONZE",
+				"type": "ExecutePipeline",
+				"dependsOn": [],
+				"policy": {
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"pipeline": {
+						"referenceName": "PL_SALES_GNR_RUN_DATABRICKS_JOBNAME",
+						"type": "PipelineReference"
+					},
+					"waitOnCompletion": true,
+					"parameters": {
+						"job_payload": {
+							"value": "@pipeline().parameters.bronze_job_payload",
+							"type": "Expression"
+						},
+						"databricks_job_name": {
+							"value": "@pipeline().parameters.bronze_job_name",
+							"type": "Expression"
+						}
+					}
+				}
+			},
+			{
+				"name": "EXEC_EVALUATE_BRONZE_JOB_STATUS",
+				"type": "ExecutePipeline",
+				"dependsOn": [
+					{
+						"activity": "EXEC_LOAD_BRONZE",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"pipeline": {
+						"referenceName": "PL_SALES_GNR_EVALUATE_DATABRICKS_JOB_STATUS",
+						"type": "PipelineReference"
+					},
+					"waitOnCompletion": true,
+					"parameters": {
+						"databricks_job_run_id": {
+							"value": "@activity('EXEC_LOAD_BRONZE').output.pipelineReturnValue.databricks_job_run_id",
+							"type": "Expression"
+						}
+					}
+				}
+			},
+			{
+				"name": "EXEC_TRANSFORM_SILVER",
+				"type": "ExecutePipeline",
+				"dependsOn": [
+					{
+						"activity": "EXEC_EVALUATE_BRONZE_JOB_STATUS",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"pipeline": {
+						"referenceName": "PL_SALES_GNR_RUN_DATABRICKS_JOBNAME",
+						"type": "PipelineReference"
+					},
+					"waitOnCompletion": true,
+					"parameters": {
+						"job_payload": {
+							"value": "@pipeline().parameters.silver_job_payload",
+							"type": "Expression"
+						},
+						"databricks_job_name": {
+							"value": "@pipeline().parameters.silver_job_name",
+							"type": "Expression"
+						}
+					}
+				}
+			},
+			{
+				"name": "EXEC_EVALUATE_SILVER_JOB_STATUS",
+				"type": "ExecutePipeline",
+				"dependsOn": [
+					{
+						"activity": "EXEC_TRANSFORM_SILVER",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"pipeline": {
+						"referenceName": "PL_SALES_GNR_EVALUATE_DATABRICKS_JOB_STATUS",
+						"type": "PipelineReference"
+					},
+					"waitOnCompletion": true,
+					"parameters": {
+						"databricks_job_run_id": {
+							"value": "@activity('EXEC_TRANSFORM_SILVER').output.pipelineReturnValue.databricks_job_run_id",
+							"type": "Expression"
+						}
+					}
+				}
+			}
+		],
+		"parameters": {
+			"bronze_job_payload": {
+				"type": "string"
+			},
+			"silver_job_payload": {
+				"type": "string"
+			},
+			"bronze_job_name": {
+				"type": "string"
+			},
+			"silver_job_name": {
+				"type": "string"
+			}
+		},
+		"folder": {
+			"name": "SALES/GENERIC"
+		},
+		"annotations": [
+			"Pharma"
+		]
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}

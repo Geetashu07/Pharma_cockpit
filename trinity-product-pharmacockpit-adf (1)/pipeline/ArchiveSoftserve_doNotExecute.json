@@ -1,0 +1,457 @@
+{
+	"name": "ArchiveSoftserve_doNotExecute",
+	"properties": {
+		"activities": [
+			{
+				"name": "Set date_id",
+				"type": "SetVariable",
+				"dependsOn": [
+					{
+						"activity": "SetCountryVariable",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "date_id",
+					"value": {
+						"value": "@concat('date_id=',formatDateTime(utcnow(), 'yyyyMMdd'))",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "Set month_id",
+				"type": "SetVariable",
+				"dependsOn": [
+					{
+						"activity": "SetCountryVariable",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "month_id",
+					"value": {
+						"value": "@concat('month_id=',formatDateTime(utcnow(), 'yyyyMM'))",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "SoftserveArchiveConfigFile",
+				"type": "Lookup",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "7.00:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "DelimitedTextSource",
+						"storeSettings": {
+							"type": "AzureBlobFSReadSettings",
+							"recursive": true,
+							"enablePartitionDiscovery": false
+						},
+						"formatSettings": {
+							"type": "DelimitedTextReadSettings"
+						}
+					},
+					"dataset": {
+						"referenceName": "DS_CSV_CONFIG_FILE",
+						"type": "DatasetReference",
+						"parameters": {
+							"FileName": "softserve_archive_config.csv",
+							"ContainerName": {
+								"value": "@pipeline().globalParameters.adlstrinity_blob_config",
+								"type": "Expression"
+							}
+						}
+					},
+					"firstRowOnly": false
+				}
+			},
+			{
+				"name": "FilterForCountry",
+				"type": "IfCondition",
+				"dependsOn": [
+					{
+						"activity": "Set date_id",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					},
+					{
+						"activity": "Set month_id",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"expression": {
+						"value": "@equals(pipeline().parameters.countries, null)",
+						"type": "Expression"
+					},
+					"ifFalseActivities": [
+						{
+							"name": "SplitCountryList",
+							"type": "SetVariable",
+							"dependsOn": [],
+							"policy": {
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"variableName": "country_list_from_parameter",
+								"value": {
+									"value": "@split(substring(replace(pipeline().parameters.countries,' ',''),1,sub(length(replace(pipeline().parameters.countries, ' ','')),2)),',')",
+									"type": "Expression"
+								}
+							}
+						},
+						{
+							"name": "FilterCountries",
+							"type": "Filter",
+							"dependsOn": [
+								{
+									"activity": "SplitCountryList",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"userProperties": [],
+							"typeProperties": {
+								"items": {
+									"value": "@variables('country_array')",
+									"type": "Expression"
+								},
+								"condition": {
+									"value": "@contains(variables('country_list_from_parameter'),concat('''',item().Country,''''))",
+									"type": "Expression"
+								}
+							}
+						},
+						{
+							"name": "CountriesToProcess",
+							"type": "SetVariable",
+							"dependsOn": [
+								{
+									"activity": "FilterCountries",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"policy": {
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"variableName": "country_array",
+								"value": {
+									"value": "@activity('FilterCountries').output.value",
+									"type": "Expression"
+								}
+							}
+						}
+					],
+					"ifTrueActivities": [
+						{
+							"name": "NoCountryChosen",
+							"type": "Wait",
+							"dependsOn": [],
+							"userProperties": [],
+							"typeProperties": {
+								"waitTimeInSeconds": 1
+							}
+						}
+					]
+				}
+			},
+			{
+				"name": "ForEachCountry",
+				"type": "ForEach",
+				"dependsOn": [
+					{
+						"activity": "FilterForCountry",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@variables('country_array')",
+						"type": "Expression"
+					},
+					"isSequential": true,
+					"activities": [
+						{
+							"name": "Copy from SFTP",
+							"type": "Copy",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "7.00:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"source": {
+									"type": "BinarySource",
+									"storeSettings": {
+										"type": "AzureBlobFSReadSettings",
+										"recursive": false
+									},
+									"formatSettings": {
+										"type": "BinaryReadSettings"
+									}
+								},
+								"sink": {
+									"type": "BinarySink",
+									"storeSettings": {
+										"type": "AzureBlobFSWriteSettings"
+									}
+								},
+								"enableStaging": false
+							},
+							"inputs": [
+								{
+									"referenceName": "Binary_source",
+									"type": "DatasetReference"
+								}
+							],
+							"outputs": [
+								{
+									"referenceName": "Binary_target",
+									"type": "DatasetReference"
+								}
+							]
+						},
+						{
+							"name": "MoveOrDeleteProcessedFiles",
+							"type": "Switch",
+							"dependsOn": [
+								{
+									"activity": "Copy from SFTP",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"userProperties": [],
+							"typeProperties": {
+								"on": {
+									"value": "@item().rm_or_mv_to_sftp_processed_dir",
+									"type": "Expression"
+								},
+								"cases": [
+									{
+										"value": "mv",
+										"activities": [
+											{
+												"name": "MoveProcessedFiles",
+												"type": "Copy",
+												"dependsOn": [],
+												"policy": {
+													"timeout": "7.00:00:00",
+													"retry": 0,
+													"retryIntervalInSeconds": 30,
+													"secureOutput": false,
+													"secureInput": false
+												},
+												"userProperties": [],
+												"typeProperties": {
+													"source": {
+														"type": "BinarySource",
+														"storeSettings": {
+															"type": "AzureBlobFSReadSettings",
+															"recursive": false,
+															"wildcardFileName": "*.txt"
+														},
+														"formatSettings": {
+															"type": "BinaryReadSettings"
+														}
+													},
+													"sink": {
+														"type": "BinarySink",
+														"storeSettings": {
+															"type": "AzureBlobFSWriteSettings"
+														}
+													},
+													"enableStaging": false
+												},
+												"inputs": [
+													{
+														"referenceName": "Binary_source",
+														"type": "DatasetReference"
+													}
+												],
+												"outputs": [
+													{
+														"referenceName": "Binary_target",
+														"type": "DatasetReference"
+													}
+												]
+											}
+										]
+									},
+									{
+										"value": "rm",
+										"activities": [
+											{
+												"name": "DeleteSourceFiles",
+												"type": "Delete",
+												"dependsOn": [],
+												"policy": {
+													"timeout": "7.00:00:00",
+													"retry": 0,
+													"retryIntervalInSeconds": 30,
+													"secureOutput": false,
+													"secureInput": false
+												},
+												"userProperties": [],
+												"typeProperties": {
+													"dataset": {
+														"referenceName": "Binary_source",
+														"type": "DatasetReference"
+													},
+													"enableLogging": false,
+													"storeSettings": {
+														"type": "AzureBlobFSReadSettings",
+														"recursive": false,
+														"wildcardFileName": "*.txt",
+														"enablePartitionDiscovery": false
+													}
+												}
+											}
+										]
+									}
+								]
+							}
+						}
+					]
+				}
+			},
+			{
+				"name": "SetCountryVariable",
+				"type": "SetVariable",
+				"dependsOn": [
+					{
+						"activity": "SoftserveArchiveConfigFile",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "country_array",
+					"value": {
+						"value": "@activity('SoftserveArchiveConfigFile').output.value",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "CopyToBronze",
+				"type": "DatabricksNotebook",
+				"dependsOn": [
+					{
+						"activity": "ForEachCountry",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "7.00:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"notebookPath": "/NotebooksCommonArchive/AzureDataFactory/ArchiveSoftserve/softserve_archive_to_bronze",
+					"baseParameters": {
+						"source_directory": "mnt/salesex-stage/softserve",
+						"target_directory": "mnt/bronze/softserve",
+						"lag": {
+							"value": "@pipeline().parameters.lag",
+							"type": "Expression"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "LS_ADB_Trinity_Domain_Sales",
+					"type": "LinkedServiceReference"
+				}
+			}
+		],
+		"parameters": {
+			"cluster_id": {
+				"type": "string",
+				"defaultValue": "1120-144418-vowed380"
+			},
+			"lag": {
+				"type": "string",
+				"defaultValue": "0,1,2"
+			},
+			"countries": {
+				"type": "string"
+			}
+		},
+		"variables": {
+			"month_id": {
+				"type": "String"
+			},
+			"date_id": {
+				"type": "String"
+			},
+			"mnt_salesex-stage": {
+				"type": "String",
+				"defaultValue": "mnt/salesex-stage/"
+			},
+			"country_list_from_parameter": {
+				"type": "Array"
+			},
+			"country_array": {
+				"type": "Array"
+			}
+		},
+		"folder": {
+			"name": "Archive"
+		},
+		"annotations": []
+	}
+}

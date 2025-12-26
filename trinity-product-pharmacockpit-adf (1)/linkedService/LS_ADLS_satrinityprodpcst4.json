@@ -1,0 +1,11 @@
+{
+	"name": "LS_ADLS_satrinityprodpcst4",
+	"properties": {
+		"description": "Source storage account for Newspage files required by pharma cockpit. NP team deliver the extracts in this storage account on a daily basis",
+		"annotations": [],
+		"type": "AzureBlobFS",
+		"typeProperties": {
+			"url": "https://satrinityprodpcst4.dfs.core.windows.net"
+		}
+	}
+}

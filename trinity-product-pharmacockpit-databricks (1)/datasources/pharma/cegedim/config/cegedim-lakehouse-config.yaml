@@ -1,0 +1,2730 @@
+raw:
+  read_strategy:
+    name: autoloader
+    # cloudFiles options
+    # https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/options
+    autoloader_options:
+      cloudFiles.format: csv
+      cloudFiles.includeExistingFiles: "true"
+      cloudFiles.partitionColumns: "tenant_id,month_id,date_id"
+    file_format_options:
+      delimiter: "\t"
+      header: "true"
+      inferSchema: "true"
+      dateFormat: yyyy-MM-dd
+    write_options:
+      mergeSchema: "true"
+  entities:
+    CUSTOMER_DIM:
+      primary_keys:
+        - CUSTOMER_ID
+      columns:
+        - name: CUSTOMER_ID
+        - name: tenant_id
+        - name: date_id
+        - name: CUSTOMER_FORMAT
+        - name: CUSTOMER_CLASSIFICATION
+        - name: ACTIVE_FLAG
+        - name: EXTERNAL_CUSTOMER_ID
+        - name: NAME
+        - name: LAST_NAME
+        - name: FIRST_NAME
+        - name: SUFFIX_NAME
+        - name: CUSTOMER_TYPE
+        - name: CHECK_OUT_COUNT
+        - name: FORMAT
+        - name: ORDER_PROCEDURE
+        - name: LONGITUDE
+        - name: LATITUDE
+        - name: LINE_ADDRESS_1
+        - name: LINE_ADDRESS_2
+        - name: LINE_ADDRESS_3
+        - name: POSTAL_CODE
+        - name: BRICK_1
+        - name: BRICK_2
+        - name: BRICK_3
+        - name: CITY
+        - name: STATE
+        - name: COUNTRY
+        - name: REGION
+        - name: IMS_OUTLET_CODE
+        - name: VISION_STORE_IND
+        - name: ONEKEY_ID
+        - name: PRIMARY_MEDICAL_SPECIALTY
+        - name: SECONDARY_MEDICAL_SPECIALTY
+        - name: HCP_POTENTIAL
+        - name: HCP_ADVOCACY_LEVEL
+        - name: HCP_ROLE
+        - name: HCP_SPECIALTY_ONEKEY
+        - name: HCP_SPECIALTY_RB
+        - name: SIGNED_CONTRACT
+        - name: CHAIN_NAME
+        - name: OK_CREATION_DATE
+        - name: ALIGNED_FLAG
+        - name: CONTRACT_STORE_IND
+        - name: CONTRACT_START_DATE
+        - name: CONTRACT_END_DATE
+        - name: MIDDLE_NAME
+        - name: BUILDING_NAME
+        - name: EXTERNAL_ID_1
+        - name: EXTERNAL_ID_3
+        - name: EXTERNAL_ID_4
+        - name: EXTERNAL_ID_5
+        - name: EXTERNAL_ID_6
+        - name: EXTERNAL_ID_7
+        - name: EXTERNAL_ID_8
+        - name: EXTERNAL_ID_9
+        - name: EXTERNAL_ID_10
+        - name: EXTERNAL_ID_11
+        - name: EXTERNAL_ID_12
+        - name: EXTERNAL_ID_13
+        - name: EXTERNAL_ID_14
+
+    CUSTOMER_SALESFORCE_DIM:
+      primary_keys:
+        - CUSTOMER_ID
+        - SALESFORCE_ID
+        - START_DATE
+      columns:
+        - name: CUSTOMER_ID
+        - name: SALESFORCE_ID
+        - name: tenant_id
+        - name: START_DATE
+        - name: END_DATE
+        - name: INTARGET_FLAG
+        - name: EMPLOYEE_ID
+
+    DISTRIBUTOR_DIM:
+      primary_keys:
+        - DISTRIBUTOR_ID
+      columns:
+        - name: DISTRIBUTOR_ID
+        - name: tenant_id
+        - name: DISTRIBUTOR
+        - name: STATUS
+        - name: EXTERNAL_ID_1
+        - name: CUSTOMER_ID
+        - name: COUNTRY
+
+    EMPLOYEE_DIM:
+      primary_keys:
+        - EMPLOYEE_ID
+      columns:
+        - name: EMPLOYEE_ID
+        - name: date_id
+        - name: EXTERNAL_ID_1
+        - name: EXTERNAL_ID_2
+        - name: JOB_PROFILE_TYPE
+        - name: FIRST_NAME
+        - name: MIDDLE_NAME
+        - name: LAST_NAME
+        - name: SECOND_LAST_NAME
+        - name: DISPLAY_NAME
+        - name: BIRTH_DATE
+        - name: STATUS
+        - name: STATUS_CHANGE_DATE
+        - name: STATUS_REASON
+        - name: SAMPLING_STATUS
+        - name: MACHINE_NODE_ID
+        - name: LOGIN_ID
+        - name: TITLE
+        - name: BR_USER_TYPE_ID
+        - name: DFC_USER
+        - name: DFC_LANGUAGE
+        - name: COUNTRY
+        - name: USER_ACCOUNT_ID
+        - name: LOGIN_DATE
+        - name: GLOBAL_EMPLOYEE_ID
+        - name: GLOBAL_EMPLOYEE_ROLE_ID
+        - name: GLOBAL_EMPLOYEE_STATUS_ID
+        - name: GLOBAL_EMPL_EMP_STATUS_ID
+        - name: EXTERNAL_ID_3
+        - name: EXTERNAL_ID_4
+        - name: EXPENSE_ROLE
+        - name: GLOBAL_EMPL_SYNCH_LOG_ID
+        - name: EMAIL_ADDRESS
+        - name: REGION_ID
+        - name: SAMPLING_STATUS_DEA
+        - name: tenant_id
+        - name: BUSINESS_UNIT_ID
+        - name: CURRENT_LATITUDE
+        - name: CURRENT_LONGITUDE
+        - name: CURRENT_LOCATION_TYPE
+        - name: LAST_ENTITY_UPDATE_DATE
+        - name: LAST_HOST_UPDATE_DATE
+
+    EVENT:
+      primary_keys:
+        - XREF_FACT_DIM_KEY
+        - DATE_KEY
+        - MEASURE_NAME
+      columns:
+        - name: XREF_FACT_DIM_KEY
+        - name: tenant_id
+        - name: DATE_KEY
+        - name: MEASURE_NAME
+        - name: MEASURE_VALUE
+        - name: OPERATION_FLAG
+
+    EVENT_DETAIL:
+      primary_keys:
+        - XREF_FACT_DIM_KEY
+        - DATE_KEY
+        - MEASURE_NAME
+      columns:
+        - name: XREF_FACT_DIM_KEY
+        - name: tenant_id
+        - name: DATE_KEY
+        - name: MEASURE_NAME
+        - name: MEASURE_VALUE
+        - name: OPERATION_FLAG
+
+    EVENT_DIM:
+      primary_keys:
+        - EVENT_ID
+      columns:
+        - name: EVENT_ID
+        - name: CHANNEL
+        - name: EVENT_TYPE
+        - name: EVENT_SUB_TYPE
+        - name: ACTIVITY_TYPE
+        - name: CALL_TYPE
+        - name: CALL_ACCOMPAINIMENT
+        - name: PURPOSE
+        - name: SIGNATURE
+        - name: EVENT_STATUS
+
+    EVENT_DETAIL_DIM:
+      primary_keys:
+        - XREF_FACT_DIM_KEY
+      columns:
+        - name: XREF_FACT_DIM_KEY
+        - name: tenant_id
+        - name: PRESENTATION_NAME
+        - name: month_id
+        - name: date_id
+
+    NEW_SALESFORCE_DIM:
+      primary_keys:
+        - ALIGNMENT_ID
+      columns:
+        - name: ALIGNMENT_ID
+        - name: date_id
+        - name: TEAM_ID
+        - name: EMPLOYEE_ID
+        - name: ALIGNMENT_NAME
+        - name: EXTERNAL_ID_1
+        - name: STATUS
+        - name: MANAGER_ALIGNMENT_ID
+        - name: tenant_id
+        - name: REPORT_LEVEL
+        - name: ROLE
+        - name: DISPLAY_NAME
+        - name: TEAM_NAME
+        - name: REGION_ID
+        - name: COUNTRY
+
+    PERIOD_DIM:
+      primary_keys:
+        - PERIOD_ID
+      columns:
+        - name: PERIOD_ID
+        - name: DESCRIPTION
+        - name: START_DATE
+        - name: END_DATE
+        - name: MONTH_COUNT
+        - name: CURRENT_PERIOD_IND
+        - name: RECENT_12M_CYCLE_IND
+        - name: PERIOD_TYPE
+        - name: STATUS
+        - name: ALLOW_RATINGS_EDIT
+        - name: ALLOW_SALES_PLAN_EDIT
+        - name: EXTERNAL_ID_1
+        - name: tenant_id
+        - name: PRE_CYCLE_DATE
+        - name: GRACE_PERIOD_END
+        - name: COMMENTS
+
+    PERIOD_SALESFORCE_DIM:
+      primary_keys:
+        - SALESFORCE_ID
+        - PERIOD_ID
+      columns:
+        - name: SALESFORCE_ID
+        - name: tenant_id
+        - name: TEAM_ID
+        - name: PERIOD_ID
+        - name: START_DATE
+        - name: END_DATE
+        - name: WORKING_DAYS
+        - name: EMPLOYEE_ID
+
+    PLANNER_DIM:
+      primary_keys:
+        - XREF_FACT_DIM_KEY
+        - START_DATE
+        - END_DATE
+        - ACTIVITY_TYPE
+        - ACTIVITY_DESCRIPTION
+      columns:
+        - name: XREF_FACT_DIM_KEY
+        - name: tenant_id
+        - name: START_DATE
+        - name: END_DATE
+        - name: ACTIVITY_TYPE
+        - name: ACTIVITY_DESCRIPTION
+
+    POASEGMENT:
+      primary_keys:
+        - XREF_FACT_DIM_KEY
+      columns:
+        - name: XREF_FACT_DIM_KEY
+        - name: tenant_id
+        - name: DATE_KEY
+        - name: MEASURE_NAME
+        - name: MEASURE_VALUE
+        - name: OPERATION_FLAG
+
+    PRODUCT_DIM:
+      primary_keys:
+        - PRODUCT_ID
+      columns:
+        - name: PRODUCT_ID
+        - name: tenant_id
+        - name: PRODUCT_SKU
+        - name: BRAND
+        - name: CATEGORY
+        - name: L4
+        - name: L5
+        - name: PRODUCT_TYPE
+        - name: IMS_PRODUCT_ID
+        - name: STATUS
+        - name: REGION_ID
+        - name: EAN_CODE
+        - name: DESCRIPTION_TEXT
+        - name: PARENT_PRODUCT_ID
+        - name: PARENT_PRODUCT_NAME
+        - name: PARENT_EAN_CODE
+        - name: PARENT_DESCRIPTION_TEXT
+        - name: PARENT_PRODUCT_TYPE
+        - name: MSL_PRIORITY
+
+    RATING:
+      primary_keys:
+        - CUSTOMER_ID
+        - CODE_TYPE
+        - REQUIRED_REPORTING
+      columns:
+        - name: CUSTOMER_ID
+        - name: CODE_TYPE
+        - name: CODE
+        - name: REQUIRED_REPORTING
+        - name: tenant_id
+        - name: DESCRIPTION
+
+    SALESFORCE_DIM:
+      primary_keys:
+        - SALESFORCE_ID
+      columns:
+        - name: SALESFORCE_ID
+        - name: tenant_id
+        - name: date_id
+        - name: TEAM_ID
+        - name: TEAM_NAME
+        - name: REGION_ID
+        - name: COUNTRY
+        - name: AREA
+        - name: AREA_EXTERNAL
+        - name: REGION
+        - name: REGION_EXTERNAL
+        - name: SUB_REGION
+        - name: SUB_REGION_EXTERNAL
+        - name: DISTRICT
+        - name: DISTRICT_EXTERNAL
+        - name: REP_TERRITORY
+        - name: REP_EXTERNAL
+        - name: ROLE
+        - name: STATUS
+        - name: AREA_MANAGER
+        - name: REGION_MANAGER
+        - name: SUB_REGION_MANAGER
+        - name: DISTRICT_MANAGER
+        - name: REP
+
+    SURVEY_DIM:
+      primary_keys:
+        - SURVEY_ID
+      columns:
+        - name: SURVEY_ID
+        - name: tenant_id
+        - name: SURVEY_NAME
+        - name: START_DATE
+        - name: END_DATE
+        - name: EXTERNAL_ID
+        - name: STATUS
+
+    TENANT_COUNTRY_DIM:
+      primary_keys:
+        - tenant_id
+        - REGION_COUNTRY_ID
+      columns:
+        - name: tenant_id
+        - name: TENANT_NAME
+        - name: REGION_ID
+        - name: PARENT_ID
+        - name: REGION_CODE
+        - name: REGION_COUNTRY_ID
+        - name: COUNTRY_CODE
+        - name: DESCRIPTION
+
+    VISION:
+      primary_keys:
+        - XREF_FACT_DIM_KEY
+        - DATE_KEY
+        - MEASURE_NAME
+      columns:
+        - name: XREF_FACT_DIM_KEY
+        - name: tenant_id
+        - name: DATE_KEY
+        - name: MEASURE_NAME
+        - name: MEASURE_VALUE
+        - name: OPERATION_FLAG
+
+    VISION_SURVEY_QUESTION_DIM:
+      primary_keys:
+        - SURVEY_QUESTION_ID
+      columns:
+        - name: SURVEY_QUESTION_ID
+        - name: tenant_id
+        - name: SURVEY_ID
+        - name: SEQUENCE
+        - name: QUESTION_TEXT
+        - name: QUESTION_CLASS_TYPE
+        - name: VISION_CATEGORY
+        - name: VISION_CATEGORY_SORT
+        - name: VISION_TYPE
+        - name: VISION_TYPE_SORT
+        - name: RESPONSE_TEXT
+        - name: RESPONSE_WEIGHT
+        - name: SURVEY_EXTERNAL_ID
+        - name: PRODUCT_ID
+
+    XFER_ORDER:
+      primary_keys:
+        - XREF_FACT_DIM_KEY
+        - DATE_KEY
+        - MEASURE_NAME
+      columns:
+        - name: XREF_FACT_DIM_KEY
+        - name: tenant_id
+        - name: DATE_KEY
+        - name: MEASURE_NAME
+        - name: MEASURE_VALUE
+        - name: OPERATION
+
+    XREF_FACT_DIM_EVENT:
+      primary_keys:
+        - XREF_FACT_DIM_KEY
+      columns:
+        - name: XREF_FACT_DIM_KEY
+        - name: tenant_id
+        - name: SALESFORCE_ID
+        - name: CUSTOMER_ID
+        - name: EVENT_ID
+        - name: PERIOD_ID
+        - name: CLM_ID
+        - name: EMPLOYEE_ID
+
+    XREF_FACT_DIM_EVENT_DETAIL:
+      primary_keys:
+        - XREF_FACT_DIM_KEY
+      columns:
+        - name: XREF_FACT_DIM_KEY
+        - name: tenant_id
+        - name: CUSTOMER_ID
+        - name: EVENT_ID
+        - name: EVENT_DETAIL_ID
+        - name: SALESFORCE_ID
+        - name: PRODUCT_ID
+        - name: PERIOD_ID
+        - name: date_id
+
+    XREF_FACT_DIM_ORDER:
+      primary_keys:
+        - XREF_FACT_DIM_KEY
+      columns:
+        - name: XREF_FACT_DIM_KEY
+        - name: tenant_id
+        - name: PRODUCT_ID
+        - name: CUSTOMER_ID
+        - name: EVENT_ID
+        - name: SALESFORCE_ID
+        - name: DISTRIBUTION_ID
+        - name: INVOICE_NUMBER
+        - name: ORDER_NUMBER
+        - name: ORDER_DATE
+        - name: INVOICE_DATE
+        - name: ORDER_DELIVERY_ID
+        - name: HEADER_STATUS
+        - name: DELIVERY_STATUS
+        - name: PERIOD_ID
+        - name: ORDER_HEADER_ID
+        - name: EXTERNAL_OH_ID_1
+        - name: EXTERNAL_OD_ID_1
+        - name: EXTERNAL_ORDER_NUMBER
+        - name: ORDER_TYPE
+        - name: EMPLOYEE_ID
+
+    XREF_FACT_DIM_PLANNER:
+      primary_keys:
+        - XREF_FACT_DIM_KEY
+      columns:
+        - name: XREF_FACT_DIM_KEY
+        - name: tenant_id
+        - name: DATE_KEY
+        - name: ALIGNMENT_ID
+        - name: PERIOD_ID
+        - name: EMPLOYEE_ID
+
+    XREF_FACT_DIM_POASEGMENT:
+      primary_keys:
+        - XREF_FACT_DIM_KEY
+      columns:
+        - name: XREF_FACT_DIM_KEY
+        - name: tenant_id
+        - name: CUSTOMER_ID
+        - name: ALIGNMENT_ID
+        - name: PERIOD_ID
+        - name: EXECUTION_STATUS
+        - name: WORKING_DAYS
+
+    XREF_FACT_DIM_VISION:
+      primary_keys:
+        - XREF_FACT_DIM_KEY
+      columns:
+        - name: XREF_FACT_DIM_KEY
+        - name: tenant_id
+        - name: CUSTOMER_ID
+        - name: EVENT_ID
+        - name: SALESFORCE_ID
+        - name: PERIOD_ID
+        - name: SURVEY_ID
+        - name: SURVEY_QUESTION_ID
+        - name: VISION_RESPONSE
+        - name: EMPLOYEE_ID
+
+bronze:
+  write_strategy:
+    name: delta
+    mode: merge
+    table_type: external
+
+  dedup_strategy:
+    name: primary
+    order:
+      - trinity_raw_file_name
+
+  entities:
+    customer_dim:
+      primary_keys:
+        - CUSTOMER_ID
+        - date_id
+      columns:
+        - name: CUSTOMER_ID
+        - name: tenant_id
+        - name: CUSTOMER_FORMAT
+        - name: CUSTOMER_CLASSIFICATION
+        - name: ACTIVE_FLAG
+        - name: EXTERNAL_CUSTOMER_ID
+        - name: NAME
+        - name: LAST_NAME
+        - name: FIRST_NAME
+        - name: SUFFIX_NAME
+        - name: CUSTOMER_TYPE
+        - name: CHECK_OUT_COUNT
+        - name: FORMAT
+        - name: ORDER_PROCEDURE
+        - name: LONGITUDE
+        - name: LATITUDE
+        - name: LINE_ADDRESS_1
+        - name: LINE_ADDRESS_2
+        - name: LINE_ADDRESS_3
+        - name: POSTAL_CODE
+        - name: BRICK_1
+        - name: BRICK_2
+        - name: BRICK_3
+        - name: CITY
+        - name: STATE
+        - name: COUNTRY
+        - name: REGION
+        - name: IMS_OUTLET_CODE
+        - name: VISION_STORE_IND
+        - name: ONEKEY_ID
+        - name: PRIMARY_MEDICAL_SPECIALTY
+        - name: SECONDARY_MEDICAL_SPECIALTY
+        - name: HCP_POTENTIAL
+        - name: HCP_ADVOCACY_LEVEL
+        - name: HCP_ROLE
+        - name: HCP_SPECIALTY_ONEKEY
+        - name: HCP_SPECIALTY_RB
+        - name: SIGNED_CONTRACT
+        - name: CHAIN_NAME
+        - name: OK_CREATION_DATE
+        - name: ALIGNED_FLAG
+        - name: CONTRACT_STORE_IND
+        - name: CONTRACT_START_DATE
+        - name: CONTRACT_END_DATE
+        - name: MIDDLE_NAME
+        - name: BUILDING_NAME
+        - name: EXTERNAL_ID_1
+        - name: EXTERNAL_ID_3
+        - name: EXTERNAL_ID_4
+        - name: EXTERNAL_ID_5
+        - name: EXTERNAL_ID_6
+        - name: EXTERNAL_ID_7
+        - name: EXTERNAL_ID_8
+        - name: EXTERNAL_ID_9
+        - name: EXTERNAL_ID_10
+        - name: EXTERNAL_ID_11
+        - name: EXTERNAL_ID_12
+        - name: EXTERNAL_ID_13
+        - name: EXTERNAL_ID_14
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: CUSTOMER_DIM
+
+    customer_salesforce_dim:
+      primary_keys:
+        - CUSTOMER_ID
+        - SALESFORCE_ID
+        - START_DATE
+      columns:
+        - name: CUSTOMER_ID
+        - name: SALESFORCE_ID
+        - name: START_DATE
+        - name: END_DATE
+        - name: INTARGET_FLAG
+        - name: EMPLOYEE_ID
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: CUSTOMER_SALESFORCE_DIM
+
+    distributor_dim:
+      primary_keys:
+        - DISTRIBUTOR_ID
+      columns:
+        - name: DISTRIBUTOR_ID
+        - name: tenant_id
+        - name: DISTRIBUTOR
+        - name: STATUS
+        - name: EXTERNAL_ID_1
+        - name: CUSTOMER_ID
+        - name: COUNTRY
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: DISTRIBUTOR_DIM
+
+    employee_dim:
+      primary_keys:
+        - EMPLOYEE_ID
+        - date_id
+      columns:
+        - name: EMPLOYEE_ID
+        - name: EXTERNAL_ID_1
+        - name: EXTERNAL_ID_2
+        - name: JOB_PROFILE_TYPE
+        - name: FIRST_NAME
+        - name: MIDDLE_NAME
+        - name: LAST_NAME
+        - name: SECOND_LAST_NAME
+        - name: DISPLAY_NAME
+        - name: BIRTH_DATE
+        - name: STATUS
+        - name: STATUS_CHANGE_DATE
+        - name: STATUS_REASON
+        - name: SAMPLING_STATUS
+        - name: MACHINE_NODE_ID
+        - name: LOGIN_ID
+        - name: TITLE
+        - name: BR_USER_TYPE_ID
+        - name: DFC_USER
+        - name: DFC_LANGUAGE
+        - name: COUNTRY
+        - name: USER_ACCOUNT_ID
+        - name: LOGIN_DATE
+        - name: GLOBAL_EMPLOYEE_ID
+        - name: GLOBAL_EMPLOYEE_ROLE_ID
+        - name: GLOBAL_EMPLOYEE_STATUS_ID
+        - name: GLOBAL_EMPL_EMP_STATUS_ID
+        - name: EXTERNAL_ID_3
+        - name: EXTERNAL_ID_4
+        - name: EXPENSE_ROLE
+        - name: GLOBAL_EMPL_SYNCH_LOG_ID
+        - name: EMAIL_ADDRESS
+        - name: REGION_ID
+        - name: SAMPLING_STATUS_DEA
+        - name: BUSINESS_UNIT_ID
+        - name: CURRENT_LATITUDE
+        - name: CURRENT_LONGITUDE
+        - name: CURRENT_LOCATION_TYPE
+        - name: LAST_ENTITY_UPDATE_DATE
+        - name: LAST_HOST_UPDATE_DATE
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: EMPLOYEE_DIM
+
+    event:
+      primary_keys:
+        - XREF_FACT_DIM_KEY
+        - DATE_KEY
+        - MEASURE_NAME
+      columns:
+        - name: XREF_FACT_DIM_KEY
+        - name: tenant_id
+        - name: DATE_KEY
+        - name: MEASURE_NAME
+        - name: MEASURE_VALUE
+        - name: OPERATION_FLAG
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: EVENT
+
+    event_detail:
+      primary_keys:
+        - XREF_FACT_DIM_KEY
+        - DATE_KEY
+        - MEASURE_NAME
+      columns:
+        - name: XREF_FACT_DIM_KEY
+        - name: tenant_id
+        - name: DATE_KEY
+        - name: MEASURE_NAME
+        - name: MEASURE_VALUE
+        - name: OPERATION_FLAG
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: EVENT_DETAIL
+
+    event_dim:
+      primary_keys:
+        - EVENT_ID
+      columns:
+        - name: EVENT_ID
+        - name: CHANNEL
+        - name: EVENT_TYPE
+        - name: EVENT_SUB_TYPE
+        - name: ACTIVITY_TYPE
+        - name: CALL_TYPE
+        - name: CALL_ACCOMPAINIMENT
+        - name: PURPOSE
+        - name: SIGNATURE
+        - name: EVENT_STATUS
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: EVENT_DIM
+
+    event_detail_dim:
+      primary_keys:
+        - XREF_FACT_DIM_KEY
+      columns:
+        - name: XREF_FACT_DIM_KEY
+        - name: tenant_id
+        - name: PRESENTATION_NAME
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: EVENT_DETAIL_DIM
+
+    new_salesforce_dim:
+      primary_keys:
+        - ALIGNMENT_ID
+        - date_id
+      columns:
+        - name: ALIGNMENT_ID
+        - name: TEAM_ID
+        - name: EMPLOYEE_ID
+        - name: ALIGNMENT_NAME
+        - name: EXTERNAL_ID_1
+        - name: STATUS
+        - name: MANAGER_ALIGNMENT_ID
+        - name: REPORT_LEVEL
+        - name: ROLE
+        - name: DISPLAY_NAME
+        - name: TEAM_NAME
+        - name: REGION_ID
+        - name: COUNTRY
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: NEW_SALESFORCE_DIM
+
+    period_dim:
+      primary_keys:
+        - PERIOD_ID
+      columns:
+        - name: PERIOD_ID
+        - name: DESCRIPTION
+        - name: START_DATE
+        - name: END_DATE
+        - name: MONTH_COUNT
+        - name: CURRENT_PERIOD_IND
+        - name: RECENT_12M_CYCLE_IND
+        - name: PERIOD_TYPE
+        - name: STATUS
+        - name: ALLOW_RATINGS_EDIT
+        - name: ALLOW_SALES_PLAN_EDIT
+        - name: EXTERNAL_ID_1
+        - name: PRE_CYCLE_DATE
+        - name: GRACE_PERIOD_END
+        - name: COMMENTS
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: PERIOD_DIM
+
+    period_salesforce_dim:
+      primary_keys:
+        - SALESFORCE_ID
+        - PERIOD_ID
+      columns:
+        - name: SALESFORCE_ID
+        - name: TEAM_ID
+        - name: PERIOD_ID
+        - name: START_DATE
+        - name: END_DATE
+        - name: WORKING_DAYS
+        - name: EMPLOYEE_ID
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: PERIOD_SALESFORCE_DIM
+
+    planner_dim:
+      primary_keys:
+        - XREF_FACT_DIM_KEY
+        - START_DATE
+        - END_DATE
+        - ACTIVITY_TYPE
+        - ACTIVITY_DESCRIPTION
+      columns:
+        - name: XREF_FACT_DIM_KEY
+        - name: START_DATE
+        - name: END_DATE
+        - name: ACTIVITY_TYPE
+        - name: ACTIVITY_DESCRIPTION
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: PLANNER_DIM
+
+    poasegment:
+      primary_keys:
+        - XREF_FACT_DIM_KEY
+      columns:
+        - name: XREF_FACT_DIM_KEY
+        - name: DATE_KEY
+        - name: MEASURE_NAME
+        - name: MEASURE_VALUE
+        - name: OPERATION_FLAG
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: POASEGMENT
+
+    product_dim:
+      primary_keys:
+        - PRODUCT_ID
+      columns:
+        - name: PRODUCT_ID
+        - name: PRODUCT_SKU
+        - name: BRAND
+        - name: CATEGORY
+        - name: L4
+        - name: L5
+        - name: PRODUCT_TYPE
+        - name: IMS_PRODUCT_ID
+        - name: STATUS
+        - name: REGION_ID
+        - name: EAN_CODE
+        - name: DESCRIPTION_TEXT
+        - name: PARENT_PRODUCT_ID
+        - name: PARENT_PRODUCT_NAME
+        - name: PARENT_EAN_CODE
+        - name: PARENT_DESCRIPTION_TEXT
+        - name: PARENT_PRODUCT_TYPE
+        - name: MSL_PRIORITY
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: PRODUCT_DIM
+
+    rating:
+      primary_keys:
+        - CUSTOMER_ID
+        - CODE_TYPE
+        - REQUIRED_REPORTING
+      columns:
+        - name: CUSTOMER_ID
+        - name: CODE_TYPE
+        - name: CODE
+        - name: REQUIRED_REPORTING
+        - name: DESCRIPTION
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: RATING
+      dedup_strategy:
+        name: primary
+        order:
+          - trinity_raw_file_name
+          - DESCRIPTION
+
+    salesforce_dim:
+      primary_keys:
+        - SALESFORCE_ID
+      columns:
+        - name: SALESFORCE_ID
+        - name: TEAM_ID
+        - name: TEAM_NAME
+        - name: REGION_ID
+        - name: COUNTRY
+        - name: AREA
+        - name: AREA_EXTERNAL
+        - name: REGION
+        - name: REGION_EXTERNAL
+        - name: SUB_REGION
+        - name: SUB_REGION_EXTERNAL
+        - name: DISTRICT
+        - name: DISTRICT_EXTERNAL
+        - name: REP_TERRITORY
+        - name: REP_EXTERNAL
+        - name: ROLE
+        - name: STATUS
+        - name: AREA_MANAGER
+        - name: REGION_MANAGER
+        - name: SUB_REGION_MANAGER
+        - name: DISTRICT_MANAGER
+        - name: REP
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: SALESFORCE_DIM
+
+    survey_dim:
+      primary_keys:
+        - SURVEY_ID
+      columns:
+        - name: SURVEY_ID
+        - name: SURVEY_NAME
+        - name: START_DATE
+        - name: END_DATE
+        - name: EXTERNAL_ID
+        - name: STATUS
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: SURVEY_DIM
+
+    tenant_country_dim:
+      primary_keys:
+        - tenant_id
+        - REGION_COUNTRY_ID
+      columns:
+        - name: tenant_id
+        - name: TENANT_NAME
+        - name: REGION_ID
+        - name: PARENT_ID
+        - name: REGION_CODE
+        - name: REGION_COUNTRY_ID
+        - name: COUNTRY_CODE
+        - name: DESCRIPTION
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: TENANT_COUNTRY_DIM
+
+    vision:
+      primary_keys:
+        - XREF_FACT_DIM_KEY
+        - DATE_KEY
+        - MEASURE_NAME
+      columns:
+        - name: XREF_FACT_DIM_KEY
+        - name: DATE_KEY
+        - name: MEASURE_NAME
+        - name: MEASURE_VALUE
+        - name: OPERATION_FLAG
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: VISION
+
+    vision_survey_question_dim:
+      primary_keys:
+        - SURVEY_QUESTION_ID
+      columns:
+        - name: SURVEY_QUESTION_ID
+        - name: SURVEY_ID
+        - name: SEQUENCE
+        - name: QUESTION_TEXT
+        - name: QUESTION_CLASS_TYPE
+        - name: VISION_CATEGORY
+        - name: VISION_CATEGORY_SORT
+        - name: VISION_TYPE
+        - name: VISION_TYPE_SORT
+        - name: RESPONSE_TEXT
+        - name: RESPONSE_WEIGHT
+        - name: SURVEY_EXTERNAL_ID
+        - name: PRODUCT_ID
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: VISION_SURVEY_QUESTION_DIM
+
+    xfer_order:
+      primary_keys:
+        - XREF_FACT_DIM_KEY
+        - DATE_KEY
+        - MEASURE_NAME
+      columns:
+        - name: XREF_FACT_DIM_KEY
+        - name: DATE_KEY
+        - name: MEASURE_NAME
+        - name: MEASURE_VALUE
+        - name: OPERATION
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: XFER_ORDER
+
+    xref_fact_dim_event:
+      primary_keys:
+        - XREF_FACT_DIM_KEY
+      columns:
+        - name: XREF_FACT_DIM_KEY
+        - name: SALESFORCE_ID
+        - name: CUSTOMER_ID
+        - name: EVENT_ID
+        - name: PERIOD_ID
+        - name: CLM_ID
+        - name: EMPLOYEE_ID
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: XREF_FACT_DIM_EVENT
+
+    xref_fact_dim_event_detail:
+      primary_keys:
+        - XREF_FACT_DIM_KEY
+      columns:
+        - name: XREF_FACT_DIM_KEY
+        - name: CUSTOMER_ID
+        - name: EVENT_ID
+        - name: EVENT_DETAIL_ID
+        - name: SALESFORCE_ID
+        - name: PRODUCT_ID
+        - name: PERIOD_ID
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: XREF_FACT_DIM_EVENT_DETAIL
+
+    xref_fact_dim_order:
+      primary_keys:
+        - XREF_FACT_DIM_KEY
+      columns:
+        - name: XREF_FACT_DIM_KEY
+        - name: PRODUCT_ID
+        - name: CUSTOMER_ID
+        - name: EVENT_ID
+        - name: SALESFORCE_ID
+        - name: DISTRIBUTION_ID
+        - name: INVOICE_NUMBER
+        - name: ORDER_NUMBER
+        - name: ORDER_DATE
+        - name: INVOICE_DATE
+        - name: ORDER_DELIVERY_ID
+        - name: HEADER_STATUS
+        - name: DELIVERY_STATUS
+        - name: PERIOD_ID
+        - name: ORDER_HEADER_ID
+        - name: EXTERNAL_OH_ID_1
+        - name: EXTERNAL_OD_ID_1
+        - name: EXTERNAL_ORDER_NUMBER
+        - name: ORDER_TYPE
+        - name: EMPLOYEE_ID
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: XREF_FACT_DIM_ORDER
+
+    xref_fact_dim_planner:
+      primary_keys:
+        - XREF_FACT_DIM_KEY
+      columns:
+        - name: XREF_FACT_DIM_KEY
+        - name: DATE_KEY
+        - name: ALIGNMENT_ID
+        - name: PERIOD_ID
+        - name: EMPLOYEE_ID
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: XREF_FACT_DIM_PLANNER
+
+    xref_fact_dim_poasegment:
+      primary_keys:
+        - XREF_FACT_DIM_KEY
+      columns:
+        - name: XREF_FACT_DIM_KEY
+        - name: CUSTOMER_ID
+        - name: ALIGNMENT_ID
+        - name: PERIOD_ID
+        - name: EXECUTION_STATUS
+        - name: WORKING_DAYS
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: XREF_FACT_DIM_POASEGMENT
+
+    xref_fact_dim_vision:
+      primary_keys:
+        - XREF_FACT_DIM_KEY
+      columns:
+        - name: XREF_FACT_DIM_KEY
+        - name: CUSTOMER_ID
+        - name: EVENT_ID
+        - name: SALESFORCE_ID
+        - name: PERIOD_ID
+        - name: SURVEY_ID
+        - name: SURVEY_QUESTION_ID
+        - name: VISION_RESPONSE
+        - name: EMPLOYEE_ID
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: XREF_FACT_DIM_VISION
+
+silver:
+  write_strategy:
+    name: delta
+    mode: merge
+    table_type: managed
+
+  dedup_strategy:
+    name: primary
+    order:
+      - date_id
+
+  entities:
+    dim_customer_history:
+      primary_keys:
+        - customer_id
+        - start_date
+      columns:
+        - name: customer_id
+          source_name: CUSTOMER_ID
+        - name: start_date
+          data_type: date
+        - name: end_date
+          data_type: date
+          column_expression: "if(country = 'IT' and end_date >= '2023-08-16', '2023-08-16', end_date)"
+        - name: is_current
+          data_type: boolean
+        - name: is_latest
+          data_type: boolean
+        - name: semantic_hash
+        - name: active_flag
+          source_name: ACTIVE_FLAG
+        - name: customer_classification
+          source_name: CUSTOMER_CLASSIFICATION
+        - name: customer_type
+          source_name: CUSTOMER_TYPE
+        - name: customer_format
+          source_name: CUSTOMER_FORMAT
+        - name: external_customer_id
+          source_name: EXTERNAL_CUSTOMER_ID
+        - name: name
+          source_name: NAME
+        - name: last_name
+          source_name: LAST_NAME
+        - name: first_name
+          source_name: FIRST_NAME
+        - name: suffix_name
+          source_name: SUFFIX_NAME
+        - name: check_out_count
+          source_name: CHECK_OUT_COUNT
+        - name: format
+          source_name: FORMAT
+        - name: order_procedure
+          source_name: ORDER_PROCEDURE
+        - name: longitude
+          source_name: LONGITUDE
+        - name: latitude
+          source_name: LATITUDE
+        - name: line_address_1
+          source_name: LINE_ADDRESS_1
+        - name: line_address_2
+          source_name: LINE_ADDRESS_2
+        - name: line_address_3
+          source_name: LINE_ADDRESS_3
+        - name: postal_code
+          source_name: POSTAL_CODE
+        - name: brick_1
+          source_name: BRICK_1
+        - name: brick_2
+          source_name: BRICK_2
+        - name: brick_3
+          source_name: BRICK_3
+        - name: city
+          source_name: CITY
+        - name: state
+          source_name: STATE
+        - name: country
+          source_name: COUNTRY
+        - name: region
+          source_name: REGION
+        - name: ims_outlet_code
+          source_name: IMS_OUTLET_CODE
+        - name: vision_store_ind
+          source_name: VISION_STORE_IND
+        - name: onekey_id
+          source_name: ONEKEY_ID
+        - name: primary_medical_specialty
+          source_name: PRIMARY_MEDICAL_SPECIALTY
+        - name: secondary_medical_specialty
+          source_name: SECONDARY_MEDICAL_SPECIALTY
+        - name: hcp_potential
+          source_name: HCP_POTENTIAL
+        - name: hcp_advocacy_level
+          source_name: HCP_ADVOCACY_LEVEL
+        - name: hcp_role
+          source_name: HCP_ROLE
+        - name: hcp_specialty_onekey
+          source_name: HCP_SPECIALTY_ONEKEY
+        - name: hcp_specialty_rb
+          source_name: HCP_SPECIALTY_RB
+        - name: signed_contract
+          source_name: SIGNED_CONTRACT
+        - name: chain_name
+          source_name: CHAIN_NAME
+        - name: ok_creation_date
+          source_name: OK_CREATION_DATE
+        - name: aligned_flag
+          source_name: ALIGNED_FLAG
+        - name: contract_store_ind
+          source_name: CONTRACT_STORE_IND
+        - name: contract_start_date
+          source_name: CONTRACT_START_DATE
+        - name: contract_end_date
+          source_name: CONTRACT_END_DATE
+        - name: middle_name
+          source_name: MIDDLE_NAME
+        - name: building_name
+          source_name: BUILDING_NAME
+        - name: external_id_1
+          source_name: EXTERNAL_ID_1
+        - name: external_id_3
+          source_name: EXTERNAL_ID_3
+        - name: external_id_4
+          source_name: EXTERNAL_ID_4
+        - name: external_id_5
+          source_name: EXTERNAL_ID_5
+        - name: external_id_6
+          source_name: EXTERNAL_ID_6
+        - name: external_id_7
+          source_name: EXTERNAL_ID_7
+        - name: external_id_8
+          source_name: EXTERNAL_ID_8
+        - name: external_id_9
+          source_name: EXTERNAL_ID_9
+        - name: external_id_10
+          source_name: EXTERNAL_ID_10
+        - name: external_id_11
+          source_name: EXTERNAL_ID_11
+        - name: external_id_12
+          source_name: EXTERNAL_ID_12
+        - name: external_id_13
+          source_name: EXTERNAL_ID_13
+        - name: external_id_14
+          source_name: EXTERNAL_ID_14
+        - name: tenant_id
+          data_type: int
+        - name: month_id
+          data_type: int
+        - name: date_id
+          data_type: int
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: customer_dim
+
+    dim_customer_salesforce_history:
+      primary_keys:
+        - customer_id
+        - salesforce_id
+        - start_date
+      columns:
+        - name: customer_id
+          source_name: CUSTOMER_ID
+        - name: salesforce_id
+          source_name: SALESFORCE_ID
+        - name: start_date
+          source_name: START_DATE
+          column_expression: "to_date(start_date, 'yyyyMMdd')"
+          data_type: date
+        - name: end_date
+          source_name: END_DATE
+          column_expression: "to_date(end_date, 'yyyyMMdd')"
+          data_type: date
+        - name: is_current
+          data_type: boolean
+        - name: is_latest
+          data_type: boolean
+        - name: intarget_flag
+          source_name: INTARGET_FLAG
+        - name: employee_id
+          source_name: EMPLOYEE_ID
+        - name: tenant_id
+          data_type: int
+        - name: month_id
+          data_type: int
+        - name: date_id
+          data_type: int
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: customer_salesforce_dim
+
+    dim_distributor:
+      primary_keys:
+        - distributor_id
+      columns:
+        - name: distributor_id
+          source_name: DISTRIBUTOR_ID
+        - name: tenant_id
+          data_type: int
+        - name: distributor
+          source_name: DISTRIBUTOR
+        - name: status
+          source_name: STATUS
+        - name: external_id_1
+          source_name: EXTERNAL_ID_1
+        - name: customer_id
+          source_name: CUSTOMER_ID
+        - name: country
+          source_name: COUNTRY
+        - name: month_id
+          data_type: int
+        - name: date_id
+          data_type: int
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: distributor_dim
+
+    dim_employee_history:
+      primary_keys:
+        - employee_id
+        - start_date
+      columns:
+        - name: employee_id
+          source_name: EMPLOYEE_ID
+        - name: start_date
+          data_type: date
+        - name: end_date
+          data_type: date
+        - name: is_current
+          data_type: boolean
+        - name: is_latest
+          data_type: boolean
+        - name: semantic_hash
+        - name: manager_employee_id
+        - name: country
+          source_name: COUNTRY
+          column_expression: "if(country = 'UK', 'GB', country)"
+        - name: status
+          source_name: STATUS
+        - name: external_id_1
+          source_name: EXTERNAL_ID_1
+        - name: external_id_2
+          source_name: EXTERNAL_ID_2
+        - name: display_name
+          source_name: DISPLAY_NAME
+        - name: first_name
+          source_name: FIRST_NAME
+        - name: last_name
+          source_name: LAST_NAME
+        - name: email_address
+          source_name: EMAIL_ADDRESS
+        - name: team_name
+        - name: job_profile_type
+          source_name: JOB_PROFILE_TYPE
+        - name: middle_name
+          source_name: MIDDLE_NAME
+        - name: second_last_name
+          source_name: SECOND_LAST_NAME
+        - name: birth_date
+          source_name: BIRTH_DATE
+        - name: status_change_date
+          source_name: STATUS_CHANGE_DATE
+        - name: status_reason
+          source_name: STATUS_REASON
+        - name: sampling_status
+          source_name: SAMPLING_STATUS
+        - name: machine_node_id
+          source_name: MACHINE_NODE_ID
+        - name: login_id
+          source_name: LOGIN_ID
+        - name: title
+          source_name: TITLE
+        - name: br_user_type_id
+          source_name: BR_USER_TYPE_ID
+        - name: dfc_user
+          source_name: DFC_USER
+        - name: dfc_language
+          source_name: DFC_LANGUAGE
+        - name: user_account_id
+          source_name: USER_ACCOUNT_ID
+        - name: login_date
+          source_name: LOGIN_DATE
+        - name: global_employee_id
+          source_name: GLOBAL_EMPLOYEE_ID
+        - name: global_employee_role_id
+          source_name: GLOBAL_EMPLOYEE_ROLE_ID
+        - name: global_employee_status_id
+          source_name: GLOBAL_EMPLOYEE_STATUS_ID
+        - name: global_empl_emp_status_id
+          source_name: GLOBAL_EMPL_EMP_STATUS_ID
+        - name: external_id_3
+          source_name: EXTERNAL_ID_3
+        - name: external_id_4
+          source_name: EXTERNAL_ID_4
+        - name: expense_role
+          source_name: EXPENSE_ROLE
+        - name: global_empl_synch_log_id
+          source_name: GLOBAL_EMPL_SYNCH_LOG_ID
+        - name: region_id
+          source_name: REGION_ID
+        - name: sampling_status_dea
+          source_name: SAMPLING_STATUS_DEA
+        - name: business_unit_id
+          source_name: BUSINESS_UNIT_ID
+        - name: current_latitude
+          source_name: CURRENT_LATITUDE
+        - name: current_longitude
+          source_name: CURRENT_LONGITUDE
+        - name: current_location_type
+          source_name: CURRENT_LOCATION_TYPE
+        - name: last_entity_update_date
+          source_name: LAST_ENTITY_UPDATE_DATE
+        - name: last_host_update_date
+          source_name: LAST_HOST_UPDATE_DATE
+        - name: tenant_id
+          data_type: int
+        - name: month_id
+          data_type: int
+        - name: date_id
+          data_type: int
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: employee_dim
+
+    dim_event:
+      primary_keys:
+        - event_id
+      columns:
+        - name: event_id
+          source_name: EVENT_ID
+        - name: channel
+          source_name: CHANNEL
+        - name: event_type
+          source_name: EVENT_TYPE
+        - name: event_sub_type
+          source_name: EVENT_SUB_TYPE
+        - name: activity_type
+          source_name: ACTIVITY_TYPE
+        - name: call_type
+          source_name: CALL_TYPE
+        - name: call_accompainiment
+          source_name: CALL_ACCOMPAINIMENT
+        - name: purpose
+          source_name: PURPOSE
+        - name: signature
+          source_name: SIGNATURE
+        - name: event_status
+          source_name: EVENT_STATUS
+        - name: tenant_id
+          data_type: int
+        - name: month_id
+          data_type: int
+        - name: date_id
+          data_type: int
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: event_dim
+
+    dim_sales_territory_history:
+      primary_keys:
+        - alignment_id
+        - start_date
+      columns:
+        - name: alignment_id
+          source_name: ALIGNMENT_ID
+        - name: start_date
+          data_type: date
+        - name: end_date
+          data_type: date
+        - name: is_current
+          data_type: boolean
+        - name: is_latest
+          data_type: boolean
+        - name: semantic_hash
+        - name: alignment_name
+          source_name: ALIGNMENT_NAME
+        - name: manager_alignment_id
+          source_name: MANAGER_ALIGNMENT_ID
+        - name: country
+          source_name: COUNTRY
+          column_expression: "if(country = 'UK', 'GB', country)"
+        - name: external_id_1
+          source_name: EXTERNAL_ID_1
+        - name: team_id
+          source_name: TEAM_ID
+        - name: employee_id
+          source_name: EMPLOYEE_ID
+        - name: status
+          source_name: STATUS
+        - name: report_level
+          source_name: REPORT_LEVEL
+        - name: role
+          source_name: ROLE
+        - name: display_name
+          source_name: DISPLAY_NAME
+        - name: team_name
+          source_name: TEAM_NAME
+        - name: region_id
+          source_name: REGION_ID
+        - name: tenant_id
+          data_type: int
+        - name: month_id
+          data_type: int
+        - name: date_id
+          data_type: int
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: new_salesforce_dim
+
+    dim_user_territory_history:
+      primary_keys:
+        - alignment_id
+        - start_date
+      columns:
+        - name: alignment_id
+          source_name: ALIGNMENT_ID
+        - name: start_date
+          data_type: date
+        - name: end_date
+          data_type: date
+        - name: is_current
+          data_type: boolean
+        - name: is_latest
+          data_type: boolean
+        - name: semantic_hash
+        - name: alignment_name
+          source_name: ALIGNMENT_NAME
+        - name: manager_alignment_id
+          source_name: MANAGER_ALIGNMENT_ID
+        - name: country
+          source_name: COUNTRY
+        - name: external_id_1
+          source_name: EXTERNAL_ID_1
+        - name: team_id
+          source_name: TEAM_ID
+        - name: employee_id
+          source_name: EMPLOYEE_ID
+        - name: status
+          source_name: STATUS
+        - name: report_level
+          source_name: REPORT_LEVEL
+        - name: role
+          source_name: ROLE
+        - name: display_name
+          source_name: DISPLAY_NAME
+        - name: team_name
+          source_name: TEAM_NAME
+        - name: region_id
+          source_name: REGION_ID
+        - name: tenant_id
+          data_type: int
+        - name: month_id
+          data_type: int
+        - name: date_id
+          data_type: int
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: new_salesforce_dim
+
+    dim_period:
+      primary_keys:
+        - country_code
+        - period_id
+      columns:
+        - name: country_code
+          source_name: COUNTRY
+        - name: period_id
+          source_name: PERIOD_ID
+        - name: description
+          source_name: DESCRIPTION
+        - name: start_date
+          source_name: START_DATE
+          data_type: int
+        - name: end_date
+          source_name: END_DATE
+          data_type: int
+        - name: month_count
+          source_name: MONTH_COUNT
+        - name: current_period_ind
+          source_name: CURRENT_PERIOD_IND
+        - name: recent_12m_cycle_ind
+          source_name: RECENT_12M_CYCLE_IND
+        - name: period_type
+          source_name: PERIOD_TYPE
+        - name: status
+          source_name: STATUS
+        - name: team_name
+          source_name: TEAM_NAME
+        - name: allow_ratings_edit
+          source_name: ALLOW_RATINGS_EDIT
+        - name: allow_sales_plan_edit
+          source_name: ALLOW_SALES_PLAN_EDIT
+        - name: external_id_1
+          source_name: EXTERNAL_ID_1
+        - name: pre_cycle_date
+          source_name: PRE_CYCLE_DATE
+        - name: grace_period_end
+          source_name: GRACE_PERIOD_END
+        - name: comments
+          source_name: COMMENTS
+        - name: tenant_id
+          data_type: int
+        - name: month_id
+          data_type: int
+        - name: date_id
+          data_type: int
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: period_dim
+      dedup_strategy:
+        name: primary
+        order:
+          - period_id
+
+    dim_period_salesforce:
+      primary_keys:
+        - salesforce_id
+        - period_id
+      columns:
+        - name: salesforce_id
+          source_name: SALESFORCE_ID
+        - name: period_id
+          source_name: PERIOD_ID
+        - name: team_id
+          source_name: TEAM_ID
+        - name: start_date
+          source_name: START_DATE
+          data_type: int
+        - name: end_date
+          source_name: END_DATE
+          data_type: int
+        - name: working_days
+          source_name: WORKING_DAYS
+          data_type: int
+        - name: employee_id
+          source_name: EMPLOYEE_ID
+        - name: tenant_id
+          data_type: int
+        - name: month_id
+          data_type: int
+        - name: date_id
+          data_type: int
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: period_salesforce_dim
+
+    dim_planner:
+      primary_keys:
+        - xref_fact_dim_key
+        - start_date
+        - end_date
+        - activity_type
+        - activity_description
+      columns:
+        - name: xref_fact_dim_key
+          source_name: XREF_FACT_DIM_KEY
+        - name: start_date
+          source_name: START_DATE
+          data_type: int
+        - name: end_date
+          source_name: END_DATE
+          data_type: int
+        - name: activity_type
+          source_name: ACTIVITY_TYPE
+        - name: activity_description
+          source_name: ACTIVITY_DESCRIPTION
+        - name: tenant_id
+          data_type: int
+        - name: month_id
+          data_type: int
+        - name: date_id
+          data_type: int
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: planner_dim
+
+    dim_product:
+      primary_keys:
+        - product_id
+      columns:
+        - name: product_id
+          source_name: PRODUCT_ID
+        - name: product_sku
+          source_name: PRODUCT_SKU
+        - name: brand
+          source_name: BRAND
+        - name: category
+          source_name: CATEGORY
+        - name: l4
+          source_name: L4
+        - name: l5
+          source_name: L5
+        - name: product_type
+          source_name: PRODUCT_TYPE
+        - name: ims_product_id
+          source_name: IMS_PRODUCT_ID
+        - name: status
+          source_name: STATUS
+        - name: region_id
+          source_name: REGION_ID
+        - name: ean_code
+          source_name: EAN_CODE
+        - name: description_text
+          source_name: DESCRIPTION_TEXT
+        - name: parent_product_id
+          source_name: PARENT_PRODUCT_ID
+        - name: parent_product_name
+          source_name: PARENT_PRODUCT_NAME
+        - name: parent_ean_code
+          source_name: PARENT_EAN_CODE
+        - name: parent_description_text
+          source_name: PARENT_DESCRIPTION_TEXT
+        - name: parent_product_type
+          source_name: PARENT_PRODUCT_TYPE
+        - name: msl_priority
+          source_name: MSL_PRIORITY
+        - name: tenant_id
+          data_type: int
+        - name: month_id
+          data_type: int
+        - name: date_id
+          data_type: int
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: product_dim
+
+    dim_salesforce:
+      primary_keys:
+        - salesforce_id
+      columns:
+        - name: salesforce_id
+          source_name: SALESFORCE_ID
+        - name: team_id
+          source_name: TEAM_ID
+        - name: team_name
+          source_name: TEAM_NAME
+        - name: region_id
+          source_name: REGION_ID
+        - name: country
+          source_name: COUNTRY
+        - name: area
+          source_name: AREA
+        - name: area_external
+          source_name: AREA_EXTERNAL
+        - name: region
+          source_name: REGION
+        - name: region_external
+          source_name: REGION_EXTERNAL
+        - name: sub_region
+          source_name: SUB_REGION
+        - name: sub_region_external
+          source_name: SUB_REGION_EXTERNAL
+        - name: district
+          source_name: DISTRICT
+        - name: district_external
+          source_name: DISTRICT_EXTERNAL
+        - name: rep_territory
+          source_name: REP_TERRITORY
+        - name: rep_external
+          source_name: REP_EXTERNAL
+        - name: role
+          source_name: ROLE
+        - name: status
+          source_name: STATUS
+        - name: area_manager
+          source_name: AREA_MANAGER
+        - name: region_manager
+          source_name: REGION_MANAGER
+        - name: sub_region_manager
+          source_name: SUB_REGION_MANAGER
+        - name: district_manager
+          source_name: DISTRICT_MANAGER
+        - name: rep
+          source_name: REP
+        - name: tenant_id
+          data_type: int
+        - name: month_id
+          data_type: int
+        - name: date_id
+          data_type: int
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: salesforce_dim
+
+    dim_survey:
+      primary_keys:
+        - survey_id
+      columns:
+        - name: survey_id
+          source_name: SURVEY_ID
+        - name: survey_name
+          source_name: SURVEY_NAME
+        - name: start_date
+          source_name: START_DATE
+          data_type: int
+        - name: end_date
+          source_name: END_DATE
+          data_type: int
+        - name: external_id
+          source_name: EXTERNAL_ID
+        - name: status
+          source_name: STATUS
+        - name: tenant_id
+          data_type: int
+        - name: month_id
+          data_type: int
+        - name: date_id
+          data_type: int
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: survey_dim
+
+    dim_tenant_country:
+      primary_keys:
+        - region_id
+        - tenant_id
+      columns:
+        - name: region_id
+          source_name: REGION_ID
+        - name: tenant_id
+          data_type: int
+        - name: tenant_name
+          source_name: TENANT_NAME
+        - name: parent_id
+          source_name: PARENT_ID
+        - name: region_code
+          source_name: REGION_CODE
+        - name: country_code
+          source_name: COUNTRY_CODE
+        - name: description
+          source_name: DESCRIPTION
+        - name: month_id
+          data_type: int
+        - name: date_id
+          data_type: int
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: tenant_country_dim
+
+    dim_vision_survey_question:
+      primary_keys:
+        - survey_question_id
+      columns:
+        - name: survey_question_id
+          source_name: SURVEY_QUESTION_ID
+        - name: survey_id
+          source_name: SURVEY_ID
+        - name: sequence
+          source_name: SEQUENCE
+          data_type: int
+        - name: question_text
+          source_name: QUESTION_TEXT
+        - name: question_class_type
+          source_name: QUESTION_CLASS_TYPE
+        - name: vision_category
+          source_name: VISION_CATEGORY
+        - name: vision_category_sort
+          source_name: VISION_CATEGORY_SORT
+          data_type: int
+        - name: vision_type
+          source_name: VISION_TYPE
+        - name: vision_type_sort
+          source_name: VISION_TYPE_SORT
+          data_type: int
+        - name: response_text
+          source_name: RESPONSE_TEXT
+        - name: response_weight
+          source_name: RESPONSE_WEIGHT
+        - name: survey_external_id
+          source_name: SURVEY_EXTERNAL_ID
+        - name: product_id
+          source_name: PRODUCT_ID
+        - name: tenant_id
+          data_type: int
+        - name: month_id
+          data_type: int
+        - name: date_id
+          data_type: int
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: vision_survey_question_dim
+
+    dim_rating:
+      primary_keys:
+        - customer_id
+        - tenant_id
+      columns:
+        - name: customer_id
+          source_name: CUSTOMER_ID
+        - name: tenant_id
+        - name: n_480
+          source_name: N_480
+        - name: abdeckung
+          source_name: ABDECKUNG
+        - name: adult_cough_cold
+          source_name: ADULT_COUGH_COLD
+        - name: anzahl_an_kassenplatzen
+          source_name: ANZAHL_AN_KASSENPLATZEN
+        - name: anzahl_an_mitarbeitern
+          source_name: ANZAHL_AN_MITARBEITERN
+        - name: anzahl_der_arztempfehlungen_bei_gvs_dual
+          source_name: ANZAHL_DER_ARZTEMPFEHLUNGEN_BEI_GVS_DUAL
+        - name: anzahl_freiwahl_regale
+          source_name: ANZAHL_FREIWAHL_REGALE
+        - name: anzahl_gondeln
+          source_name: ANZAHL_GONDELN
+        - name: anzahl_kassenplatze
+          source_name: ANZAHL_KASSENPLATZE
+        - name: anzahl_mitarbeiter
+          source_name: ANZAHL_MITARBEITER
+        - name: anzahl_sichtwahl_regale
+          source_name: ANZAHL_SICHTWAHL_REGALE
+        - name: apotheken_tv
+          source_name: APOTHEKEN_TV
+        - name: apothekentyp
+          source_name: APOTHEKENTYP
+        - name: apteka_internetowa
+          source_name: APTEKA_INTERNETOWA
+        - name: apteki_medyczne
+          source_name: APTEKI_MEDYCZNE
+        - name: atiende_embarazos
+          source_name: ATIENDE_EMBARAZOS
+        - name: auftragskonto
+          source_name: AUFTRAGSKONTO
+        - name: banner
+          source_name: BANNER
+        - name: begrundung
+          source_name: BEGRUNDUNG
+        - name: betreuer_hierarchieebene
+          source_name: BETREUER_HIERARCHIEEBENE
+        - name: bga_nummer
+          source_name: BGA_NUMMER
+        - name: bga_nummer2
+          source_name: BGA_NUMMER2
+        - name: blisterhaken
+          source_name: BLISTERHAKEN
+        - name: boden_display
+          source_name: BODEN_DISPLAY
+        - name: bronze
+          source_name: BRONZE
+        - name: call_channel
+          source_name: CALL_CHANNEL
+        - name: call_pressure_profile_cpp_
+          source_name: CALL_PRESSURE_PROFILE_CPP_
+        - name: categoria
+          source_name: CATEGORIA
+        - name: categoria_prioridad_sindicada
+          source_name: CATEGORIA_PRIORIDAD_SINDICADA
+        - name: cc_decile
+          source_name: CC_DECILE
+        - name: chain
+          source_name: CHAIN
+        - name: channel
+          source_name: CHANNEL
+        - name: clasificacion
+          source_name: CLASIFICACION
+        - name: classification
+          source_name: CLASSIFICATION
+        - name: counter_display_possible
+          source_name: COUNTER_DISPLAY_POSSIBLE
+        - name: coverage_mehtod
+          source_name: COVERAGE_MEHTOD
+        - name: coverage_method
+          source_name: COVERAGE_METHOD
+        - name: current_active_target
+          source_name: CURRENT_ACTIVE_TARGET
+        - name: current_category_1
+          source_name: CURRENT_CATEGORY_1
+        - name: da_decile
+          source_name: DA_DECILE
+        - name: dachmarke
+          source_name: DACHMARKE
+        - name: decile
+          source_name: DECILE
+        - name: degree_of_freedom
+          source_name: DEGREE_OF_FREEDOM
+        - name: dettol_bp
+          source_name: DETTOL_BP
+        - name: dettol
+          source_name: DETTOL
+        - name: digestive_health
+          source_name: DIGESTIVE_HEALTH
+        - name: ehr
+          source_name: EHR
+        - name: einkaufsgemeinschaft
+          source_name: EINKAUFSGEMEINSCHAFT
+        - name: einkaufskoop
+          source_name: EINKAUFSKOOP
+        - name: elektr_sichwahl
+          source_name: ELEKTR_SICHWAHL
+        - name: encuestas
+          source_name: ENCUESTAS
+        - name: eth_classification
+          source_name: ETH_CLASSIFICATION
+        - name: filialisierung
+          source_name: FILIALISIERUNG
+        - name: filialverbung
+          source_name: FILIALVERBUNG
+        - name: floor_display_possible
+          source_name: FLOOR_DISPLAY_POSSIBLE
+        - name: frecuencia
+          source_name: FRECUENCIA
+        - name: generic_cough_cold
+          source_name: GENERIC_COUGH_COLD
+        - name: gh_erlaubnis
+          source_name: GH_ERLAUBNIS
+        - name: gh_kooperation
+          source_name: GH_KOOPERATION
+        - name: go_big
+          source_name: GO_BIG
+        - name: gold
+          source_name: GOLD
+        - name: grosshandel
+          source_name: GROSSHANDEL
+        - name: ha_recomendado_gaviscon
+          source_name: HA_RECOMENDADO_GAVISCON
+        - name: hauptlieferant_gh
+          source_name: HAUPTLIEFERANT_GH
+        - name: heart_health
+          source_name: HEART_HEALTH
+        - name: hh_decile
+          source_name: HH_DECILE
+        - name: high_value_hcp
+          source_name: HIGH_VALUE_HCP
+        - name: hv_display
+          source_name: HV_DISPLAY
+        - name: hygiene___home
+          source_name: HYGIENE___HOME
+        - name: ilosc_farmaceutow_i_technikow_w_aptece
+          source_name: ILOSC_FARMACEUTOW_I_TECHNIKOW_W_APTECE
+        - name: ilosc_okienek
+          source_name: ILOSC_OKIENEK
+        - name: industry_pressure_profile_ipp_
+          source_name: INDUSTRY_PRESSURE_PROFILE_IPP_
+        - name: indy
+          source_name: INDY
+        - name: inhaber__l3_
+          source_name: INHABER__L3_
+        - name: institution__l1_
+          source_name: INSTITUTION__L1_
+        - name: institutionsmerkmal
+          source_name: INSTITUTIONSMERKMAL
+        - name: jahresvereinb_2016
+          source_name: JAHRESVEREINB_2016
+        - name: jahresvereinb
+          source_name: JAHRESVEREINB
+        - name: jv_bonus
+          source_name: JV_BONUS
+        - name: kassenbons_je_tag
+          source_name: KASSENBONS_JE_TAG
+        - name: kkh_versorgung
+          source_name: KKH_VERSORGUNG
+        - name: klassifizierung_adm
+          source_name: KLASSIFIZIERUNG_ADM
+        - name: klassifizierung
+          source_name: KLASSIFIZIERUNG
+        - name: kontakt
+          source_name: KONTAKT
+        - name: kooperation__l2_
+          source_name: KOOPERATION__L2_
+        - name: kundenkarte
+          source_name: KUNDENKARTE
+        - name: landscapename
+          source_name: LANDSCAPENAME
+        - name: lider_de_opinion_en_su_institucion
+          source_name: LIDER_DE_OPINION_EN_SU_INSTITUCION
+        - name: lider_de_opinion_nacional
+          source_name: LIDER_DE_OPINION_NACIONAL
+        - name: lugar_de_trabajo
+          source_name: LUGAR_DE_TRABAJO
+        - name: marketingkoop
+          source_name: MARKETINGKOOP
+        - name: metodo_de_cobertura
+          source_name: METODO_DE_COBERTURA
+        - name: n_pacientes_diarios
+          source_name: N_PACIENTES_DIARIOS
+        - name: non_rx
+          source_name: NON_RX
+        - name: number_of_employee
+          source_name: NUMBER_OF_EMPLOYEE
+        - name: nuromol_lp
+          source_name: NUROMOL_LP
+        - name: order_allowed
+          source_name: ORDER_ALLOWED
+        - name: other_specialization
+          source_name: OTHER_SPECIALIZATION
+        - name: overall_rating__rb_sales_
+          source_name: OVERALL_RATING__RB_SALES_
+        - name: overall_rating
+          source_name: OVERALL_RATING
+        - name: partner_type
+          source_name: PARTNER_TYPE
+        - name: pcp_target
+          source_name: PCP_TARGET
+        - name: peds
+          source_name: PEDS
+        - name: permanent_display
+          source_name: PERMANENT_DISPLAY
+        - name: pilot_ucc_name
+          source_name: PILOT_UCC_NAME
+        - name: pilot_ucc
+          source_name: PILOT_UCC
+        - name: plan_anual_2016
+          source_name: PLAN_ANUAL_2016
+        - name: platinum
+          source_name: PLATINUM
+        - name: positionierung
+          source_name: POSITIONIERUNG
+        - name: potencjal_ims
+          source_name: POTENCJAL_IMS
+        - name: potencjal_klienta
+          source_name: POTENCJAL_KLIENTA
+        - name: potencjal
+          source_name: POTENCJAL
+        - name: potential
+          source_name: POTENTIAL
+        - name: prescriber_blitz
+          source_name: PRESCRIBER_BLITZ
+        - name: profesor_universitario
+          source_name: PROFESOR_UNIVERSITARIO
+        - name: prov_sb_generic_decile
+          source_name: PROV_SB_GENERIC_DECILE
+        - name: provoice_cc_decile
+          source_name: PROVOICE_CC_DECILE
+        - name: rango_de_pacientes_dia
+          source_name: RANGO_DE_PACIENTES_DIA
+        - name: rb_apothekenpanel
+          source_name: RB_APOTHEKENPANEL
+        - name: rb_umsatz
+          source_name: RB_UMSATZ
+        - name: recomendacion_de_productos_financiados
+          source_name: RECOMENDACION_DE_PRODUCTOS_FINANCIADOS
+        - name: recomienda_complementos_vitaminas
+          source_name: RECOMIENDA_COMPLEMENTOS_VITAMINAS
+        - name: recomienda_cosmeticos
+          source_name: RECOMIENDA_COSMETICOS
+        - name: reg_einkaufskoop
+          source_name: REG_EINKAUFSKOOP
+        - name: regal_display
+          source_name: REGAL_DISPLAY
+        - name: region_team
+          source_name: REGION_TEAM
+        - name: rodzaj_klienta
+          source_name: RODZAJ_KLIENTA
+        - name: rodzaj_kontraktu
+          source_name: RODZAJ_KONTRAKTU
+        - name: rx_target
+          source_name: RX_TARGET
+        - name: rx
+          source_name: RX
+        - name: schaufenster_fur_werbung
+          source_name: SCHAUFENSTER_FUR_WERBUNG
+        - name: schaufensterdekoration
+          source_name: SCHAUFENSTERDEKORATION
+        - name: scholl_3_sided_stand
+          source_name: SCHOLL_3_SIDED_STAND
+        - name: scholl_kompetenz_center
+          source_name: SCHOLL_KOMPETENZ_CENTER
+        - name: scholl
+          source_name: SCHOLL
+        - name: segmentacion_medico
+          source_name: SEGMENTACION_MEDICO
+        - name: sepa
+          source_name: SEPA
+        - name: shelf_display_possible
+          source_name: SHELF_DISPLAY_POSSIBLE
+        - name: siec
+          source_name: SIEC
+        - name: sonstige_spezialisierung
+          source_name: SONSTIGE_SPEZIALISIERUNG
+        - name: specialist
+          source_name: SPECIALIST
+        - name: spezialisierung_der_apotheke
+          source_name: SPEZIALISIERUNG_DER_APOTHEKE
+        - name: standort_der_apotheke
+          source_name: STANDORT_DER_APOTHEKE
+        - name: stellung_hv_displays
+          source_name: STELLUNG_HV_DISPLAYS
+        - name: target
+          source_name: TARGET
+        - name: targeted
+          source_name: TARGETED
+        - name: targeting_project_test
+          source_name: TARGETING_PROJECT_TEST
+        - name: telesales_target
+          source_name: TELESALES_TARGET
+        - name: terytorium
+          source_name: TERYTORIUM
+        - name: tipo_de_establecimiento
+          source_name: TIPO_DE_ESTABLECIMIENTO
+        - name: tm_odpowiedzialny_za_siec
+          source_name: TM_ODPOWIEDZIALNY_ZA_SIEC
+        - name: trade_type_1
+          source_name: TRADE_TYPE_1
+        - name: ucc_pilot_2
+          source_name: UCC_PILOT_2
+        - name: ucc
+          source_name: UCC
+        - name: upper_respiratory
+          source_name: UPPER_RESPIRATORY
+        - name: versandshop
+          source_name: VERSANDSHOP
+        - name: vertretung
+          source_name: VERTRETUNG
+        - name: vertriebszentrum
+          source_name: VERTRIEBSZENTRUM
+        - name: vision_pharmacy_target
+          source_name: VISION_PHARMACY_TARGET
+        - name: warenbezug
+          source_name: WARENBEZUG
+        - name: wholesaler
+          source_name: WHOLESALER
+        - name: window_decoration_possible
+          source_name: WINDOW_DECORATION_POSSIBLE
+        - name: winter_promo
+          source_name: WINTER_PROMO
+        - name: winterbevorratung
+          source_name: WINTERBEVORRATUNG
+        - name: pharmacy_card
+          source_name: PHARMACY_CARD
+        - name: working_hours
+          source_name: WORKING_HOURS
+        - name: hospital_range
+          source_name: HOSPITAL_RANGE
+        - name: estimated_group_products
+          source_name: ESTIMATED_GROUP_PRODUCTS
+        - name: supply_contract_mmp
+          source_name: SUPPLY_CONTRACT_MMP
+        - name: agreements_with_competitors
+          source_name: AGREEMENTS_WITH_COMPETITORS
+        - name: closing_the_contract
+          source_name: CLOSING_THE_CONTRACT
+        - name: closing_market_agreement
+          source_name: CLOSING_MARKET_AGREEMENT
+        - name: category
+          source_name: CATEGORY
+        - name: number_of_recommendations
+          source_name: NUMBER_OF_RECOMMENDATIONS
+        - name: number_of_offices
+          source_name: NUMBER_OF_OFFICES
+        - name: lubricants
+          source_name: LUBRICANTS
+        - name: marketing_agreement_mmp
+          source_name: MARKETING_AGREEMENT_MMP
+        - name: plasters
+          source_name: PLASTERS
+        - name: condoms
+          source_name: CONDOMS
+        - name: ordering_procedure
+          source_name: ORDERING_PROCEDURE
+        - name: previous_category
+          source_name: PREVIOUS_CATEGORY
+        - name: size_area
+          source_name: SIZE_AREA
+        - name: par_ntw
+          source_name: PAR_NTW
+        - name: chnindp_new
+          source_name: CHNINDP_NEW
+        - name: network_and_independent
+          source_name: NETWORK_AND_INDEPENDENT
+        - name: network_or_independent
+          source_name: NETWORK_OR_INDEPENDENT
+        - name: nka_chain
+          source_name: NKA_CHAIN
+        - name: netwk
+          source_name: NETWK
+        - name: speciality_rb
+          source_name: SPECIALITY_RB
+        - name: standard_contract
+          source_name: STANDARD_CONTRACT
+        - name: current_category_2
+          source_name: CURRENT_CATEGORY_2
+        - name: tests
+          source_name: TESTS
+        - name: payment_type_sell_in
+          source_name: PAYMENT_TYPE_SELL_IN
+        - name: payment_type_pdp
+          source_name: PAYMENT_TYPE_PDP
+        - name: payment_type_delivery_agreement
+          source_name: PAYMENT_TYPE_DELIVERY_AGREEMENT
+        - name: payment__type_marketing_agreements
+          source_name: PAYMENT__TYPE_MARKETING_AGREEMENTS
+        - name: type_of_checkout_area
+          source_name: TYPE_OF_CHECKOUT_AREA
+        - name: participation_in_the_pdp
+          source_name: PARTICIPATION_IN_THE_PDP
+        - name: participation_in_the_sell_in
+          source_name: PARTICIPATION_IN_THE_SELL_IN
+        - name: trade_type_ru
+          source_name: TRADE_TYPE_RU
+        - name: intarget
+          source_name: INTARGET
+        - name: month_id
+          data_type: int
+        - name: date_id
+          data_type: int
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: rating
+
+    fact_event:
+      primary_keys:
+        - xref_fact_dim_key
+        - date_key
+      columns:
+        - name: xref_fact_dim_key
+          source_name: XREF_FACT_DIM_KEY
+        - name: tenant_id
+          data_type: int
+        - name: date_key
+          source_name: DATE_KEY
+          data_type: int
+        - name: salesforce_id
+          source_name: SALESFORCE_ID
+        - name: customer_id
+          source_name: CUSTOMER_ID
+        - name: event_id
+          source_name: EVENT_ID
+        - name: period_id
+          source_name: PERIOD_ID
+        - name: clm_id
+          source_name: CLM_ID
+        - name: employee_id
+          source_name: EMPLOYEE_ID
+        - name: operation_flag
+          source_name: OPERATION_FLAG
+          data_type: decimal(38, 6)
+        - name: evt_call_duration_min
+          source_name: EVT_CALL_DURATION_MIN
+          data_type: decimal(38, 6)
+        - name: evt_count
+          source_name: EVT_COUNT
+          data_type: decimal(38, 6)
+        - name: evt_detailed_min
+          source_name: EVT_DETAILED_MIN
+          data_type: decimal(38, 6)
+        - name: evt_detailed_ind
+          source_name: EVT_DETAILED_IND
+          data_type: decimal(38, 6)
+        - name: month_id
+          data_type: int
+        - name: date_id
+          data_type: int
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: event
+
+    fact_event_detail:
+      primary_keys:
+        - xref_fact_dim_key
+        - date_key
+      columns:
+        - name: xref_fact_dim_key
+          source_name: XREF_FACT_DIM_KEY
+        - name: tenant_id
+          data_type: int
+        - name: date_key
+          source_name: DATE_KEY
+          data_type: int
+        - name: event_detail_id
+          source_name: EVENT_DETAIL_ID
+        - name: event_id
+          source_name: EVENT_ID
+        - name: product_id
+          source_name: PRODUCT_ID
+        - name: salesforce_id
+          source_name: SALESFORCE_ID
+        - name: customer_id
+          source_name: CUSTOMER_ID
+        - name: period_id
+          source_name: PERIOD_ID
+        - name: presentation_name
+          source_name: PRESENTATION_NAME
+        - name: operation_flag
+          source_name: OPERATION_FLAG
+        - name: evt_dtl_count
+          source_name: EVT_DTL_COUNT
+          data_type: decimal(38, 6)
+        - name: evt_dtl_min
+          source_name: EVT_DTL_MIN
+          data_type: decimal(38, 6)
+        - name: month_id
+          data_type: int
+        - name: date_id
+          data_type: int
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: event_detail
+
+    fact_poasegment:
+      primary_keys:
+        - xref_fact_dim_key
+      columns:
+        - name: xref_fact_dim_key
+          source_name: XREF_FACT_DIM_KEY
+        - name: date_key
+          source_name: DATE_KEY
+        - name: operation_flag
+          source_name: OPERATION_FLAG
+        - name: customer_id
+          source_name: CUSTOMER_ID
+        - name: alignment_id
+          source_name: ALIGNMENT_ID
+        - name: period_id
+          source_name: PERIOD_ID
+        - name: execution_status
+          source_name: EXECUTION_STATUS
+        - name: working_days
+          source_name: WORKING_DAYS
+        - name: measure_name
+          source_name: MEASURE_NAME
+        - name: measure_value
+          source_name: MEASURE_VALUE
+          data_type: decimal(38, 6)
+        - name: tenant_id
+          data_type: int
+        - name: month_id
+          data_type: int
+        - name: date_id
+          data_type: int
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: poasegment
+
+    fact_vision:
+      primary_keys:
+        - xref_fact_dim_key
+        - date_key
+      columns:
+        - name: xref_fact_dim_key
+          source_name: XREF_FACT_DIM_KEY
+        - name: date_key
+          source_name: DATE_KEY
+        - name: customer_id
+          source_name: CUSTOMER_ID
+        - name: event_id
+          source_name: EVENT_ID
+        - name: salesforce_id
+          source_name: SALESFORCE_ID
+        - name: period_id
+          source_name: PERIOD_ID
+        - name: survey_id
+          source_name: SURVEY_ID
+        - name: survey_question_id
+          source_name: SURVEY_QUESTION_ID
+        - name: vision_response
+          source_name: VISION_RESPONSE
+        - name: employee_id
+          source_name: EMPLOYEE_ID
+        - name: operation_flag
+          source_name: OPERATION_FLAG
+        - name: vision_score
+          source_name: VISION_SCORE
+          data_type: decimal(38, 6)
+        - name: vision_rep_check
+          source_name: VISION_REP_CHECK
+          data_type: decimal(38, 6)
+        - name: vision_weight
+          source_name: VISION_WEIGHT
+          data_type: decimal(38, 6)
+        - name: msl_vision_fully_stocked
+          source_name: MSL_VISION_FULLY_STOCKED
+          data_type: decimal(38, 6)
+        - name: tenant_id
+          data_type: int
+        - name: month_id
+          data_type: int
+        - name: date_id
+          data_type: int
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: vision
+
+    fact_order:
+      primary_keys:
+        - xref_fact_dim_key
+        - date_key
+      columns:
+        - name: xref_fact_dim_key
+          source_name: XREF_FACT_DIM_KEY
+        - name: date_key
+          source_name: DATE_KEY
+          data_type: int
+        - name: product_id
+          source_name: PRODUCT_ID
+        - name: customer_id
+          source_name: CUSTOMER_ID
+        - name: event_id
+          source_name: EVENT_ID
+        - name: salesforce_id
+          source_name: SALESFORCE_ID
+        - name: distribution_id
+          source_name: DISTRIBUTION_ID
+        - name: invoice_number
+          source_name: INVOICE_NUMBER
+        - name: order_number
+          source_name: ORDER_NUMBER
+        - name: order_date
+          source_name: ORDER_DATE
+        - name: invoice_date
+          source_name: INVOICE_DATE
+        - name: order_delivery_id
+          source_name: ORDER_DELIVERY_ID
+        - name: header_status
+          source_name: HEADER_STATUS
+        - name: delivery_status
+          source_name: DELIVERY_STATUS
+        - name: period_id
+          source_name: PERIOD_ID
+        - name: order_header_id
+          source_name: ORDER_HEADER_ID
+        - name: external_oh_id_1
+          source_name: EXTERNAL_OH_ID_1
+        - name: external_od_id_1
+          source_name: EXTERNAL_OD_ID_1
+        - name: external_order_number
+          source_name: EXTERNAL_ORDER_NUMBER
+        - name: order_type
+          source_name: ORDER_TYPE
+        - name: employee_id
+          source_name: EMPLOYEE_ID
+        - name: operation
+          source_name: OPERATION
+        - name: ord_gross_val
+          source_name: ORD_GROSS_VAL
+          data_type: decimal(38, 6)
+        - name: ord_disc_val
+          source_name: ORD_DISC_VAL
+          data_type: decimal(38, 6)
+        - name: ord_net_val
+          source_name: ORD_NET_VAL
+          data_type: decimal(38, 6)
+        - name: ord_quantity
+          source_name: ORD_QUANTITY
+          data_type: decimal(38, 6)
+        - name: ord_qty_free
+          source_name: ORD_QTY_FREE
+          data_type: decimal(38, 6)
+        - name: tenant_id
+          data_type: int
+        - name: month_id
+          data_type: int
+        - name: date_id
+          data_type: int
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_path
+        - name: trinity_raw_file_name
+      source_entity: xfer_order

@@ -1,0 +1,27 @@
+{
+	"name": "Binary_target",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "LS_ADLS_satrinitypcdatast01",
+			"type": "LinkedServiceReference"
+		},
+		"parameters": {
+			"DS_Binary_target_sink_main_catalog": {
+				"type": "string",
+				"defaultValue": "newspage_ph"
+			}
+		},
+		"annotations": [],
+		"type": "Binary",
+		"typeProperties": {
+			"location": {
+				"type": "AzureBlobFSLocation",
+				"folderPath": {
+					"value": "@concat('sales_pharma_cockpit_bronze/',dataset().DS_Binary_target_sink_main_catalog)",
+					"type": "Expression"
+				},
+				"fileSystem": "adlstrinitydevpcdatast-bronze"
+			}
+		}
+	}
+}

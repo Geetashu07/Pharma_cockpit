@@ -1,0 +1,39 @@
+{
+	"name": "0615UTC",
+	"properties": {
+		"description": "Universal (DE,FR)",
+		"annotations": [
+			"PROD"
+		],
+		"runtimeState": "Stopped",
+		"pipelines": [
+			{
+				"pipelineReference": {
+					"referenceName": "ArchiveContainer_Universal",
+					"type": "PipelineReference"
+				},
+				"parameters": {
+					"lag": "0,1",
+					"country": "FR,DE"
+				}
+			}
+		],
+		"type": "ScheduleTrigger",
+		"typeProperties": {
+			"recurrence": {
+				"frequency": "Day",
+				"interval": 1,
+				"startTime": "2024-11-14T09:37:00Z",
+				"timeZone": "UTC",
+				"schedule": {
+					"minutes": [
+						15
+					],
+					"hours": [
+						6
+					]
+				}
+			}
+		}
+	}
+}

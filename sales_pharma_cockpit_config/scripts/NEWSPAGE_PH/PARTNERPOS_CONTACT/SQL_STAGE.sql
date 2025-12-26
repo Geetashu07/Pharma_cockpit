@@ -1,0 +1,26 @@
+CREATE OR REPLACE TEMPORARY VIEW stage_RB01_PARTNERPOS_CONTACT AS
+SELECT
+  CONCAT_WS('_','Newspage_PH',CompanyCode,POSCode) AS ExecAccountId,
+  POSCode  AS ExecAccountSrcId,
+  CONCAT_WS('_','Newspage_PH',CompanyCode,POSCode) AS AccountId,
+  POSCode  AS AccountSrcId,
+  ContactPerson AS OwnerName,
+  Position,
+  NULLIF(TRIM(TelephoneNumber), '')   AS PhoneNumber,       
+  NULLIF(TRIM(AdditionalTelNo), '')   AS AdditionalTelNo,   
+  Extension,
+  FaxNo,
+  Email,
+  Workday,
+  IsPriorAppointmentRequired,
+  WorkShift,
+  CAST(IF(TRIM(IsOwner) = 'Y', TRUE, FALSE) AS BOOLEAN) AS IsOwner,
+  CompanyCode AS Country,
+  'Newspage_PH' AS Source,
+  CURRENT_TIMESTAMP() AS CreatedDate,
+  CURRENT_TIMESTAMP() AS LastModifiedDate,
+  CURRENT_TIMESTAMP() AS ETLDate,
+  Source_Filename AS SourceFile,
+  NULL AS DQ,
+  NULL AS DQR
+FROM dedup_RB01_PARTNERPOS_CONTACT;

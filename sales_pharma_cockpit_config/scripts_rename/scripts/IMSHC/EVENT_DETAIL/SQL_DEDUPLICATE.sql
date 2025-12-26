@@ -1,0 +1,36 @@
+CREATE OR REPLACE TEMPORARY VIEW DEDUP_EVENT_DETAIL AS
+SELECT
+    XREF_FACT_DIM_KEY,
+    TENANT_ID,
+    DATE_KEY,
+    MEASURE_NAME,
+    MEASURE_VALUE,
+    OPERATION_FLAG,
+    SOURCEFILE,
+    DATE_ID
+FROM
+(select 
+    row_number() OVER (
+        PARTITION BY (
+            XREF_FACT_DIM_KEY,
+            TENANT_ID,
+            DATE_KEY,
+            MEASURE_NAME,
+            MEASURE_VALUE,
+            OPERATION_FLAG,
+            DATE_ID) 
+        ORDER BY (
+            DATE_INSERTED
+        ) DESC) as ROWNUM,
+    XREF_FACT_DIM_KEY,
+    TENANT_ID,
+    DATE_KEY,
+    MEASURE_NAME,
+    MEASURE_VALUE,
+    OPERATION_FLAG,
+    SOURCEFILE,
+    DATE_ID
+ FROM
+IQVIA46_event_detail) 
+WHERE ROWNUM = 1
+

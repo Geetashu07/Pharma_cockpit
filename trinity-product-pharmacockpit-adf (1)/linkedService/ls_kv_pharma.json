@@ -1,0 +1,11 @@
+{
+	"name": "ls_kv_pharma",
+	"type": "Microsoft.DataFactory/factories/linkedservices",
+	"properties": {
+		"annotations": [],
+		"type": "AzureKeyVault",
+		"typeProperties": {
+			"baseUrl": "https://kv-trinity-dev-pharma.vault.azure.net/"
+		}
+	}
+}

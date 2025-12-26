@@ -1,0 +1,47 @@
+CREATE OR REPLACE TEMPORARY VIEW DEDUP_EVENT_DIM AS
+SELECT
+    EVENT_ID,
+    CHANNEL,
+    EVENT_TYPE,
+    EVENT_SUB_TYPE,
+    ACTIVITY_TYPE,
+    CALL_TYPE,
+    CALL_ACCOMPANIMENT,
+    PURPOSE,
+    SIGNATURE,
+    EVENT_STATUS,
+    SOURCEFILE,
+    DATE_ID
+FROM
+(select 
+    row_number() OVER (
+        PARTITION BY (
+            EVENT_ID,
+            CHANNEL,
+            EVENT_TYPE,
+            EVENT_SUB_TYPE,
+            ACTIVITY_TYPE,
+            CALL_TYPE,
+            CALL_ACCOMPANIMENT,
+            PURPOSE,
+            SIGNATURE,
+            EVENT_STATUS) 
+        ORDER BY (
+            DATE_ID,
+            DATE_INSERTED
+        ) DESC) as ROWNUM,
+    EVENT_ID,
+    CHANNEL,
+    EVENT_TYPE,
+    EVENT_SUB_TYPE,
+    ACTIVITY_TYPE,
+    CALL_TYPE,
+    CALL_ACCOMPANIMENT,
+    PURPOSE,
+    SIGNATURE,
+    EVENT_STATUS,
+    SOURCEFILE,
+    DATE_ID
+ FROM
+IQVIA46_event_dim) 
+WHERE ROWNUM = 1

@@ -1,0 +1,23 @@
+{
+	"name": "DS_123",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "LS_ADLS_satrinitypcdatast01",
+			"type": "LinkedServiceReference"
+		},
+		"annotations": [],
+		"type": "DelimitedText",
+		"typeProperties": {
+			"location": {
+				"type": "AzureBlobFSLocation",
+				"folderPath": "RB01_TEST/tenant_id=Test_HC_MX/month_id=202511/date_id=20251124",
+				"fileSystem": "sales_pharma_newspage_hc_raw"
+			},
+			"columnDelimiter": ",",
+			"escapeChar": "\\",
+			"firstRowAsHeader": true,
+			"quoteChar": "\""
+		},
+		"schema": []
+	}
+}

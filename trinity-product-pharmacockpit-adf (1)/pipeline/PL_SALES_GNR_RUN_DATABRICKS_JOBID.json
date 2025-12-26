@@ -1,0 +1,186 @@
+{
+	"name": "PL_SALES_GNR_RUN_DATABRICKS_JOBID",
+	"properties": {
+		"activities": [
+			{
+				"name": "UNTIL_JOB_COMPLETES",
+				"type": "Until",
+				"dependsOn": [
+					{
+						"activity": "WEB_EXECUTE_DATABRICKS_JOB",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"expression": {
+						"value": "@not(equals(variables('job_status'), 'RUNNING'))",
+						"type": "Expression"
+					},
+					"activities": [
+						{
+							"name": "WEB_GET_JOB_RUN_STATUS",
+							"type": "WebActivity",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "0.00:10:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"method": "GET",
+								"httpRequestTimeout": "",
+								"url": {
+									"value": "@concat(\n    'https://',\n    pipeline().globalParameters.SALES_DATABRICKS_WORKSPACE_ID,\n    '/api/2.1/jobs/runs/get?run_id=',\n    activity('WEB_EXECUTE_DATABRICKS_JOB').output.run_id\n)",
+									"type": "Expression"
+								},
+								"authentication": {
+									"type": "MSI",
+									"resource": {
+										"value": "@pipeline().globalParameters.SALES_DATABRICKS_LOGIN_RESOURCE_ID",
+										"type": "Expression"
+									}
+								}
+							}
+						},
+						{
+							"name": "SET_JOB_STATUS",
+							"type": "SetVariable",
+							"dependsOn": [
+								{
+									"activity": "WEB_GET_JOB_RUN_STATUS",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"policy": {
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"variableName": "job_status",
+								"value": {
+									"value": "@if(\n    or(\n        equals(activity('WEB_GET_JOB_RUN_STATUS').output.state.life_cycle_state, 'PENDING'), \n        equals(activity('WEB_GET_JOB_RUN_STATUS').output.state.life_cycle_state, 'RUNNING')\n    ),\n    'RUNNING',\n    activity('WEB_GET_JOB_RUN_STATUS').output.state.result_state)",
+									"type": "Expression"
+								}
+							}
+						},
+						{
+							"name": "WAIT_POLLING_INTERVAL",
+							"type": "Wait",
+							"dependsOn": [
+								{
+									"activity": "SET_JOB_STATUS",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"userProperties": [],
+							"typeProperties": {
+								"waitTimeInSeconds": {
+									"value": "@pipeline().parameters.polling_interval_seconds",
+									"type": "Expression"
+								}
+							}
+						}
+					],
+					"timeout": "0.12:00:00"
+				}
+			},
+			{
+				"name": "WEB_EXECUTE_DATABRICKS_JOB",
+				"type": "WebActivity",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.00:10:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"method": "POST",
+					"url": {
+						"value": "@concat(\n    'https://',\n    pipeline().globalParameters.SALES_DATABRICKS_WORKSPACE_ID,\n    '/api/2.1/jobs/run-now'\n)",
+						"type": "Expression"
+					},
+					"body": {
+						"value": "@if(\n    empty(pipeline().parameters.job_payload), \n    concat('{\"job_id\":', pipeline().parameters.job_id, '}'), \n    concat('{\"job_id\":', pipeline().parameters.job_id, ',', pipeline().parameters.job_payload, '}')\n)",
+						"type": "Expression"
+					},
+					"authentication": {
+						"type": "MSI",
+						"resource": {
+							"value": "@pipeline().globalParameters.SALES_DATABRICKS_LOGIN_RESOURCE_ID",
+							"type": "Expression"
+						}
+					}
+				}
+			},
+			{
+				"name": "SET_JOB_RUN_ID_RV",
+				"type": "SetVariable",
+				"dependsOn": [
+					{
+						"activity": "WEB_EXECUTE_DATABRICKS_JOB",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "pipelineReturnValue",
+					"value": [
+						{
+							"key": "databricks_job_run_id",
+							"value": {
+								"type": "Expression",
+								"content": "@activity('WEB_EXECUTE_DATABRICKS_JOB').output.run_id"
+							}
+						}
+					],
+					"setSystemVariable": true
+				}
+			}
+		],
+		"parameters": {
+			"job_id": {
+				"type": "string"
+			},
+			"job_payload": {
+				"type": "string"
+			},
+			"polling_interval_seconds": {
+				"type": "int",
+				"defaultValue": 30
+			}
+		},
+		"variables": {
+			"job_status": {
+				"type": "String",
+				"defaultValue": "RUNNING"
+			}
+		},
+		"folder": {
+			"name": "SALES/GENERIC/BLOCKS"
+		},
+		"annotations": [
+			"Pharma"
+		]
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}

@@ -1,0 +1,33 @@
+CREATE OR REPLACE TEMPORARY VIEW DEDUP_PLANNER AS
+SELECT
+    XREF_FACT_DIM_KEY,
+    TENANT_ID,
+    DATE_KEY,
+    MEASURE_NAME,
+    MEASURE_VALUE,
+    OPERATION_FLAG,
+    SOURCEFILE
+FROM
+(select 
+    row_number() OVER (
+        PARTITION BY (
+            XREF_FACT_DIM_KEY,
+            TENANT_ID,
+            DATE_KEY,
+            MEASURE_NAME,
+            --MEASURE_VALUE,
+            OPERATION_FLAG) 
+        ORDER BY (
+            DATE_ID,
+            DATE_INSERTED
+        ) DESC) as ROWNUM,
+    XREF_FACT_DIM_KEY,
+    TENANT_ID,
+    DATE_KEY,
+    MEASURE_NAME,
+    MEASURE_VALUE,
+    OPERATION_FLAG,
+    SOURCEFILE
+ FROM
+IQVIA46_planner) 
+WHERE ROWNUM = 1

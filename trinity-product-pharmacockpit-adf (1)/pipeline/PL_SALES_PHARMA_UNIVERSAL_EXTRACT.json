@@ -1,0 +1,49 @@
+{
+	"name": "PL_SALES_PHARMA_UNIVERSAL_EXTRACT",
+	"properties": {
+		"activities": [
+			{
+				"name": "WAIT",
+				"type": "Wait",
+				"dependsOn": [],
+				"userProperties": [],
+				"typeProperties": {
+					"waitTimeInSeconds": 1
+				}
+			}
+		],
+		"parameters": {
+			"p_extraction_mode": {
+				"type": "string",
+				"defaultValue": "incremental"
+			},
+			"p_countries": {
+				"type": "array",
+				"defaultValue": [
+					"all"
+				]
+			},
+			"p_entities": {
+				"type": "array",
+				"defaultValue": [
+					"all"
+				]
+			},
+			"p_backfill_start_date": {
+				"type": "string",
+				"defaultValue": "yyyy-mm-dd"
+			},
+			"p_backfill_end_date": {
+				"type": "string",
+				"defaultValue": "yyyy-mm-dd"
+			}
+		},
+		"folder": {
+			"name": "SALES/DATASOURCES/PHARMA/UNIVERSAL/EXTRACT"
+		},
+		"annotations": [
+			"Pharma"
+		]
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}

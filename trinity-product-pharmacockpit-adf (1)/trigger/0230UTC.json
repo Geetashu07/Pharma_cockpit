@@ -1,0 +1,41 @@
+{
+	"name": "0230UTC",
+	"properties": {
+		"description": "0330 CET",
+		"annotations": [
+			"PROD"
+		],
+		"runtimeState": "Started",
+		"pipelines": [
+			{
+				"pipelineReference": {
+					"referenceName": "ArchiveNewspage",
+					"type": "PipelineReference"
+				},
+				"parameters": {
+					"p_cluster_id": "0115-122858-link915",
+					"p_countries": "('IT','BE','FR','GR','DE','AT','CH','KR','GB','HU','PL','CZ','SK','RO')",
+					"p_channel": "PH",
+					"p_uat": false
+				}
+			}
+		],
+		"type": "ScheduleTrigger",
+		"typeProperties": {
+			"recurrence": {
+				"frequency": "Day",
+				"interval": 1,
+				"startTime": "2024-10-22T04:47:00Z",
+				"timeZone": "UTC",
+				"schedule": {
+					"minutes": [
+						30
+					],
+					"hours": [
+						2
+					]
+				}
+			}
+		}
+	}
+}

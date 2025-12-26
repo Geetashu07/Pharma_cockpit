@@ -1,0 +1,60 @@
+{
+	"name": "azure_HC_pictures_security",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "azure_HC",
+			"type": "LinkedServiceReference",
+			"parameters": {
+				"kv_sql_connection_secret_name": "rb-ceu-connectionstringHC",
+				"dbname": {
+					"value": "@dataset().dbname",
+					"type": "Expression"
+				}
+			}
+		},
+		"parameters": {
+			"dbname": {
+				"type": "string"
+			}
+		},
+		"folder": {
+			"name": "MI Data"
+		},
+		"annotations": [],
+		"type": "AzureSqlTable",
+		"structure": [
+			{
+				"name": "username",
+				"type": "String"
+			},
+			{
+				"name": "password",
+				"type": "String"
+			},
+			{
+				"name": "enableTypeChange",
+				"type": "Int32"
+			},
+			{
+				"name": "type",
+				"type": "String"
+			},
+			{
+				"name": "Country",
+				"type": "String"
+			},
+			{
+				"name": "enviroment",
+				"type": "String"
+			},
+			{
+				"name": "EmploeeID",
+				"type": "String"
+			}
+		],
+		"typeProperties": {
+			"tableName": "[dbo].[pictures_security]"
+		}
+	},
+	"type": "Microsoft.DataFactory/factories/datasets"
+}

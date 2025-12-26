@@ -1,0 +1,7 @@
+country,source,path,batch,isNotebook
+FR,Universal,CUSTOM_SCRIPTS/France_MSL_Softserve.sql,1,0
+RO,Universal,CUSTOM_SCRIPTS/RO/Romania_MSL_Softserve.sql,1,0
+IT,Newspage_PH,CUSTOM_SCRIPTS/IT/Italy_Newspage_PH_Knitting.sql,2,0
+FR,Universal,FR/ExampleNotebook_France,1,1
+BE,Newspage_PH,CUSTOM_SCRIPTS/BE/Belgium_Newspage_PH_Knitting.sql,1,0
+DE,Newspage_PH,CUSTOM_SCRIPTS/DE/Germany_Newspage_PH_Knitting.sql,3,0

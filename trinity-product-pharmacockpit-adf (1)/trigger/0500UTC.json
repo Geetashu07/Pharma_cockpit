@@ -1,0 +1,26 @@
+{
+	"name": "0500UTC",
+	"properties": {
+		"description": "Veeva,Veeva_IFCN_NA,Cegedim 46 File\n'US','CA'",
+		"annotations": [],
+		"runtimeState": "Stopped",
+		"pipelines": [],
+		"type": "ScheduleTrigger",
+		"typeProperties": {
+			"recurrence": {
+				"frequency": "Day",
+				"interval": 1,
+				"startTime": "2022-01-11T07:39:00Z",
+				"timeZone": "UTC",
+				"schedule": {
+					"minutes": [
+						0
+					],
+					"hours": [
+						5
+					]
+				}
+			}
+		}
+	}
+}

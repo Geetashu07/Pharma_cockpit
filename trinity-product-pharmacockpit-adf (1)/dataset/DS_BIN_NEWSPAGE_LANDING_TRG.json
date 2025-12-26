@@ -1,0 +1,33 @@
+{
+	"name": "DS_BIN_NEWSPAGE_LANDING_TRG",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "LS_ADLS_satrinitypcdatast01",
+			"type": "LinkedServiceReference"
+		},
+		"parameters": {
+			"DS_current_stage_directory": {
+				"type": "string"
+			},
+			"ContainerName": {
+				"type": "string",
+				"defaultValue": "adlstrinitydevpcdatast-raw"
+			}
+		},
+		"annotations": [],
+		"type": "Binary",
+		"typeProperties": {
+			"location": {
+				"type": "AzureBlobFSLocation",
+				"folderPath": {
+					"value": "@concat('sales_pharma_cockpit_raw/',dataset().DS_current_stage_directory)",
+					"type": "Expression"
+				},
+				"fileSystem": {
+					"value": "@dataset().ContainerName",
+					"type": "Expression"
+				}
+			}
+		}
+	}
+}

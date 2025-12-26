@@ -1,0 +1,71 @@
+{
+	"name": "new_vacuum_pipeline",
+	"properties": {
+		"description": "Pipeline to vacuum databricks schemas based on the rentention period input parameter",
+		"activities": [
+			{
+				"name": "vacuum_notebook",
+				"type": "DatabricksNotebook",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "7.00:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"notebookPath": {
+						"value": "@concat(pipeline().parameters.workspace_path,'/Architecture/DeleteData/vaccum_schema')\n",
+						"type": "Expression"
+					},
+					"baseParameters": {
+						"database_list": {
+							"value": "@pipeline().parameters.database_list",
+							"type": "Expression"
+						},
+						"retention_period_in_hours": {
+							"value": "@pipeline().parameters.retention_period_in_hours",
+							"type": "Expression"
+						},
+						"is_dry_run": {
+							"value": "@pipeline().parameters.is_dry_run",
+							"type": "Expression"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "LS_ADB_Trinity_Domain_Sales",
+					"type": "LinkedServiceReference"
+				}
+			}
+		],
+		"parameters": {
+			"database_list": {
+				"type": "string",
+				"defaultValue": "['trinity_dev_domain_sales.sales_pharma_cockpit_gold']"
+			},
+			"retention_period_in_hours": {
+				"type": "string",
+				"defaultValue": "336"
+			},
+			"is_dry_run": {
+				"type": "string",
+				"defaultValue": "False"
+			},
+			"cluster_id": {
+				"type": "string",
+				"defaultValue": "0115-122858-link915"
+			},
+			"workspace_path": {
+				"type": "string",
+				"defaultValue": "/Workspace/Repos/Project - Pharma Cockpit/trinity-product-pharmacockpit-databricks/ADF"
+			}
+		},
+		"folder": {
+			"name": "Common/Maintenance"
+		},
+		"annotations": []
+	}
+}

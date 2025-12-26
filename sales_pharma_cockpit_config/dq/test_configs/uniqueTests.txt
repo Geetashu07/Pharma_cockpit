@@ -1,0 +1,2 @@
+schema,table,column,isBlock,isActive,triage
+sales_pharma_cockpit_gold,mart_productmetrics,ProdMetricsId,0,0,dev

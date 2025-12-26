@@ -1,0 +1,33 @@
+CREATE OR REPLACE TEMPORARY VIEW DEDUP_CUSTOMER_SALESFORCE_DIM AS
+SELECT
+    CUSTOMER_ID,
+    SALESFORCE_ID,
+    TENANT_ID,
+    START_DATE,
+    END_DATE,
+    INTARGET_FLAG,
+    SOURCEFILE,
+    DATE_ID
+FROM
+(select 
+    row_number() OVER (
+        PARTITION BY (
+            CUSTOMER_ID,
+            SALESFORCE_ID,
+            TENANT_ID,
+            START_DATE,
+            END_DATE) 
+        ORDER BY (
+            DATE_INSERTED
+        ) DESC) as ROWNUM,
+    CUSTOMER_ID,
+    SALESFORCE_ID,
+    TENANT_ID,
+    START_DATE,
+    END_DATE,
+    INTARGET_FLAG,
+    SOURCEFILE,
+    DATE_ID
+ FROM
+IQVIA46_customer_salesforce_dim) 
+WHERE ROWNUM = 1

@@ -1,0 +1,5 @@
+country,sftp_source_dir,sftp_processed_dir,rm_or_mv_to_sftp_processed_dir
+ES,/home/rbuser/ES,/home/rbuser/ES/Done,mv
+FR,/home/rbuser/FR,/home/rbuser/FR/Done,mv
+IT,/home/rbuser/IT,/home/rbuser/IT/Done,mv
+RO,/home/rbuser/RO,/home/rbuser/RO/Done,mv

@@ -1,0 +1,36 @@
+{
+	"name": "DS_BIN_NEWSPAGE_STAGING",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "LS_ADLS_satrinitypcdatast01",
+			"type": "LinkedServiceReference"
+		},
+		"parameters": {
+			"ContainerName": {
+				"type": "string",
+				"defaultValue": "adlstrinitydevpcdatast-raw"
+			},
+			"RootFolder": {
+				"type": "string"
+			},
+			"CountryName": {
+				"type": "string"
+			}
+		},
+		"annotations": [],
+		"type": "Binary",
+		"typeProperties": {
+			"location": {
+				"type": "AzureBlobFSLocation",
+				"folderPath": {
+					"value": "@concat(dataset().RootFolder, '/', dataset().CountryName)\n",
+					"type": "Expression"
+				},
+				"fileSystem": {
+					"value": "@dataset().ContainerName",
+					"type": "Expression"
+				}
+			}
+		}
+	}
+}

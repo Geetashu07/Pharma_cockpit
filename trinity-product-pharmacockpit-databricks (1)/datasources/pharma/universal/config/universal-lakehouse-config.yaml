@@ -1,0 +1,2319 @@
+raw:
+  read_strategy:
+    name: autoloader
+    # cloudFiles options
+    # https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/options
+    autoloader_options:
+      cloudFiles.format: parquet
+      cloudFiles.includeExistingFiles: "true"
+      cloudFiles.partitionColumns: "tenant_id,month_id,date_id"
+    file_format_options:
+      mergeSchema: "true"
+      readerCaseSensitive: "false"
+  entities:
+    Account:
+      primary_keys:
+        - AccountSrcId
+      columns:
+        - name: AccountFormat
+        - name: AccountSrcId
+        - name: AccountType
+        - name: AddressLine1
+        - name: AddressLine2
+        - name: AddressLine3
+        - name: Brick
+        - name: BuildingName
+        - name: ChainName
+        - name: City
+        - name: Classification
+        - name: Contract
+        - name: ContractEndDate
+        - name: ContractStartDate
+        - name: ContractStatus
+        - name: Country
+        - name: CoverageMethod
+        - name: CreatedDate
+        - name: DegreeOfFreedom
+        - name: ExternalId1
+        - name: ExternalId2
+        - name: ExternalId3
+        - name: ExternalId4
+        - name: ExternalId5
+        - name: IsDeleted
+        - name: IsVisionStore
+        - name: LastModifiedDate
+        - name: Latitude
+        - name: Longitude
+        - name: Name
+        - name: NielsenClassification
+        - name: OnekeyId
+        - name: OrderProcedure
+        - name: Phone
+        - name: PostalCode
+        - name: RBPreferredChannelName
+        - name: Region
+        - name: SourceFile
+        - name: State
+        - name: Status
+        - name: TradeType
+        - name: Website
+        - name: RBPrefferedChannelName
+    AccountTerritory:
+      comment: FR & RO, ignore DE
+      primary_keys:
+        - ExecAccountSrcId
+        - SalesTerritorySrcId
+      columns:
+        - name: Country
+        - name: CreatedDate
+        - name: ExecAccountSrcId
+        - name: ExternalId1
+        - name: IsDeleted
+        - name: LastModifiedDate
+        - name: DateModification
+        - name: Name
+        - name: SalesTerritorySrcId
+        - name: SourceFile
+        - name: AccountTerritorySrcId
+        - name: LastModifiedById
+        - name: LastViewedDate
+        - name: LastReferencedDate
+        - name: MobileId
+    Bom:
+      comment: DE
+      primary_keys:
+        - Parent_Prod_Num
+        - Child_Prod_Num
+      columns:
+        - name: Country
+          data_type: string
+        - name: Parent_Prod_Num
+          data_type: string
+        - name: Child_Prod_Num
+          data_type: string
+        - name: Quantity
+          data_type: int
+        - name: Price
+          data_type: double
+        - name: Ratio_Factor
+          data_type: double
+    CallAttendee:
+      primary_keys:
+        - CallAttendeeSrcId
+      columns:
+        - name: ActivityType
+        - name: AttendeeType
+        - name: CallAccompanied
+        - name: CallDateKey
+        - name: CallDuration
+        - name: CallSampleTaken
+        - name: CallAttendeeSrcId
+        - name: CallStatus
+        - name: CallType
+        - name: CallWithOrder
+        - name: Country
+        - name: CreatedDate
+        - name: CycleSrcId
+        - name: DetailedProducts
+        - name: DetailingType
+        - name: EventSubType
+        - name: EventType
+        - name: AccountSrcId
+        - name: IsDeleted
+        - name: IsHCPCall
+        - name: IsKeyMessage
+        - name: IsParentCallAttendee
+        - name: IsSampled
+        - name: IsSigned
+        - name: LastModifiedDate
+        - name: Latitude
+        - name: Longitude
+        - name: NumAttendees
+        - name: ParentCallAttendeeSrcId
+        - name: Purpose
+        - name: SalesRepSrcId
+        - name: SalesTerritorySrcId
+        - name: SourceFile
+    Cycle:
+      comment: DE
+      primary_keys:
+        - CycleSrcId
+      columns:
+        - name: Channel
+        - name: Country
+        - name: CreatedDate
+        - name: CycleDescription
+        - name: CycleName
+        - name: CycleSrcId
+        - name: EndDate
+        - name: ExternalId
+        - name: IsDeleted
+        - name: LastModifiedDate
+        - name: SourceFile
+        - name: StartDate
+        - name: Status
+    DisplayAudit:
+      comment: DE & RO
+      primary_keys:
+        - DisplayAuditSrcId
+      columns:
+        - name: DisplayAuditSrcId
+        - name: Country
+        - name: ExecAccountSrcId
+        - name: CallSrcId
+        - name: SalesRepSrcId
+        - name: ExecProductSrcId
+        - name: PDEyeLevel
+        - name: PDBrandBlock
+        - name: PDShelfTray
+        - name: SDShelfHang
+        - name: PDWithinCategory
+        - name: PDOptionalFieldA
+        - name: SDOptionalFieldA
+        - name: SDOptionalFieldB
+        - name: StartDate
+        - name: EndDate
+        - name: SDCTU
+        - name: SDFSDU
+        - name: IsPrimaryDisplay
+        - name: IsSecondaryDisplay
+        - name: IsDeleted
+        - name: LastModifiedDate
+        - name: ActivityDateKey
+        - name: CLMPresentationId
+        - name: CLMPresentationName
+        - name: CreatedDate
+        - name: Location
+        - name: PictureTaken
+        - name: ReasonDesc
+        - name: SalesTerritorySrcId
+        - name: SourceFile
+    DistributionAudit:
+      primary_keys:
+        - DistAuditSrcId
+      columns:
+        - name: ActivityDateKey
+        - name: CallSrcId
+        - name: Country
+        - name: CreatedDate
+        - name: DistAuditSrcId
+        - name: ExecAccountSrcId
+        - name: ExecProductSrcId
+        - name: InStock
+        - name: IsAudited
+        - name: IsDeleted
+        - name: IsMSL
+        - name: IsNPD
+        - name: LastModifiedDate
+        - name: MSLInStock
+        - name: MSLUnitsInStock
+        - name: NPDAvailOnShelf
+        - name: NPDDetailed
+        - name: NPDInStock
+        - name: NPDOrdered
+        - name: NPDUnitsInStock
+        - name: PictureTaken
+        - name: ReasonDesc
+        - name: SalesRepSrcId
+        - name: SalesTerritorySrcId
+        - name: SourceFile
+        - name: UnitsInStock
+        - name: FacingsSimple
+    Distributor:
+      comment: DE & FR
+      primary_keys:
+        - Distributorid
+      columns:
+        - name: Distributorid
+        - name: Country
+        - name: CreatedDate
+        - name: DistributorCode
+        - name: DistributorName
+        - name: IsDeleted
+        - name: LastModifiedDate
+        - name: IsActive
+    Keymessages:
+      comment: DE
+      primary_keys:
+        - KeyMessagesSrcId
+      columns:
+        - name: KeyMessagesSrcId
+        - name: isDeleted
+        - name: CallSrcId
+        - name: Country
+        - name: ExecProductGroupSrcId
+        - name: SalesRepSrcId
+        - name: PresentationSrcId
+        - name: ExecAccountSrcId
+        - name: KeyMessageSrcId
+        - name: Duration
+        - name: ExecProductSrcId
+        - name: KeyMessage
+        - name: DisplayOrder
+        - name: Segment
+        - name: AttendeeType
+        - name: Reaction
+        - name: SourceFile
+        - name: CreatedDate
+        - name: CallDate
+        - name: LastModifiedDate
+    Presentation:
+      primary_keys:
+        - PresentationSrcId
+      columns:
+        - name: PresentationSrcId
+        - name: PresentationType
+        - name: Country
+        - name: SourceFile
+        - name: IsDeleted
+        - name: PresentationName
+        - name: ExecProductSrcId
+        - name: Description
+        - name: Status
+        - name: CreatedDate
+        - name: LastModifiedDate
+        - name: StartDate
+        - name: EndDate
+        - name: VaultDocId
+        - name: SalesRepSrcId
+    Product:
+      primary_keys:
+        - ExecProductSrcId
+      columns:
+        - name: ExecProductSrcId
+        - name: ExternalId1
+        - name: ExternalId2
+        - name: ExternalId3
+        - name: ExternalId4
+        - name: ExternalId5
+        - name: ProductDisplayName
+        - name: ProductRBCode
+        - name: EANCode
+        - name: UnitOfMeasure
+        - name: ProductStatus
+        - name: ProductTypeCode
+        - name: ProductTypeDesc
+        - name: ProductGroup
+        - name: Brand
+        - name: SubBrand
+        - name: Sector
+        - name: CategoryGroup
+        - name: Category
+        - name: SubCategory
+        - name: SegmentGroup
+        - name: SegmentSubGroup
+        - name: ConversionCases
+        - name: ConversionEaches
+        - name: Country
+        - name: SourceFile
+        - name: IsDeleted
+        - name: CreatedDate
+        - name: LastModifiedDate
+        - name: UnifOfMeasure
+    SalesOrder:
+      primary_keys:
+        - SalesOrderSrcId
+      columns:
+        - name: BillingAddressLine1
+        - name: BillingAddressLine2
+        - name: BillingCity
+        - name: BillingCountry
+        - name: BillingPostalCode
+        - name: BillingState
+        - name: CallId
+        - name: CallSrcId
+        - name: Country
+        - name: CreatedDate
+        - name: Currency
+        - name: CustPONumber
+        - name: OrderStatus
+        - name: DeliveryDateKey
+        - name: DeliveryStatus
+        - name: ExecAccountSrcId
+        - name: ExternalDeliveryId
+        - name: ExternalOrderId
+        - name: IsDeleted
+        - name: LastModifiedDate
+        - name: OrderAmountDiscount
+        - name: OrderAmountGross
+        - name: OrderAmountNet
+        - name: OrderDateKey
+        - name: OrderQuantityDelivered
+        - name: OrderQuantityFree
+        - name: OrderQuantityOrdered
+        - name: OrderType
+        - name: DistributorDiscountAmount
+        - name: SalesOrderSrcId
+        - name: SalesRepSrcId
+        - name: SalesTerritorySrcId
+        - name: ShipAddressLine1
+        - name: ShipAddressLine2
+        - name: ShipCity
+        - name: ShipCountry
+        - name: ShipPostalCode
+        - name: ShipState
+        - name: SourceFile
+        - name: WholesalerSrcId
+        - name: Order_Pricelist
+        - name: UserTerritoryId
+    SalesOrderItem:
+      primary_keys:
+        - SalesOrderItemSrcId
+      columns:
+        - name: Country
+        - name: CreatedDate
+        - name: Currency
+        - name: DeliveryStatus
+        - name: ExecProductSrcId
+        - name: IsDeleted
+        - name: IsDiscounted
+        - name: IsFreeGoods
+        - name: ItemAmountDiscount
+        - name: ItemAmountGross
+        - name: ItemAmountNet
+        - name: ItemQuantityDelivered
+        - name: ItemQuantityFree
+        - name: ItemQuantityOrdered
+        - name: LastModifiedDate
+        - name: OrderDateKey
+        - name: SalesOrderItemSrcId
+        - name: SalesOrderSrcId
+        - name: SourceFile
+    SalesRep:
+      primary_keys:
+        - SalesRepSrcId
+      columns:
+        - name: SalesRepSrcId
+        - name: SalesTeamId
+        - name: SalesTeamName
+        - name: LineOfBusiness
+        - name: Channel
+        - name: Username
+        - name: FirstName
+        - name: LastName
+        - name: DisplayName
+        - name: HireDate
+        - name: LeaveDate
+        - name: SalesRepRole
+        - name: SalesRepStatus
+        - name: SalesRepProfile
+        - name: ExternalId
+        - name: AreaManager
+        - name: RegionManager
+        - name: SubRegionManager
+        - name: DistrictManager
+        - name: LastSynchDate
+        - name: Email
+        - name: Country
+        - name: SourceFile
+        - name: IsDeleted
+        - name: CreatedDate
+        - name: LastModifiedDate
+        - name: Area
+        - name: Region
+        - name: SubRegion
+        - name: District
+        - name: ManagerSrcId
+        - name: Source_Filename
+        - name: SalesTeamSrcId
+    SalesTerritory:
+      primary_keys:
+        - SalesTerritorySrcId
+      columns:
+        - name: Area
+        - name: Country
+        - name: CreatedDate
+        - name: District
+        - name: ExternalId
+        - name: IsDeleted
+        - name: LastModifiedDate
+        - name: ParentTerritoryId
+        - name: Region
+        - name: SalesTerritorySrcId
+        - name: SourceFile
+        - name: SubRegion
+        - name: TerritoryName
+        - name: Description
+        - name: EndDate
+        - name: LastModifiedById
+        - name: StartDate
+        - name: SystemModstamp
+        - name: DQ
+        - name: DQR
+        - name: ETLDate
+        - name: hashKey
+        - name: SemanticHashKey
+        - name: Source
+        - name: SalesTerritoryId
+        - name: IsParent
+        - name: ParentTerritorySrcID
+        - name: TerritoryCategory
+    TimeOfTerritory:
+      comment: RO
+      primary_keys:
+        - TOTSrcId
+      columns:
+        - name: Country
+        - name: CreatedDate
+        - name: CycleSrcId
+        - name: IsDeleted
+        - name: LastModifiedDate
+        - name: ReasonDesc
+        - name: SalesRepSrcId
+        - name: SalesTerritorySrcId
+        - name: TimeOffDate
+        - name: ReasonCode
+        - name: TimeOffDesc
+        - name: TimeOffDuration
+        - name: Comment
+        - name: TOTSrcId
+    UserTerritory:
+      primary_keys:
+        - UserTerritorySrcId
+      columns:
+        - name: Country
+        - name: CreatedDate
+        - name: IsActive
+        - name: LastModifiedDate
+        - name: SalesRepSrcId
+        - name: SalesTerritorySrcId
+        - name: SourceFile
+        - name: UserTerritorySrcId
+        - name: StartDate
+        - name: EndDate
+        - name: LastModifiedById
+        - name: UserTerritoryId
+        - name: SystemModstamp
+        - name: DQ
+        - name: DQR
+        - name: ETLDate
+        - name: hashKey
+        - name: SalesRepId
+        - name: Source
+        - name: SalesTerritoryId
+        - name: Source_Filename
+
+bronze:
+  write_strategy:
+    name: delta
+    mode: merge
+    table_type: external
+
+  dedup_strategy:
+    name: primary
+    order:
+      - trinity_raw_file_name
+
+  entities:
+    Account:
+      primary_keys:
+        - AccountSrcId
+        - date_id
+      columns:
+        - name: AccountFormat
+        - name: AccountSrcId
+        - name: AccountType
+        - name: AddressLine1
+        - name: AddressLine2
+        - name: AddressLine3
+        - name: Brick
+        - name: BuildingName
+        - name: ChainName
+        - name: City
+        - name: Classification
+        - name: Contract
+        - name: ContractEndDate
+        - name: ContractStartDate
+        - name: ContractStatus
+        - name: Country
+        - name: CoverageMethod
+        - name: CreatedDate
+        - name: DegreeOfFreedom
+        - name: ExternalId1
+        - name: ExternalId2
+        - name: ExternalId3
+        - name: ExternalId4
+        - name: ExternalId5
+        - name: IsDeleted
+        - name: IsVisionStore
+        - name: LastModifiedDate
+        - name: Latitude
+        - name: Longitude
+        - name: Name
+        - name: NielsenClassification
+        - name: OnekeyId
+        - name: OrderProcedure
+        - name: Phone
+        - name: PostalCode
+        - name: RBPreferredChannelName
+        - name: Region
+        - name: SourceFile
+        - name: State
+        - name: Status
+        - name: TradeType
+        - name: Website
+        - name: RBPrefferedChannelName
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_name
+        - name: trinity_raw_file_path
+    AccountTerritory:
+      primary_keys:
+        - AccountTerritorySrcId
+        # - ExecAccountSrcId
+        # - SalesTerritorySrcId
+        - date_id
+      columns:
+        - name: Country
+        - name: CreatedDate
+        - name: ExecAccountSrcId
+        - name: ExternalId1
+        - name: IsDeleted
+        - name: LastModifiedDate
+        - name: DateModification
+        - name: Name
+        - name: SalesTerritorySrcId
+        - name: SourceFile
+        - name: AccountTerritorySrcId
+        - name: LastModifiedById
+        - name: LastViewedDate
+        - name: LastReferencedDate
+        - name: MobileId
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_name
+        - name: trinity_raw_file_path
+    Bom:
+      primary_keys:
+        - Parent_Prod_Num
+        - Child_Prod_Num
+      columns:
+        - name: Country
+          data_type: string
+        - name: Parent_Prod_Num
+          data_type: string
+        - name: Child_Prod_Num
+          data_type: string
+        - name: Quantity
+          data_type: int
+        - name: Price
+          data_type: double
+        - name: Ratio_Factor
+          data_type: double
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_name
+        - name: trinity_raw_file_path
+    CallAttendee:
+      primary_keys:
+        - CallAttendeeSrcId
+      columns:
+        - name: ActivityType
+        - name: AttendeeType
+        - name: CallAccompanied
+        - name: CallDateKey
+        - name: CallDuration
+        - name: CallSampleTaken
+        - name: CallAttendeeSrcId
+        - name: CallStatus
+        - name: CallType
+        - name: CallWithOrder
+        - name: Country
+        - name: CreatedDate
+        - name: CycleSrcId
+        - name: DetailedProducts
+        - name: DetailingType
+        - name: EventSubType
+        - name: EventType
+        - name: AccountSrcId
+        - name: IsDeleted
+        - name: IsHCPCall
+        - name: IsKeyMessage
+        - name: IsParentCallAttendee
+        - name: IsSampled
+        - name: IsSigned
+        - name: LastModifiedDate
+        - name: Latitude
+        - name: Longitude
+        - name: NumAttendees
+        - name: ParentCallAttendeeSrcId
+        - name: Purpose
+        - name: SalesRepSrcId
+        - name: SalesTerritorySrcId
+        - name: SourceFile
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_name
+        - name: trinity_raw_file_path
+    Cycle:
+      primary_keys:
+        - CycleSrcId
+      columns:
+        - name: Channel
+        - name: Country
+        - name: CreatedDate
+        - name: CycleDescription
+        - name: CycleName
+        - name: CycleSrcId
+        - name: EndDate
+        - name: ExternalId
+        - name: IsDeleted
+        - name: LastModifiedDate
+        - name: SourceFile
+        - name: StartDate
+        - name: Status
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_name
+        - name: trinity_raw_file_path
+    DisplayAudit:
+      primary_keys:
+        - DisplayAuditSrcId
+      columns:
+        - name: DisplayAuditSrcId
+        - name: Country
+        - name: ExecAccountSrcId
+        - name: CallSrcId
+        - name: SalesRepSrcId
+        - name: ExecProductSrcId
+        - name: PDEyeLevel
+        - name: PDBrandBlock
+        - name: PDShelfTray
+        - name: SDShelfHang
+        - name: PDWithinCategory
+        - name: PDOptionalFieldA
+        - name: SDOptionalFieldA
+        - name: SDOptionalFieldB
+        - name: StartDate
+        - name: EndDate
+        - name: SDCTU
+        - name: SDFSDU
+        - name: IsPrimaryDisplay
+        - name: IsSecondaryDisplay
+        - name: IsDeleted
+        - name: LastModifiedDate
+        - name: ActivityDateKey
+        - name: CLMPresentationId
+        - name: CLMPresentationName
+        - name: CreatedDate
+        - name: Location
+        - name: PictureTaken
+        - name: ReasonDesc
+        - name: SalesTerritorySrcId
+        - name: SourceFile
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_name
+        - name: trinity_raw_file_path
+    DistributionAudit:
+      primary_keys:
+        - DistAuditSrcId
+      columns:
+        - name: ActivityDateKey
+        - name: CallSrcId
+        - name: Country
+        - name: CreatedDate
+        - name: DistAuditSrcId
+        - name: ExecAccountSrcId
+        - name: ExecProductSrcId
+        - name: InStock
+        - name: IsAudited
+        - name: IsDeleted
+        - name: IsMSL
+        - name: IsNPD
+        - name: LastModifiedDate
+        - name: MSLInStock
+        - name: MSLUnitsInStock
+        - name: NPDAvailOnShelf
+        - name: NPDDetailed
+        - name: NPDInStock
+        - name: NPDOrdered
+        - name: NPDUnitsInStock
+        - name: PictureTaken
+        - name: ReasonDesc
+        - name: SalesRepSrcId
+        - name: SalesTerritorySrcId
+        - name: SourceFile
+        - name: UnitsInStock
+        - name: FacingsSimple
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_name
+        - name: trinity_raw_file_path
+    Distributor:
+      primary_keys:
+        - Distributorid
+      columns:
+        - name: Distributorid
+        - name: Country
+        - name: CreatedDate
+        - name: DistributorCode
+        - name: DistributorName
+        - name: IsDeleted
+        - name: LastModifiedDate
+        - name: IsActive
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_name
+        - name: trinity_raw_file_path
+    Keymessages:
+      primary_keys:
+        - KeyMessagesSrcId
+      columns:
+        - name: KeyMessagesSrcId
+        - name: isDeleted
+        - name: CallSrcId
+        - name: Country
+        - name: ExecProductGroupSrcId
+        - name: SalesRepSrcId
+        - name: PresentationSrcId
+        - name: ExecAccountSrcId
+        - name: KeyMessageSrcId
+        - name: Duration
+        - name: ExecProductSrcId
+        - name: KeyMessage
+        - name: DisplayOrder
+        - name: Segment
+        - name: AttendeeType
+        - name: Reaction
+        - name: SourceFile
+        - name: CreatedDate
+        - name: CallDate
+        - name: LastModifiedDate
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_name
+        - name: trinity_raw_file_path
+    Presentation:
+      primary_keys:
+        - PresentationSrcId
+      columns:
+        - name: PresentationSrcId
+        - name: PresentationType
+        - name: Country
+        - name: SourceFile
+        - name: IsDeleted
+        - name: PresentationName
+        - name: ExecProductSrcId
+        - name: Description
+        - name: Status
+        - name: CreatedDate
+        - name: LastModifiedDate
+        - name: StartDate
+        - name: EndDate
+        - name: VaultDocId
+        - name: SalesRepSrcId
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_name
+        - name: trinity_raw_file_path
+    Product:
+      primary_keys:
+        - ExecProductSrcId
+      columns:
+        - name: ExecProductSrcId
+        - name: ExternalId1
+        - name: ExternalId2
+        - name: ExternalId3
+        - name: ExternalId4
+        - name: ExternalId5
+        - name: ProductDisplayName
+        - name: ProductRBCode
+        - name: EANCode
+        - name: UnitOfMeasure
+        - name: ProductStatus
+        - name: ProductTypeCode
+        - name: ProductTypeDesc
+        - name: ProductGroup
+        - name: Brand
+        - name: SubBrand
+        - name: Sector
+        - name: CategoryGroup
+        - name: Category
+        - name: SubCategory
+        - name: SegmentGroup
+        - name: SegmentSubGroup
+        - name: ConversionCases
+        - name: ConversionEaches
+        - name: Country
+        - name: SourceFile
+        - name: IsDeleted
+        - name: CreatedDate
+        - name: LastModifiedDate
+        - name: UnifOfMeasure
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_name
+        - name: trinity_raw_file_path
+    SalesOrder:
+      primary_keys:
+        - SalesOrderSrcId
+      columns:
+        - name: BillingAddressLine1
+        - name: BillingAddressLine2
+        - name: BillingCity
+        - name: BillingCountry
+        - name: BillingPostalCode
+        - name: BillingState
+        - name: CallId
+        - name: CallSrcId
+        - name: Country
+        - name: CreatedDate
+        - name: Currency
+        - name: CustPONumber
+        - name: OrderStatus
+        - name: DeliveryDateKey
+        - name: DeliveryStatus
+        - name: ExecAccountSrcId
+        - name: ExternalDeliveryId
+        - name: ExternalOrderId
+        - name: IsDeleted
+        - name: LastModifiedDate
+        - name: OrderAmountDiscount
+        - name: OrderAmountGross
+        - name: OrderAmountNet
+        - name: OrderDateKey
+        - name: OrderQuantityDelivered
+        - name: OrderQuantityFree
+        - name: OrderQuantityOrdered
+        - name: OrderType
+        - name: DistributorDiscountAmount
+        - name: SalesOrderSrcId
+        - name: SalesRepSrcId
+        - name: SalesTerritorySrcId
+        - name: ShipAddressLine1
+        - name: ShipAddressLine2
+        - name: ShipCity
+        - name: ShipCountry
+        - name: ShipPostalCode
+        - name: ShipState
+        - name: SourceFile
+        - name: WholesalerSrcId
+        - name: Order_Pricelist
+        - name: UserTerritoryId
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_name
+        - name: trinity_raw_file_path
+    SalesOrderItem:
+      primary_keys:
+        - SalesOrderItemSrcId
+      columns:
+        - name: Country
+        - name: CreatedDate
+        - name: Currency
+        - name: DeliveryStatus
+        - name: ExecProductSrcId
+        - name: IsDeleted
+        - name: IsDiscounted
+        - name: IsFreeGoods
+        - name: ItemAmountDiscount
+        - name: ItemAmountGross
+        - name: ItemAmountNet
+        - name: ItemQuantityDelivered
+        - name: ItemQuantityFree
+        - name: ItemQuantityOrdered
+        - name: LastModifiedDate
+        - name: OrderDateKey
+        - name: SalesOrderItemSrcId
+        - name: SalesOrderSrcId
+        - name: SourceFile
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_name
+        - name: trinity_raw_file_path
+    SalesRep:
+      primary_keys:
+        - SalesRepSrcId
+        - date_id
+      columns:
+        - name: SalesRepSrcId
+        - name: SalesTeamId
+        - name: SalesTeamName
+        - name: LineOfBusiness
+        - name: Channel
+        - name: Username
+        - name: FirstName
+        - name: LastName
+        - name: DisplayName
+        - name: HireDate
+        - name: LeaveDate
+        - name: SalesRepRole
+        - name: SalesRepStatus
+        - name: SalesRepProfile
+        - name: ExternalId
+        - name: AreaManager
+        - name: RegionManager
+        - name: SubRegionManager
+        - name: DistrictManager
+        - name: LastSynchDate
+        - name: Email
+        - name: Country
+        - name: SourceFile
+        - name: IsDeleted
+        - name: CreatedDate
+        - name: LastModifiedDate
+        - name: Area
+        - name: Region
+        - name: SubRegion
+        - name: District
+        - name: ManagerSrcId
+        - name: Source_Filename
+        - name: SalesTeamSrcId
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_name
+        - name: trinity_raw_file_path
+    SalesTerritory:
+      primary_keys:
+        - SalesTerritorySrcId
+        - date_id
+      columns:
+        - name: Area
+        - name: Country
+        - name: CreatedDate
+        - name: District
+        - name: ExternalId
+        - name: IsDeleted
+        - name: LastModifiedDate
+        - name: ParentTerritoryId
+        - name: Region
+        - name: SalesTerritorySrcId
+        - name: SourceFile
+        - name: SubRegion
+        - name: TerritoryName
+        - name: Description
+        - name: EndDate
+        - name: LastModifiedById
+        - name: StartDate
+        - name: SystemModstamp
+        - name: DQ
+        - name: DQR
+        - name: ETLDate
+        - name: hashKey
+        - name: SemanticHashKey
+        - name: Source
+        - name: SalesTerritoryId
+        - name: IsParent
+        - name: ParentTerritorySrcID
+        - name: TerritoryCategory
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_name
+        - name: trinity_raw_file_path
+    TimeOfTerritory:
+      primary_keys:
+        - TOTSrcId
+      columns:
+        - name: Country
+        - name: CreatedDate
+        - name: CycleSrcId
+        - name: IsDeleted
+        - name: LastModifiedDate
+        - name: ReasonDesc
+        - name: SalesRepSrcId
+        - name: SalesTerritorySrcId
+        - name: TimeOffDate
+        - name: ReasonCode
+        - name: TimeOffDesc
+        - name: TimeOffDuration
+        - name: Comment
+        - name: TOTSrcId
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_name
+        - name: trinity_raw_file_path
+    UserTerritory:
+      primary_keys:
+        - UserTerritorySrcId
+        - date_id
+      columns:
+        - name: Country
+        - name: CreatedDate
+        - name: IsActive
+        - name: LastModifiedDate
+        - name: SalesRepSrcId
+        - name: SalesTerritorySrcId
+        - name: SourceFile
+        - name: UserTerritorySrcId
+        - name: StartDate
+        - name: EndDate
+        - name: LastModifiedById
+        - name: UserTerritoryId
+        - name: SystemModstamp
+        - name: DQ
+        - name: DQR
+        - name: ETLDate
+        - name: hashKey
+        - name: SalesRepId
+        - name: Source
+        - name: SalesTerritoryId
+        - name: Source_Filename
+        - name: tenant_id
+        - name: month_id
+        - name: date_id
+        - name: _rescued_data
+        - name: trinity_created_at
+        - name: trinity_updated_at
+        - name: trinity_raw_file_name
+        - name: trinity_raw_file_path
+
+silver:
+  write_strategy:
+    name: delta
+    mode: merge
+
+  dedup_strategy:
+    name: primary
+    order:
+      - date_id
+
+  entities:
+    dim_account_history:
+      primary_keys:
+        - account_src_id
+        - start_date
+      columns:
+        - name: account_src_id
+          source_name: AccountSrcId
+        - name: start_date
+          data_type: date
+        - name: end_date
+          data_type: date
+        - name: is_current
+          data_type: boolean
+        - name: is_latest
+          data_type: boolean
+        - name: semantic_hash
+        - name: account_format
+          source_name: AccountFormat
+        - name: account_type
+          source_name: AccountType
+        - name: address_line_1
+          source_name: AddressLine1
+        - name: address_line_2
+          source_name: AddressLine2
+        - name: address_line_3
+          source_name: AddressLine3
+        - name: brick
+          source_name: Brick
+        - name: building_name
+          source_name: BuildingName
+        - name: chain_name
+          source_name: ChainName
+        - name: city
+          source_name: City
+        - name: classification
+          source_name: Classification
+        - name: contract
+          source_name: Contract
+        - name: contract_end_date
+          source_name: ContractEndDate
+        - name: contract_start_date
+          source_name: ContractStartDate
+        - name: contract_status
+          source_name: ContractStatus
+        - name: country_code
+          source_name: Country
+        - name: coverage_method
+          source_name: CoverageMethod
+        - name: created_date
+          source_name: CreatedDate
+        - name: degree_of_freedom
+          source_name: DegreeOfFreedom
+        - name: external_id_1
+          source_name: ExternalId1
+        - name: external_id_2
+          source_name: ExternalId2
+        - name: external_id_3
+          source_name: ExternalId3
+        - name: external_id_4
+          source_name: ExternalId4
+        - name: external_id_5
+          source_name: ExternalId5
+        - name: is_deleted
+          source_name: IsDeleted
+          data_type: boolean
+        - name: is_vision_store
+          source_name: IsVisionStore
+          data_type: boolean
+        - name: last_modified_date
+          source_name: LastModifiedDate
+        - name: latitude
+          source_name: Latitude
+        - name: longitude
+          source_name: Longitude
+        - name: name
+          source_name: Name
+        - name: nielsen_classification
+          source_name: NielsenClassification
+        - name: onekey_id
+          source_name: OnekeyId
+        - name: order_procedure
+          source_name: OrderProcedure
+        - name: phone
+          source_name: Phone
+        - name: postal_code
+          source_name: PostalCode
+        - name: rb_preferred_channel_name
+          source_name: RBPreferredChannelName
+        - name: region
+          source_name: Region
+        - name: source_file
+          source_name: SourceFile
+        - name: state
+          source_name: State
+        - name: status
+          source_name: Status
+        - name: trade_type
+          source_name: TradeType
+        - name: website
+          source_name: Website
+        - name: rb_preffered_channel_name
+          source_name: RBPrefferedChannelName
+        - name: tenant_id
+        - name: month_id
+          data_type: int
+        - name: date_id
+          data_type: int
+        - name: trinity_created_at
+          data_type: timestamp
+        - name: trinity_updated_at
+          data_type: timestamp
+        - name: trinity_raw_file_name
+        - name: trinity_raw_file_path
+      source_entity: Account
+
+    dim_account_territory_history:
+      primary_keys:
+        - account_territory_src_id
+        - start_date
+      columns:
+        - name: account_territory_src_id
+          source_name: AccountTerritorySrcId
+        - name: start_date
+          data_type: date
+        - name: end_date
+          data_type: date
+        - name: is_current
+          data_type: boolean
+        - name: is_latest
+          data_type: boolean
+        - name: semantic_hash
+        - name: exec_account_src_id
+          source_name: ExecAccountSrcId
+        - name: sales_territory_src_id
+          source_name: SalesTerritorySrcId
+        - name: is_deleted
+          source_name: IsDeleted
+          data_type: boolean
+        - name: country
+          source_name: Country
+        - name: last_modified_date
+          source_name: LastModifiedDate
+        - name: created_date
+          source_name: CreatedDate
+        - name: external_id_1
+          source_name: ExternalId1
+        - name: date_modification
+          source_name: DateModification
+        - name: name
+          source_name: Name
+        - name: source_file
+          source_name: SourceFile
+        - name: last_modified_by_id
+          source_name: LastModifiedById
+        - name: last_viewed_date
+          source_name: LastViewedDate
+        - name: last_referenced_date
+          source_name: LastReferencedDate
+        - name: mobile_id
+          source_name: MobileId
+        - name: tenant_id
+        - name: month_id
+          data_type: int
+        - name: date_id
+          data_type: int
+        - name: trinity_created_at
+          data_type: timestamp
+        - name: trinity_updated_at
+          data_type: timestamp
+        - name: trinity_raw_file_name
+        - name: trinity_raw_file_path
+      source_entity: AccountTerritory
+
+    dim_sales_territory_history:
+      primary_keys:
+        - sales_territory_src_id
+        - start_date
+      columns:
+        - name: sales_territory_src_id
+          source_name: SalesTerritorySrcId
+        - name: start_date
+          data_type: date
+        - name: end_date
+          data_type: date
+        - name: is_current
+          data_type: boolean
+        - name: is_latest
+          data_type: boolean
+        - name: semantic_hash
+        - name: sales_territory_id
+          source_name: SalesTerritoryId
+        - name: territory_name
+          source_name: TerritoryName
+        - name: parent_territory_id
+          source_name: ParentTerritoryId
+        - name: parent_territory_src_id
+          source_name: ParentTerritorySrcID
+        - name: description
+          source_name: Description
+        - name: external_id
+          source_name: ExternalId
+        - name: area
+          source_name: Area
+        - name: country_code
+          source_name: Country
+        - name: created_date
+          source_name: CreatedDate
+        - name: district
+          source_name: District
+        - name: is_deleted
+          source_name: IsDeleted
+          data_type: boolean
+        - name: last_modified_date
+          source_name: LastModifiedDate
+        - name: region
+          source_name: Region
+        - name: source_file
+          source_name: SourceFile
+        - name: sub_region
+          source_name: SubRegion
+        - name: last_modified_by_id
+          source_name: LastModifiedById
+        - name: system_mod_stamp
+          source_name: SystemModstamp
+        - name: source
+          source_name: Source
+        - name: is_parent
+          source_name: IsParent
+          data_type: boolean
+        - name: territory_category
+          source_name: TerritoryCategory
+        - name: tenant_id
+        - name: month_id
+          data_type: int
+        - name: date_id
+          data_type: int
+        - name: trinity_created_at
+          data_type: timestamp
+        - name: trinity_updated_at
+          data_type: timestamp
+        - name: trinity_raw_file_name
+        - name: trinity_raw_file_path
+      source_entity: SalesTerritory
+
+    dim_user_territory_history:
+      primary_keys:
+        - user_territory_src_id
+        - start_date
+      columns:
+        - name: user_territory_src_id
+          source_name: UserTerritorySrcId
+        - name: start_date
+          data_type: date
+        - name: end_date
+          data_type: date
+        - name: is_current
+          data_type: boolean
+        - name: is_latest
+          data_type: boolean
+        - name: semantic_hash
+        - name: sales_rep_src_id
+          source_name: SalesRepSrcId
+        - name: sales_territory_src_id
+          source_name: SalesTerritorySrcId
+        - name: is_active
+          source_name: IsActive
+          data_type: boolean
+        - name: sales_territory_id
+          source_name: SalesTerritoryId
+        - name: country_code
+          source_name: Country
+        - name: created_date
+          source_name: CreatedDate
+        - name: last_modified_date
+          source_name: LastModifiedDate
+        - name: source_file
+          source_name: SourceFile
+        - name: last_modified_by_id
+          source_name: LastModifiedById
+        - name: user_territory_id
+          source_name: UserTerritoryId
+        - name: system_mod_stamp
+          source_name: SystemModstamp
+        - name: sales_rep_id
+          source_name: SalesRepId
+        - name: source
+          source_name: Source
+        - name: tenant_id
+        - name: month_id
+          data_type: int
+        - name: date_id
+          data_type: int
+        - name: trinity_created_at
+          data_type: timestamp
+        - name: trinity_updated_at
+          data_type: timestamp
+        - name: trinity_raw_file_name
+        - name: trinity_raw_file_path
+      source_entity: UserTerritory
+
+    dim_sales_rep_history:
+      primary_keys:
+        - sales_rep_src_id
+        - start_date
+      columns:
+        - name: sales_rep_src_id
+          source_name: SalesRepSrcId
+        - name: start_date
+          data_type: date
+        - name: end_date
+          data_type: date
+        - name: is_current
+          data_type: boolean
+        - name: is_latest
+          data_type: boolean
+        - name: semantic_hash
+        - name: sales_team_id
+          source_name: SalesTeamId
+        - name: sales_team_name
+          source_name: SalesTeamName
+        - name: line_of_business
+          source_name: LineOfBusiness
+        - name: channel
+          source_name: Channel
+        - name: user_name
+          source_name: Username
+        - name: first_name
+          source_name: FirstName
+        - name: last_name
+          source_name: LastName
+        - name: display_name
+          source_name: DisplayName
+        - name: hire_date
+          source_name: HireDate
+        - name: leave_date
+          source_name: LeaveDate
+        - name: sales_rep_role
+          source_name: SalesRepRole
+        - name: sales_rep_status
+          source_name: SalesRepStatus
+        - name: sales_rep_profile
+          source_name: SalesRepProfile
+        - name: external_id
+          source_name: ExternalId
+        - name: area_manager
+          source_name: AreaManager
+        - name: region_manager
+          source_name: RegionManager
+        - name: sub_region_manager
+          source_name: SubRegionManager
+        - name: district_manager
+          source_name: DistrictManager
+        - name: last_synch_date
+          source_name: LastSynchDate
+        - name: email
+          source_name: Email
+        - name: country_code
+          source_name: Country
+        - name: source_file
+          source_name: SourceFile
+        - name: is_deleted
+          source_name: IsDeleted
+        - name: created_date
+          source_name: CreatedDate
+          data_type: timestamp
+        - name: last_modified_date
+          source_name: LastModifiedDate
+          data_type: timestamp
+        - name: area
+          source_name: Area
+        - name: region
+          source_name: Region
+        - name: sub_region
+          source_name: SubRegion
+        - name: district
+          source_name: District
+        - name: manager_src_id
+          source_name: ManagerSrcId
+        - name: source_filename
+          source_name: Source_Filename
+        - name: sales_team_src_id
+          source_name: SalesTeamSrcId
+        - name: tenant_id
+        - name: month_id
+          data_type: int
+        - name: date_id
+          data_type: int
+        - name: trinity_created_at
+          data_type: timestamp
+        - name: trinity_updated_at
+          data_type: timestamp
+        - name: trinity_raw_file_name
+        - name: trinity_raw_file_path
+      source_entity: SalesRep
+
+    dim_cycle:
+      primary_keys:
+        - cycle_src_id
+      columns:
+        - name: cycle_src_id
+          source_name: CycleSrcId
+        - name: channel
+          source_name: Channel
+        - name: country_code
+          source_name: Country
+        - name: created_date
+          source_name: CreatedDate
+        - name: cycle_description
+          source_name: CycleDescription
+        - name: cycle_name
+          source_name: CycleName
+        - name: start_date
+          source_name: StartDate
+          data_type: timestamp
+        - name: end_date
+          source_name: EndDate
+          data_type: timestamp
+        - name: external_id
+          source_name: ExternalId
+        - name: is_deleted
+          source_name: IsDeleted
+          data_type: boolean
+        - name: last_modified_date
+          source_name: LastModifiedDate
+          data_type: timestamp
+        - name: source_file
+          source_name: SourceFile
+        - name: status
+          source_name: Status
+        - name: tenant_id
+        - name: month_id
+          data_type: int
+        - name: date_id
+          data_type: int
+        - name: trinity_created_at
+          data_type: timestamp
+        - name: trinity_updated_at
+          data_type: timestamp
+        - name: trinity_raw_file_name
+        - name: trinity_raw_file_path
+      source_entity: Cycle
+
+    dim_display_audit:
+      primary_keys:
+        - display_audit_src_id
+      columns:
+        - name: display_audit_src_id
+          source_name: DisplayAuditSrcId
+        - name: country
+          source_name: Country
+        - name: exec_account_src_id
+          source_name: ExecAccountSrcId
+        - name: call_src_id
+          source_name: CallSrcId
+        - name: sales_rep_src_id
+          source_name: SalesRepSrcId
+        - name: exec_product_src_id
+          source_name: ExecProductSrcId
+        - name: pd_eye_level
+          source_name: PDEyeLevel
+        - name: pd_brand_block
+          source_name: PDBrandBlock
+        - name: pd_shelf_tray
+          source_name: PDShelfTray
+        - name: sd_shelf_hang
+          source_name: SDShelfHang
+        - name: pd_within_category
+          source_name: PDWithinCategory
+        - name: pd_optional_field_a
+          source_name: PDOptionalFieldA
+        - name: sd_optional_field_a
+          source_name: SDOptionalFieldA
+        - name: sd_optional_field_b
+          source_name: SDOptionalFieldB
+        - name: start_date
+          source_name: StartDate
+        - name: end_date
+          source_name: EndDate
+        - name: sdctu
+          source_name: SDCTU
+        - name: sdfsdu
+          source_name: SDFSDU
+        - name: is_primary_display
+          source_name: IsPrimaryDisplay
+          data_type: boolean
+        - name: is_secondary_display
+          source_name: IsSecondaryDisplay
+          data_type: boolean
+        - name: is_deleted
+          source_name: IsDeleted
+          data_type: boolean
+        - name: activity_date_key
+          source_name: ActivityDateKey
+          data_type: int
+        - name: clm_presentation_id
+          source_name: CLMPresentationId
+        - name: clm_presentation_name
+          source_name: CLMPresentationName
+        - name: created_date
+          source_name: CreatedDate
+          data_type: timestamp
+        - name: last_modified_date
+          source_name: LastModifiedDate
+          data_type: timestamp
+        - name: location
+          source_name: Location
+        - name: picture_taken
+          source_name: PictureTaken
+        - name: reason_desc
+          source_name: ReasonDesc
+        - name: sales_territory_src_id
+          source_name: SalesTerritorySrcId
+        - name: source_file
+          source_name: SourceFile
+        - name: tenant_id
+        - name: month_id
+          data_type: int
+        - name: date_id
+          data_type: int
+        - name: trinity_created_at
+          data_type: timestamp
+        - name: trinity_updated_at
+          data_type: timestamp
+        - name: trinity_raw_file_name
+        - name: trinity_raw_file_path
+      source_entity: DisplayAudit
+
+    dim_distribution_audit:
+      primary_keys:
+        - dist_audit_src_id
+      columns:
+        - name: dist_audit_src_id
+          source_name: DistAuditSrcId
+        - name: activity_date_key
+          source_name: ActivityDateKey
+        - name: call_src_id
+          source_name: CallSrcId
+        - name: country
+          source_name: Country
+        - name: created_date
+          source_name: CreatedDate
+        - name: exec_account_src_id
+          source_name: ExecAccountSrcId
+        - name: exec_product_src_id
+          source_name: ExecProductSrcId
+        - name: in_stock
+          source_name: InStock
+          data_type: boolean
+        - name: is_audited
+          source_name: IsAudited
+          data_type: boolean
+        - name: is_deleted
+          source_name: IsDeleted
+          data_type: boolean
+        - name: is_msl
+          source_name: IsMSL
+          data_type: boolean
+        - name: is_npd
+          source_name: IsNPD
+          data_type: boolean
+        - name: last_modified_date
+          source_name: LastModifiedDate
+          data_type: timestamp
+        - name: msl_in_stock
+          source_name: MSLInStock
+        - name: msl_units_in_stock
+          source_name: MSLUnitsInStock
+        - name: npd_avail_on_shelf
+          source_name: NPDAvailOnShelf
+        - name: npd_detailed
+          source_name: NPDDetailed
+        - name: npd_in_stock
+          source_name: NPDInStock
+        - name: npd_ordered
+          source_name: NPDOrdered
+        - name: npd_units_in_stock
+          source_name: NPDUnitsInStock
+        - name: picture_taken
+          source_name: PictureTaken
+        - name: reason_desc
+          source_name: ReasonDesc
+        - name: sales_rep_src_id
+          source_name: SalesRepSrcId
+        - name: sales_territory_src_id
+          source_name: SalesTerritorySrcId
+        - name: source_file
+          source_name: SourceFile
+        - name: units_in_stock
+          source_name: UnitsInStock
+        - name: facings_simple
+          source_name: FacingsSimple
+        - name: tenant_id
+        - name: month_id
+          data_type: int
+        - name: date_id
+          data_type: int
+        - name: trinity_created_at
+          data_type: timestamp
+        - name: trinity_updated_at
+          data_type: timestamp
+        - name: trinity_raw_file_name
+        - name: trinity_raw_file_path
+      source_entity: DistributionAudit
+
+    dim_distributor:
+      primary_keys:
+        - distributor_id
+      columns:
+        - name: distributor_id
+          source_name: Distributorid
+        - name: country_code
+          source_name: Country
+        - name: created_date
+          source_name: CreatedDate
+          data_type: timestamp
+        - name: last_modified_date
+          source_name: LastModifiedDate
+          data_type: timestamp
+        - name: distributor_code
+          source_name: DistributorCode
+        - name: distributor_name
+          source_name: DistributorName
+        - name: is_deleted
+          source_name: IsDeleted
+          data_type: boolean
+        - name: is_active
+          source_name: IsActive
+          data_type: boolean
+        - name: tenant_id
+        - name: month_id
+          data_type: int
+        - name: date_id
+          data_type: int
+        - name: trinity_created_at
+          data_type: timestamp
+        - name: trinity_updated_at
+          data_type: timestamp
+        - name: trinity_raw_file_name
+        - name: trinity_raw_file_path
+      source_entity: Distributor
+
+    dim_key_messages:
+      primary_keys:
+        - key_messages_src_id
+      columns:
+        - name: key_messages_src_id
+          source_name: KeyMessagesSrcId
+        - name: is_deleted
+          source_name: isDeleted
+          data_type: boolean
+        - name: call_src_id
+          source_name: CallSrcId
+        - name: country
+          source_name: Country
+        - name: exec_product_group_src_id
+          source_name: ExecProductGroupSrcId
+        - name: sales_rep_src_id
+          source_name: SalesRepSrcId
+        - name: presentation_src_id
+          source_name: PresentationSrcId
+        - name: exec_account_src_id
+          source_name: ExecAccountSrcId
+        - name: key_message_src_id
+          source_name: KeyMessageSrcId
+        - name: duration
+          source_name: Duration
+        - name: exec_product_src_id
+          source_name: ExecProductSrcId
+        - name: key_message
+          source_name: KeyMessage
+        - name: display_order
+          source_name: DisplayOrder
+        - name: segment
+          source_name: Segment
+        - name: attendee_type
+          source_name: AttendeeType
+        - name: reaction
+          source_name: Reaction
+        - name: source_file
+          source_name: SourceFile
+        - name: created_date
+          source_name: CreatedDate
+          data_type: timestamp
+        - name: call_date
+          source_name: CallDate
+          data_type: date
+        - name: last_modified_date
+          source_name: LastModifiedDate
+          data_type: timestamp
+        - name: tenant_id
+        - name: month_id
+          data_type: int
+        - name: date_id
+          data_type: int
+        - name: trinity_created_at
+          data_type: timestamp
+        - name: trinity_updated_at
+          data_type: timestamp
+        - name: trinity_raw_file_name
+        - name: trinity_raw_file_path
+      source_entity: Keymessages
+
+    dim_presentation:
+      primary_keys:
+        - presentation_src_id
+      columns:
+        - name: presentation_src_id
+          source_name: PresentationSrcId
+        - name: presentation_type
+          source_name: PresentationType
+        - name: country_code
+          source_name: Country
+        - name: source_file
+          source_name: SourceFile
+        - name: is_deleted
+          source_name: IsDeleted
+          data_type: boolean
+        - name: presentation_name
+          source_name: PresentationName
+        - name: exec_product_src_id
+          source_name: ExecProductSrcId
+        - name: description
+          source_name: Description
+        - name: status
+          source_name: Status
+        - name: created_date
+          source_name: CreatedDate
+          data_type: timestamp
+        - name: last_modified_date
+          source_name: LastModifiedDate
+          data_type: timestamp
+        - name: start_date
+          source_name: StartDate
+          data_type: date
+        - name: end_date
+          source_name: EndDate
+          data_type: date
+        - name: vault_doc_id
+          source_name: VaultDocId
+        - name: sales_rep_src_id
+          source_name: SalesRepSrcId
+        - name: tenant_id
+        - name: month_id
+          data_type: int
+        - name: date_id
+          data_type: int
+        - name: trinity_created_at
+          data_type: timestamp
+        - name: trinity_updated_at
+          data_type: timestamp
+        - name: trinity_raw_file_name
+        - name: trinity_raw_file_path
+      source_entity: Presentation
+
+    dim_product:
+      primary_keys:
+        - exec_product_src_id
+      columns:
+        - name: exec_product_src_id
+          source_name: ExecProductSrcId
+        - name: external_id_1
+          source_name: ExternalId1
+        - name: external_id_2
+          source_name: ExternalId2
+        - name: external_id_3
+          source_name: ExternalId3
+        - name: external_id_4
+          source_name: ExternalId4
+        - name: external_id_5
+          source_name: ExternalId5
+        - name: product_display_name
+          source_name: ProductDisplayName
+        - name: product_rb_code
+          source_name: ProductRBCode
+        - name: ean_code
+          source_name: EANCode
+        - name: product_status
+          source_name: ProductStatus
+        - name: product_type_code
+          source_name: ProductTypeCode
+        - name: product_type_desc
+          source_name: ProductTypeDesc
+        - name: product_group
+          source_name: ProductGroup
+        - name: brand
+          source_name: Brand
+        - name: subbrand
+          source_name: SubBrand
+        - name: sector
+          source_name: Sector
+        - name: category_group
+          source_name: CategoryGroup
+        - name: category
+          source_name: Category
+        - name: sub_category
+          source_name: SubCategory
+        - name: segment_group
+          source_name: SegmentGroup
+        - name: segment_sub_group
+          source_name: SegmentSubGroup
+        - name: conversion_cases
+          source_name: ConversionCases
+        - name: conversion_eaches
+          source_name: ConversionEaches
+        - name: country_code
+          source_name: Country
+        - name: source_file
+          source_name: SourceFile
+        - name: is_deleted
+          source_name: IsDeleted
+          data_type: boolean
+        - name: created_date
+          source_name: CreatedDate
+          data_type: timestamp
+        - name: last_modified_date
+          source_name: LastModifiedDate
+          data_type: timestamp
+        - name: unit_of_measure
+          source_name: UnitOfMeasure
+        - name: tenant_id
+        - name: month_id
+          data_type: int
+        - name: date_id
+          data_type: int
+        - name: trinity_created_at
+          data_type: timestamp
+        - name: trinity_updated_at
+          data_type: timestamp
+        - name: trinity_raw_file_name
+        - name: trinity_raw_file_path
+      source_entity: Product
+
+    dim_time_of_territory:
+      primary_keys:
+        - tot_src_id
+      columns:
+        - name: tot_src_id
+          source_name: TOTSrcId
+        - name: country
+          source_name: Country
+        - name: created_date
+          source_name: CreatedDate
+          data_type: timestamp
+        - name: cycle_src_id
+          source_name: CycleSrcId
+        - name: is_deleted
+          source_name: IsDeleted
+          data_type: boolean
+        - name: last_modified_date
+          source_name: LastModifiedDate
+          data_type: timestamp
+        - name: reason_desc
+          source_name: ReasonDesc
+        - name: sales_rep_src_id
+          source_name: SalesRepSrcId
+        - name: sales_territory_src_id
+          source_name: SalesTerritorySrcId
+        - name: time_off_date
+          source_name: TimeOffDate
+        - name: reason_code
+          source_name: ReasonCode
+        - name: time_off_desc
+          source_name: TimeOffDesc
+        - name: time_off_duration
+          source_name: TimeOffDuration
+        - name: comment
+          source_name: Comment
+        - name: tenant_id
+        - name: month_id
+          data_type: int
+        - name: date_id
+          data_type: int
+        - name: trinity_created_at
+          data_type: timestamp
+        - name: trinity_updated_at
+          data_type: timestamp
+        - name: trinity_raw_file_name
+        - name: trinity_raw_file_path
+      source_entity: TimeOfTerritory
+
+    fact_sales_order:
+      primary_keys:
+        - sales_order_src_id
+      columns:
+        - name: sales_order_src_id
+          source_name: SalesOrderSrcId
+        - name: country
+          source_name: Country
+        - name: call_id
+          source_name: CallId
+        - name: call_src_id
+          source_name: CallSrcId
+        - name: exec_account_src_id
+          source_name: ExecAccountSrcId
+        - name: external_delivery_id
+          source_name: ExternalDeliveryId
+        - name: external_order_id
+          source_name: ExternalOrderId
+        - name: sales_rep_src_id
+          source_name: SalesRepSrcId
+        - name: sales_territory_src_id
+          source_name: SalesTerritorySrcId
+        - name: user_territory_id
+          source_name: UserTerritoryId
+        - name: wholesaler_src_id
+          source_name: WholesalerSrcId   
+        - name: billing_address_line_1
+          source_name: BillingAddressLine1
+        - name: billing_address_line_2
+          source_name: BillingAddressLine2
+        - name: billing_city
+          source_name: BillingCity
+        - name: billing_country
+          source_name: BillingCountry
+        - name: billing_postal_code
+          source_name: BillingPostalCode
+        - name: billing_state
+          source_name: BillingState
+        - name: created_date
+          source_name: CreatedDate
+          data_type: timestamp
+        - name: currency
+          source_name: Currency
+        - name: cust_po_number
+          source_name: CustPONumber
+        - name: order_status
+          source_name: OrderStatus
+        - name: delivery_date_key
+          source_name: DeliveryDateKey
+          data_type: int
+        - name: delivery_status
+          source_name: DeliveryStatus
+        - name: is_deleted
+          source_name: IsDeleted
+          data_type: boolean
+        - name: last_modified_date
+          source_name: LastModifiedDate
+          data_type: timestamp
+        - name: order_date_key
+          source_name: OrderDateKey
+          data_type: int
+        - name: ship_address_line_1
+          source_name: ShipAddressLine1
+        - name: ship_address_line_2
+          source_name: ShipAddressLine2
+        - name: ship_city
+          source_name: ShipCity
+        - name: ship_country
+          source_name: ShipCountry
+        - name: ship_postal_code
+          source_name: ShipPostalCode
+        - name: ship_state
+          source_name: ShipState
+        - name: source_file
+          source_name: SourceFile
+        - name: order_pricelist
+          source_name: Order_Pricelist
+        - name: order_amount_discount
+          source_name: OrderAmountDiscount
+          data_type: double
+        - name: order_amount_gross
+          source_name: OrderAmountGross
+          data_type: double
+        - name: order_amount_net
+          source_name: OrderAmountNet
+          data_type: double
+        - name: order_quantity_delivered
+          source_name: OrderQuantityDelivered
+          data_type: double
+        - name: order_quantity_free
+          source_name: OrderQuantityFree
+          data_type: double
+        - name: order_quantity_ordered
+          source_name: OrderQuantityOrdered
+          data_type: double
+        - name: order_type
+          source_name: OrderType
+        - name: distributor_discount_amount
+          source_name: DistributorDiscountAmount
+        - name: tenant_id
+        - name: month_id
+          data_type: int
+        - name: date_id
+          data_type: int
+        - name: trinity_created_at
+          data_type: timestamp
+        - name: trinity_updated_at
+          data_type: timestamp
+        - name: trinity_raw_file_name
+        - name: trinity_raw_file_path
+      source_entity: SalesOrder
+
+    fact_sales_order_item:
+      primary_keys:
+        - sales_order_item_src_id
+      columns:
+        - name: sales_order_item_src_id
+          source_name: SalesOrderItemSrcId
+        - name: country
+          source_name: Country
+        - name: created_date
+          source_name: CreatedDate
+          data_type: timestamp
+        - name: currency
+          source_name: Currency
+        - name: delivery_status
+          source_name: DeliveryStatus
+        - name: exec_product_src_id
+          source_name: ExecProductSrcId
+        - name: is_deleted
+          source_name: IsDeleted
+          data_type: boolean
+        - name: is_discounted
+          source_name: IsDiscounted
+          data_type: boolean
+        - name: is_free_goods
+          source_name: IsFreeGoods
+          data_type: boolean
+        - name: item_amount_discount
+          source_name: ItemAmountDiscount
+          data_type: double
+        - name: item_amount_gross
+          source_name: ItemAmountGross
+          data_type: double
+        - name: item_amount_net
+          source_name: ItemAmountNet
+          data_type: double
+        - name: item_quantity_delivered
+          source_name: ItemQuantityDelivered
+          data_type: double
+        - name: item_quantity_free
+          source_name: ItemQuantityFree
+          data_type: double
+        - name: item_quantity_ordered
+          source_name: ItemQuantityOrdered
+          data_type: double
+        - name: last_modified_date
+          source_name: LastModifiedDate
+          data_type: timestamp
+        - name: order_date_key
+          source_name: OrderDateKey
+          data_type: int
+        - name: sales_order_src_id
+          source_name: SalesOrderSrcId
+        - name: source_file
+          source_name: SourceFile
+        - name: tenant_id
+        - name: month_id
+          data_type: int
+        - name: date_id
+          data_type: int
+        - name: trinity_created_at
+          data_type: timestamp
+        - name: trinity_updated_at
+          data_type: timestamp
+        - name: trinity_raw_file_name
+        - name: trinity_raw_file_path
+      source_entity: SalesOrderItem
+
+    fact_call_attendee:
+      primary_keys:
+        - call_attendee_src_id
+      columns:
+        - name: call_attendee_src_id
+          source_name: CallAttendeeSrcId
+        - name: activity_type
+          source_name: ActivityType
+        - name: attendee_type
+          source_name: AttendeeType
+        - name: call_accompanied
+          source_name: CallAccompanied
+        - name: call_date_key
+          source_name: CallDateKey
+          data_type: int
+        - name: call_duration
+          source_name: CallDuration
+        - name: call_sample_taken
+          source_name: CallSampleTaken
+        - name: call_status
+          source_name: CallStatus
+        - name: call_type
+          source_name: CallType
+        - name: call_with_order
+          source_name: CallWithOrder
+        - name: country
+          source_name: Country
+        - name: created_date
+          source_name: CreatedDate
+          data_type: timestamp
+        - name: cycle_src_id
+          source_name: CycleSrcId
+        - name: detailed_products
+          source_name: DetailedProducts
+        - name: detailing_type
+          source_name: DetailingType
+        - name: event_sub_type
+          source_name: EventSubType
+        - name: event_type
+          source_name: EventType
+        - name: account_src_id
+          source_name: AccountSrcId
+        - name: is_deleted
+          source_name: IsDeleted
+          data_type: boolean
+        - name: is_hcp_call
+          source_name: IsHCPCall
+          data_type: boolean
+        - name: is_key_message
+          source_name: IsKeyMessage
+          data_type: boolean
+        - name: is_parent_call_attendee
+          source_name: IsParentCallAttendee
+          data_type: boolean
+        - name: is_sampled
+          source_name: IsSampled
+          data_type: boolean
+        - name: is_signed
+          source_name: IsSigned
+          data_type: boolean
+        - name: last_modified_date
+          source_name: LastModifiedDate
+          data_type: timestamp
+        - name: latitude
+          source_name: Latitude
+        - name: longitude
+          source_name: Longitude
+        - name: num_attendees
+          source_name: NumAttendees
+          data_type: int
+        - name: parent_call_attendee_src_id
+          source_name: ParentCallAttendeeSrcId
+        - name: purpose
+          source_name: Purpose
+        - name: sales_rep_src_id
+          source_name: SalesRepSrcId
+        - name: sales_territory_src_id
+          source_name: SalesTerritorySrcId
+        - name: source_file
+          source_name: SourceFile
+        - name: tenant_id
+        - name: month_id
+          data_type: int
+        - name: date_id
+          data_type: int
+        - name: trinity_created_at
+          data_type: timestamp
+        - name: trinity_updated_at
+          data_type: timestamp
+        - name: trinity_raw_file_name
+        - name: trinity_raw_file_path
+      source_entity: CallAttendee
+
+    fact_bom:
+      primary_keys:
+        - parent_prod_num
+        - child_prod_num
+      columns:
+        - name: parent_prod_num
+          source_name: Parent_Prod_Num
+        - name: child_prod_num
+          source_name: Child_Prod_Num
+        - name: country
+          source_name: Country
+        - name: quantity
+          source_name: Quantity
+          data_type: int
+        - name: price
+          source_name: Price
+          data_type: double
+        - name: ratio_factor
+          source_name: Ratio_Factor
+          data_type: double
+        - name: tenant_id
+        - name: month_id
+          data_type: int
+        - name: date_id
+          data_type: int
+        - name: trinity_created_at
+          data_type: timestamp
+        - name: trinity_updated_at
+          data_type: timestamp
+        - name: trinity_raw_file_name
+        - name: trinity_raw_file_path
+      source_entity: Bom

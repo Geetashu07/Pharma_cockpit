@@ -1,0 +1,292 @@
+{
+	"name": "DailyMaintenance",
+	"properties": {
+		"activities": [
+			{
+				"name": "Drop old staging SQL tables",
+				"type": "SqlServerStoredProcedure",
+				"state": "Inactive",
+				"onInactiveMarkAs": "Succeeded",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "2.00:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"storedProcedureName": "[dbo].[drop_old_staging_incr_dels]",
+					"storedProcedureParameters": {
+						"lastHours": {
+							"value": "16",
+							"type": "Int32"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "LS_rbsalesexecpowerapps01",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "DedupCountriesPartitions",
+				"type": "DatabricksNotebook",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.00:30:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"notebookPath": {
+						"value": "@concat(pipeline().parameters.workspace_path,'/Operations/DedupCountriesPartitions')",
+						"type": "Expression"
+					},
+					"baseParameters": {
+						"environment": {
+							"value": "@pipeline().globalParameters.environment",
+							"type": "Expression"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "LS_ADB_Trinity_Domain_Sales",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "update_unmapped_lov",
+				"type": "DatabricksNotebook",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "7.00:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"notebookPath": {
+						"value": "@concat(pipeline().parameters.workspace_path,'/Architecture/Silver/List Of Values/LOV_checks/update_unmappedlov_view')",
+						"type": "Expression"
+					},
+					"baseParameters": {
+						"environment": {
+							"value": "@pipeline().globalParameters.environment",
+							"type": "Expression"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "LS_ADB_Trinity_Domain_Sales",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "update_dictionary",
+				"type": "DatabricksNotebook",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.00:30:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"notebookPath": {
+						"value": "@concat(pipeline().parameters.workspace_path,'/Operations/update_dictionary')",
+						"type": "Expression"
+					},
+					"baseParameters": {
+						"etl_key": "update_dictionary"
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "LS_ADB_Trinity_Domain_Sales",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "Build_SalesExViews",
+				"type": "DatabricksNotebook",
+				"state": "Inactive",
+				"onInactiveMarkAs": "Succeeded",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.00:30:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"notebookPath": {
+						"value": "@concat(pipeline().parameters.workspace_path,'/Operations/Buid_SalesEx_Views')",
+						"type": "Expression"
+					},
+					"baseParameters": {
+						"environment": {
+							"value": "@pipeline().globalParameters.environment",
+							"type": "Expression"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "LS_ADB_Trinity_Domain_Sales",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "stats_collection",
+				"description": "collect stats on mart and gold, record counts, last modified date, blocked records. Counts collected for every source country combination",
+				"type": "DatabricksNotebook",
+				"dependsOn": [
+					{
+						"activity": "update_dictionary",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.00:30:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"notebookPath": {
+						"value": "@concat(pipeline().parameters.workspace_path,'/Operations/Collect_mart_gold_stats')",
+						"type": "Expression"
+					},
+					"baseParameters": {
+						"environment": {
+							"value": "@pipeline().globalParameters.environment",
+							"type": "Expression"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "LS_ADB_Trinity_Domain_Sales",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "Dates",
+				"description": "Refreshes date table  $environment.dates (dates in various formats, days ago/months ago for each date). ",
+				"type": "DatabricksNotebook",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "7.00:00:00",
+					"retry": 1,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"notebookPath": {
+						"value": "@concat(pipeline().parameters.workspace_path,'/Operations/Date Table Generation')",
+						"type": "Expression"
+					},
+					"baseParameters": {
+						"environment": {
+							"value": "@pipeline().globalParameters.environment",
+							"type": "Expression"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "LS_ADB_Trinity_Domain_Sales",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "GlobalMarketDefinitionRefresh",
+				"type": "ExecutePipeline",
+				"dependsOn": [],
+				"policy": {
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"pipeline": {
+						"referenceName": "GlobalMarketDefinitionRefresh",
+						"type": "PipelineReference"
+					},
+					"waitOnCompletion": true,
+					"parameters": {
+						"workspace_path": {
+							"value": "@pipeline().parameters.workspace_path",
+							"type": "Expression"
+						},
+						"environment": {
+							"value": "@pipeline().globalParameters.environment",
+							"type": "Expression"
+						}
+					}
+				}
+			},
+			{
+				"name": "PowerApps - DatabricksToHyperscale_PY",
+				"description": "Pushes data from detla tables to hyper scale for PowerApps purposes.",
+				"type": "ExecutePipeline",
+				"dependsOn": [
+					{
+						"activity": "update_unmapped_lov",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"pipeline": {
+						"referenceName": "DatabricksToHyperscale_PY",
+						"type": "PipelineReference"
+					},
+					"waitOnCompletion": true,
+					"parameters": {
+						"filename": "DatabricksToHyperscalePowerAppsCommonConfig.csv",
+						"TargetSchema": "mapping",
+						"FilterTables": "all",
+						"workspace_path": {
+							"value": "@pipeline().parameters.workspace_path",
+							"type": "Expression"
+						},
+						"environment": {
+							"value": "@pipeline().globalParameters.environment",
+							"type": "Expression"
+						}
+					}
+				}
+			}
+		],
+		"parameters": {
+			"workspace_path": {
+				"type": "string",
+				"defaultValue": "/Workspace/Repos/Project - Pharma Cockpit/trinity-product-pharmacockpit-databricks/ADF"
+			}
+		},
+		"folder": {
+			"name": "Common/Maintenance"
+		},
+		"annotations": [],
+		"lastPublishTime": "2024-07-08T11:39:46Z"
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}

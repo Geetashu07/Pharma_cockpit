@@ -1,0 +1,21 @@
+create or replace temporary view dedup_veeva_timeoffterritory AS
+SELECT * FROM (
+Select
+    row_number() OVER (PARTITION BY (Id) ORDER BY SystemModstamp DESC) as ROWNUM,
+Id AS TOTSrcId,
+IsDeleted AS IsDeleted,
+CreatedDate AS CreatedDate,
+LastModifiedDate AS LastModifiedDate,
+OwnerId AS SalesRepSrcId,
+Date_vod__c AS TimeOffDate,
+Status_vod__c AS Status_LOV,
+Time_vod__c AS TimeOffDesc,
+Hours_vod__c AS TimeOffDuration,
+Reason_vod__c AS ReasonDesc_LOV,
+Territory_vod__c AS TerritoryName,
+NULL AS Comment, --MJN_TOT_Comments__c
+NULL AS Country, --Country_Code__c absent.
+Source_Filename AS SourceFile
+
+FROM LAND_veeva_timeoffterritory ) as x
+WHERE ROWNUM = 1

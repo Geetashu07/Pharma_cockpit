@@ -1,0 +1,72 @@
+CREATE OR REPLACE TEMPORARY VIEW DEDUP_PRODUCT_DIM AS
+SELECT
+    PRODUCT_ID,
+    TENANT_ID,
+    PRODUCT_SKU,
+    BRAND,
+    CATEGORY,
+    L4,
+    L5,
+    PRODUCT_TYPE,
+    IMS_PRODUCT_ID,
+    STATUS,
+    REGION_ID,
+    EAN_CODE,
+    DESCRIPTION_TEXT,
+    PARENT_PRODUCT_ID,
+    PARENT_PRODUCT_NAME,
+    PARENT_EAN_CODE,
+    PARENT_DESCRIPTION_TEXT,
+    PARENT_PRODUCT_TYPE,
+    MSL_PRIORITY,
+    SOURCEFILE
+FROM
+(select 
+    row_number() OVER (
+        PARTITION BY (
+            PRODUCT_ID,
+            TENANT_ID,
+            PRODUCT_SKU,
+            BRAND,
+            CATEGORY,
+            L4,
+            L5,
+            PRODUCT_TYPE,
+            IMS_PRODUCT_ID,
+            STATUS,
+            REGION_ID,
+            EAN_CODE,
+            DESCRIPTION_TEXT,
+            PARENT_PRODUCT_ID,
+            PARENT_PRODUCT_NAME,
+            PARENT_EAN_CODE,
+            PARENT_DESCRIPTION_TEXT,
+            PARENT_PRODUCT_TYPE,
+            MSL_PRIORITY) 
+        ORDER BY (
+            DATE_ID,
+            DATE_INSERTED
+        ) DESC) as ROWNUM,
+    PRODUCT_ID,
+    TENANT_ID,
+    PRODUCT_SKU,
+    BRAND,
+    CATEGORY,
+    L4,
+    L5,
+    PRODUCT_TYPE,
+    IMS_PRODUCT_ID,
+    STATUS,
+    REGION_ID,
+    EAN_CODE,
+    DESCRIPTION_TEXT,
+    PARENT_PRODUCT_ID,
+    PARENT_PRODUCT_NAME,
+    PARENT_EAN_CODE,
+    PARENT_DESCRIPTION_TEXT,
+    PARENT_PRODUCT_TYPE,
+    MSL_PRIORITY,
+    SOURCEFILE
+ FROM
+IQVIA46_product_dim) 
+WHERE ROWNUM = 1

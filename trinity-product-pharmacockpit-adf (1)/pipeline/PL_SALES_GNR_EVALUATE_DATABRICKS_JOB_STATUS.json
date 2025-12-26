@@ -1,0 +1,76 @@
+{
+	"name": "PL_SALES_GNR_EVALUATE_DATABRICKS_JOB_STATUS",
+	"properties": {
+		"activities": [
+			{
+				"name": "EXEC_DATABRICKS_TASK_STATUS",
+				"type": "ExecutePipeline",
+				"dependsOn": [],
+				"policy": {
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"pipeline": {
+						"referenceName": "PL_SALES_GNR_GET_DATABRICKS_JOB_AGG_TASK_STATUS",
+						"type": "PipelineReference"
+					},
+					"waitOnCompletion": true,
+					"parameters": {
+						"databricks_job_run_id": {
+							"value": "@pipeline().parameters.databricks_job_run_id",
+							"type": "Expression"
+						}
+					}
+				}
+			},
+			{
+				"name": "IF_FAILURE_CONDITION",
+				"type": "IfCondition",
+				"dependsOn": [
+					{
+						"activity": "EXEC_DATABRICKS_TASK_STATUS",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"expression": {
+						"value": "@if(\n    equals(pipeline().parameters.fail_mode, 'all'), \n    equals(activity('EXEC_DATABRICKS_TASK_STATUS').output.pipelineReturnValue.databricks_job_status, 'ALL_TASKS_FAILED'), \n    or(equals(activity('EXEC_DATABRICKS_TASK_STATUS').output.pipelineReturnValue.databricks_job_status, 'ALL_TASKS_FAILED'), equals(activity('EXEC_DATABRICKS_TASK_STATUS').output.pipelineReturnValue.databricks_job_status, 'SOME_TASKS_FAILED'))\n    )",
+						"type": "Expression"
+					},
+					"ifTrueActivities": [
+						{
+							"name": "FAIL_PIPELINE",
+							"type": "Fail",
+							"dependsOn": [],
+							"userProperties": [],
+							"typeProperties": {
+								"message": "All or some tasks failed",
+								"errorCode": "500"
+							}
+						}
+					]
+				}
+			}
+		],
+		"parameters": {
+			"databricks_job_run_id": {
+				"type": "string"
+			},
+			"fail_mode": {
+				"type": "string",
+				"defaultValue": "all"
+			}
+		},
+		"folder": {
+			"name": "SALES/GENERIC/BLOCKS"
+		},
+		"annotations": [
+			"Pharma"
+		]
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}

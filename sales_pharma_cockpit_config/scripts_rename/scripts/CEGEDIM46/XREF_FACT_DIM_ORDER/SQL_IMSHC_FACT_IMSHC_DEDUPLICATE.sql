@@ -1,0 +1,80 @@
+CREATE OR REPLACE TEMPORARY VIEW DEDUP_XREF_FACT_DIM_ORDER AS
+SELECT
+    XREF_FACT_DIM_KEY,
+    TENANT_ID,
+    PRODUCT_ID,
+    CUSTOMER_ID,
+    EVENT_ID,
+    SALESFORCE_ID,
+    DISTRIBUTION_ID,
+    INVOICE_NUMBER,
+    ORDER_NUMBER,
+    ORDER_DATE,
+    INVOICE_DATE,
+    ORDER_DELIVERY_ID,
+    HEADER_STATUS,
+    DELIVERY_STATUS,
+    PERIOD_ID,
+    ORDER_HEADER_ID,
+    EXTERNAL_OH_ID_1,
+    EXTERNAL_OD_ID_1,
+    EXTERNAL_ORDER_NUMBER,
+    ORDER_TYPE,
+    EMPLOYEE_ID,
+    SOURCEFILE,
+    DATE_ID
+FROM
+(select 
+    row_number() OVER (
+        PARTITION BY (
+            XREF_FACT_DIM_KEY,
+            TENANT_ID,
+            PRODUCT_ID,
+            -- CUSTOMER_ID,
+            -- EVENT_ID,
+            -- SALESFORCE_ID,
+            -- DISTRIBUTION_ID,
+            -- INVOICE_NUMBER,
+            -- ORDER_NUMBER,
+            -- ORDER_DATE,
+            -- INVOICE_DATE,
+            ORDER_DELIVERY_ID,
+            -- HEADER_STATUS,
+            -- DELIVERY_STATUS,
+            -- PERIOD_ID,
+            ORDER_HEADER_ID
+            -- EXTERNAL_OH_ID_1,
+            -- EXTERNAL_OD_ID_1,
+            -- EXTERNAL_ORDER_NUMBER,
+            -- ORDER_TYPE,
+            -- EMPLOYEE_ID
+            )
+        ORDER BY 
+            DATE_ID
+         DESC) as ROWNUM,
+    XREF_FACT_DIM_KEY,
+    TENANT_ID,
+    PRODUCT_ID,
+    CUSTOMER_ID,
+    EVENT_ID,
+    SALESFORCE_ID,
+    DISTRIBUTION_ID,
+    INVOICE_NUMBER,
+    ORDER_NUMBER,
+    ORDER_DATE,
+    INVOICE_DATE,
+    ORDER_DELIVERY_ID,
+    HEADER_STATUS,
+    DELIVERY_STATUS,
+    PERIOD_ID,
+    ORDER_HEADER_ID,
+    EXTERNAL_OH_ID_1,
+    EXTERNAL_OD_ID_1,
+    EXTERNAL_ORDER_NUMBER,
+    ORDER_TYPE,
+    EMPLOYEE_ID,
+    SOURCEFILE,
+    DATE_ID
+ FROM
+IQVIA46_xref_fact_dim_order) 
+WHERE ROWNUM = 1;

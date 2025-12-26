@@ -1,0 +1,43 @@
+{
+	"name": "11PM_UTC",
+	"properties": {
+		"annotations": [
+			"PROD"
+		],
+		"runtimeState": "Stopped",
+		"pipelines": [
+			{
+				"pipelineReference": {
+					"referenceName": "SalesEx_Outer",
+					"type": "PipelineReference"
+				},
+				"parameters": {
+					"countries": "('ES','PT')",
+					"sources": "(Veeva)",
+					"month": "auto",
+					"date": "auto",
+					"lag": "0,1,2",
+					"branch": "master",
+					"environment": "mart"
+				}
+			}
+		],
+		"type": "ScheduleTrigger",
+		"typeProperties": {
+			"recurrence": {
+				"frequency": "Day",
+				"interval": 1,
+				"startTime": "2021-04-15T13:13:00Z",
+				"timeZone": "UTC",
+				"schedule": {
+					"minutes": [
+						0
+					],
+					"hours": [
+						23
+					]
+				}
+			}
+		}
+	}
+}

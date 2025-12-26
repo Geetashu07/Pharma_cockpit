@@ -1,0 +1,23 @@
+{
+	"name": "LS_rbsalesexecpowerapps01",
+	"properties": {
+		"annotations": [],
+		"type": "AzureSqlDatabase",
+		"typeProperties": {
+			"server": "sqls-trinity-dev-pharma-cockpit-northeurope-01.database.windows.net",
+			"database": "rbsalesexecpowerapps01",
+			"encrypt": "mandatory",
+			"trustServerCertificate": false,
+			"authenticationType": "SQL",
+			"userName": "powerapps_user",
+			"password": {
+				"type": "AzureKeyVaultSecret",
+				"store": {
+					"referenceName": "ls_kv_pharma",
+					"type": "LinkedServiceReference"
+				},
+				"secretName": "sqldb-powerappsuser-pass"
+			}
+		}
+	}
+}

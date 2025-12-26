@@ -1,0 +1,17 @@
+{
+	"name": "DS_SFTP_ZIP_IQVIA46",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "LS_SFTP_IQVIA46",
+			"type": "LinkedServiceReference"
+		},
+		"annotations": [],
+		"type": "Binary",
+		"typeProperties": {
+			"location": {
+				"type": "SftpLocation",
+				"folderPath": "/Home/rb_xtr/"
+			}
+		}
+	}
+}

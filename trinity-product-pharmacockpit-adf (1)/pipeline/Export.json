@@ -1,0 +1,152 @@
+{
+	"name": "Export",
+	"properties": {
+		"activities": [
+			{
+				"name": "ForEachExportConfigLine",
+				"type": "ForEach",
+				"dependsOn": [
+					{
+						"activity": "LookupExport",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('LookupExport').output.Value",
+						"type": "Expression"
+					},
+					"activities": [
+						{
+							"name": "IF PROD and active then export",
+							"type": "IfCondition",
+							"dependsOn": [],
+							"userProperties": [],
+							"typeProperties": {
+								"expression": {
+									"value": "@and(and(\n     and(equals(pipeline().globalParameters.environment, 'prod')\n         ,contains(pipeline().parameters.parsedCountryList,item().country)\n\t\t )\n     ,equals(item().active,'1')\n\t ), contains(pipeline().parameters.sourceList,item().source)\n\t \n\t )",
+									"type": "Expression"
+								},
+								"ifFalseActivities": [
+									{
+										"name": "If not prod and not active country wait 1 second",
+										"type": "Wait",
+										"dependsOn": [],
+										"userProperties": [],
+										"typeProperties": {
+											"waitTimeInSeconds": 1
+										}
+									}
+								],
+								"ifTrueActivities": [
+									{
+										"name": "Export_data_notebook",
+										"type": "DatabricksNotebook",
+										"dependsOn": [],
+										"policy": {
+											"timeout": "7.00:00:00",
+											"retry": 0,
+											"retryIntervalInSeconds": 30,
+											"secureOutput": false,
+											"secureInput": false
+										},
+										"userProperties": [],
+										"typeProperties": {
+											"notebookPath": {
+												"value": "@concat(pipeline().parameters.workspace_path,'/Operations/Export_data')",
+												"type": "Expression"
+											},
+											"baseParameters": {
+												"country": {
+													"value": "@item().country",
+													"type": "Expression"
+												},
+												"path": {
+													"value": "@item().path",
+													"type": "Expression"
+												},
+												"name_of_file": {
+													"value": "@item().key",
+													"type": "Expression"
+												},
+												"environment": {
+													"value": "@pipeline().globalParameters.environment",
+													"type": "Expression"
+												}
+											}
+										},
+										"linkedServiceName": {
+											"referenceName": "LS_ADB_Trinity_Domain_Sales",
+											"type": "LinkedServiceReference"
+										}
+									}
+								]
+							}
+						}
+					]
+				}
+			},
+			{
+				"name": "LookupExport",
+				"type": "Lookup",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "7.00:00:00",
+					"retry": 3,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "DelimitedTextSource",
+						"storeSettings": {
+							"type": "AzureBlobFSReadSettings",
+							"recursive": true,
+							"enablePartitionDiscovery": false
+						},
+						"formatSettings": {
+							"type": "DelimitedTextReadSettings"
+						}
+					},
+					"dataset": {
+						"referenceName": "DS_CSV_CONFIG_FILE",
+						"type": "DatasetReference",
+						"parameters": {
+							"FileName": "export.csv",
+							"ContainerName": {
+								"value": "@pipeline().globalParameters.adlstrinity_blob_config",
+								"type": "Expression"
+							}
+						}
+					},
+					"firstRowOnly": false
+				}
+			}
+		],
+		"parameters": {
+			"parsedCountryList": {
+				"type": "string"
+			},
+			"workspace_path": {
+				"type": "string",
+				"defaultValue": "/Workspace/Repos/Project - Pharma Cockpit/trinity-product-pharmacockpit-databricks/ADF"
+			},
+			"cluster_id": {
+				"type": "string",
+				"defaultValue": "0115-122858-link915"
+			},
+			"sourceList": {
+				"type": "string"
+			}
+		},
+		"folder": {
+			"name": "Common/Maintenance"
+		},
+		"annotations": []
+	}
+}

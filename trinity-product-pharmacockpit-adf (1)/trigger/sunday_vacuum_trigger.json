@@ -1,0 +1,40 @@
+{
+	"name": "sunday_vacuum_trigger",
+	"properties": {
+		"annotations": [],
+		"runtimeState": "Stopped",
+		"pipelines": [
+			{
+				"pipelineReference": {
+					"referenceName": "new_vacuum_pipeline",
+					"type": "PipelineReference"
+				},
+				"parameters": {
+					"database_list": "['trinity_dev_domain_sales.sales_pharma_cockpit_gold']",
+					"retention_period_in_hours": "336",
+					"is_dry_run": "False"
+				}
+			}
+		],
+		"type": "ScheduleTrigger",
+		"typeProperties": {
+			"recurrence": {
+				"frequency": "Week",
+				"interval": 1,
+				"startTime": "2022-01-18T00:00:00Z",
+				"timeZone": "UTC",
+				"schedule": {
+					"minutes": [
+						0
+					],
+					"hours": [
+						0
+					],
+					"weekDays": [
+						"Sunday"
+					]
+				}
+			}
+		}
+	}
+}

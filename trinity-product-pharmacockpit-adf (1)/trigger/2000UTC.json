@@ -1,0 +1,26 @@
+{
+	"name": "2000UTC",
+	"properties": {
+		"description": "Cegedim 46 File\n'OM','EG','LB','QA','BH','KW','SA','AE','JO'",
+		"annotations": [],
+		"runtimeState": "Stopped",
+		"pipelines": [],
+		"type": "ScheduleTrigger",
+		"typeProperties": {
+			"recurrence": {
+				"frequency": "Day",
+				"interval": 1,
+				"startTime": "2022-01-11T07:36:00Z",
+				"timeZone": "UTC",
+				"schedule": {
+					"minutes": [
+						0
+					],
+					"hours": [
+						20
+					]
+				}
+			}
+		}
+	}
+}

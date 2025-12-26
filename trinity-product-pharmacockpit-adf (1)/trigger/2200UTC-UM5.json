@@ -1,0 +1,39 @@
+{
+	"name": "2200UTC-UM5",
+	"properties": {
+		"description": "('ES','PT','NG')",
+		"annotations": [
+			"PROD"
+		],
+		"runtimeState": "Stopped",
+		"pipelines": [
+			{
+				"pipelineReference": {
+					"referenceName": "ArchiveSalesforce",
+					"type": "PipelineReference"
+				},
+				"parameters": {
+					"source": "UM5",
+					"countries": "('ES','PT')"
+				}
+			}
+		],
+		"type": "ScheduleTrigger",
+		"typeProperties": {
+			"recurrence": {
+				"frequency": "Day",
+				"interval": 1,
+				"startTime": "2024-10-23T05:09:00Z",
+				"timeZone": "UTC",
+				"schedule": {
+					"minutes": [
+						0
+					],
+					"hours": [
+						22
+					]
+				}
+			}
+		}
+	}
+}

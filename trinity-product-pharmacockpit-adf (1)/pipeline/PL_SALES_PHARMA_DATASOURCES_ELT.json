@@ -1,0 +1,324 @@
+{
+	"name": "PL_SALES_PHARMA_DATASOURCES_ELT",
+	"properties": {
+		"activities": [
+			{
+				"name": "SWITCH_DATASOURCES",
+				"type": "Switch",
+				"dependsOn": [],
+				"userProperties": [],
+				"typeProperties": {
+					"on": {
+						"value": "@toLower(\n    if(\n        empty(pipeline().parameters.p_datasource), \n        '', \n        pipeline().parameters.p_datasource\n    )\n)",
+						"type": "Expression"
+					},
+					"cases": [
+						{
+							"value": "newspage_hc",
+							"activities": [
+								{
+									"name": "EXEC_NEWSPAGE_HC_EXTRACT",
+									"type": "ExecutePipeline",
+									"dependsOn": [],
+									"policy": {
+										"secureInput": false
+									},
+									"userProperties": [],
+									"typeProperties": {
+										"pipeline": {
+											"referenceName": "PL_SALES_PHARMA_NEWSPAGE_EXTRACT",
+											"type": "PipelineReference"
+										},
+										"waitOnCompletion": true,
+										"parameters": {
+											"p_extraction_mode": {
+												"value": "@pipeline().parameters.p_extraction_mode",
+												"type": "Expression"
+											},
+											"p_countries": {
+												"value": "@pipeline().parameters.p_countries",
+												"type": "Expression"
+											},
+											"p_entities": {
+												"value": "@pipeline().parameters.p_entities",
+												"type": "Expression"
+											},
+											"p_backfill_start_date": {
+												"value": "@pipeline().parameters.p_backfill_start_date",
+												"type": "Expression"
+											},
+											"p_backfill_end_date": {
+												"value": "@pipeline().parameters.p_backfill_end_date",
+												"type": "Expression"
+											},
+											"p_datasource": {
+												"value": "@pipeline().parameters.p_datasource",
+												"type": "Expression"
+											}
+										}
+									}
+								}
+							]
+						},
+						{
+							"value": "newspage_ph",
+							"activities": [
+								{
+									"name": "EXEC_NEWSPAGE_PH_EXTRACT",
+									"type": "ExecutePipeline",
+									"dependsOn": [],
+									"policy": {
+										"secureInput": false
+									},
+									"userProperties": [],
+									"typeProperties": {
+										"pipeline": {
+											"referenceName": "PL_SALES_PHARMA_NEWSPAGE_EXTRACT",
+											"type": "PipelineReference"
+										},
+										"waitOnCompletion": true,
+										"parameters": {
+											"p_extraction_mode": {
+												"value": "@pipeline().parameters.p_extraction_mode",
+												"type": "Expression"
+											},
+											"p_countries": {
+												"value": "@pipeline().parameters.p_countries",
+												"type": "Expression"
+											},
+											"p_entities": {
+												"value": "@pipeline().parameters.p_entities",
+												"type": "Expression"
+											},
+											"p_backfill_start_date": {
+												"value": "@pipeline().parameters.p_backfill_start_date",
+												"type": "Expression"
+											},
+											"p_backfill_end_date": {
+												"value": "@pipeline().parameters.p_backfill_end_date",
+												"type": "Expression"
+											},
+											"p_datasource": {
+												"value": "@pipeline().parameters.p_datasource",
+												"type": "Expression"
+											}
+										}
+									}
+								}
+							]
+						},
+						{
+							"value": "universal",
+							"activities": [
+								{
+									"name": "EXEC_UNIVERSAL_EXTRACT",
+									"type": "ExecutePipeline",
+									"dependsOn": [],
+									"policy": {
+										"secureInput": false
+									},
+									"userProperties": [],
+									"typeProperties": {
+										"pipeline": {
+											"referenceName": "PL_SALES_PHARMA_UNIVERSAL_EXTRACT",
+											"type": "PipelineReference"
+										},
+										"waitOnCompletion": true,
+										"parameters": {
+											"p_extraction_mode": {
+												"value": "@pipeline().parameters.p_extraction_mode",
+												"type": "Expression"
+											},
+											"p_countries": {
+												"value": "@pipeline().parameters.p_countries",
+												"type": "Expression"
+											},
+											"p_entities": {
+												"value": "@pipeline().parameters.p_entities",
+												"type": "Expression"
+											},
+											"p_backfill_start_date": {
+												"value": "@pipeline().parameters.p_backfill_start_date",
+												"type": "Expression"
+											},
+											"p_backfill_end_date": {
+												"value": "@pipeline().parameters.p_backfill_end_date",
+												"type": "Expression"
+											}
+										}
+									}
+								}
+							]
+						},
+						{
+							"value": "veeva",
+							"activities": [
+								{
+									"name": "EXEC_VEEVA_EXTRACT",
+									"type": "ExecutePipeline",
+									"dependsOn": [],
+									"policy": {
+										"secureInput": false
+									},
+									"userProperties": [],
+									"typeProperties": {
+										"pipeline": {
+											"referenceName": "PL_SALES_PHARMA_VEEVA_EXTRACT",
+											"type": "PipelineReference"
+										},
+										"waitOnCompletion": true,
+										"parameters": {
+											"p_extraction_mode": {
+												"value": "@pipeline().parameters.p_extraction_mode",
+												"type": "Expression"
+											},
+											"p_countries": {
+												"value": "@pipeline().parameters.p_countries",
+												"type": "Expression"
+											},
+											"p_entities": {
+												"value": "@pipeline().parameters.p_entities",
+												"type": "Expression"
+											},
+											"p_backfill_start_date": {
+												"value": "@pipeline().parameters.p_backfill_start_date",
+												"type": "Expression"
+											},
+											"p_backfill_end_date": {
+												"value": "@pipeline().parameters.p_backfill_end_date",
+												"type": "Expression"
+											}
+										}
+									}
+								}
+							]
+						}
+					],
+					"defaultActivities": [
+						{
+							"name": "DATASOURCE_NOT_FOUND",
+							"type": "Fail",
+							"dependsOn": [],
+							"userProperties": [],
+							"typeProperties": {
+								"message": {
+									"value": "@concat(\n    'Datasource - \"', \n    pipeline().parameters.p_datasource, \n    '\" not found, supported datasources: newspage_hc, newspage_ph, universal, veeva'\n)",
+									"type": "Expression"
+								},
+								"errorCode": "400"
+							}
+						}
+					]
+				}
+			},
+			{
+				"name": "EXEC_BRONZE_TO_SILVER",
+				"type": "ExecutePipeline",
+				"dependsOn": [
+					{
+						"activity": "SWITCH_DATASOURCES",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					},
+					{
+						"activity": "SET_REFRESH_MODE",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"pipeline": {
+						"referenceName": "PL_SALES_GNR_BRONZE_TO_SILVER",
+						"type": "PipelineReference"
+					},
+					"waitOnCompletion": true,
+					"parameters": {
+						"bronze_job_payload": {
+							"value": "@concat(\n    '\"job_parameters\": { \"refresh_mode\": \"' ,\n    variables('v_refresh_mode'),\n    '\"}'\n)",
+							"type": "Expression"
+						},
+						"silver_job_payload": {
+							"value": "@concat(\n    '\"job_parameters\": { \"refresh_mode\": \"' ,\n    variables('v_refresh_mode'),\n    '\"}'\n)",
+							"type": "Expression"
+						},
+						"bronze_job_name": {
+							"value": "@concat(\n    pipeline().globalParameters.SALES_DATA_DOMAIN,\n    '_',\n    pipeline().globalParameters.PHARMA_DATA_SUB_DOMAIN,\n    '_',\n    pipeline().parameters.p_datasource,\n    '_bronze'\n)",
+							"type": "Expression"
+						},
+						"silver_job_name": {
+							"value": "@concat(\n    pipeline().globalParameters.SALES_DATA_DOMAIN,\n    '_',\n    pipeline().globalParameters.PHARMA_DATA_SUB_DOMAIN,\n    '_',\n    pipeline().parameters.p_datasource,\n    '_silver'\n)",
+							"type": "Expression"
+						}
+					}
+				}
+			},
+			{
+				"name": "SET_REFRESH_MODE",
+				"type": "SetVariable",
+				"dependsOn": [],
+				"policy": {
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "v_refresh_mode",
+					"value": {
+						"value": "@if(\n    equals(pipeline().parameters.p_extraction_mode, 'full'), \n    'full', \n    'incremental'\n)",
+						"type": "Expression"
+					}
+				}
+			}
+		],
+		"parameters": {
+			"p_datasource": {
+				"type": "string",
+				"defaultValue": "newspage_ph"
+			},
+			"p_extraction_mode": {
+				"type": "string",
+				"defaultValue": "incremental"
+			},
+			"p_countries": {
+				"type": "array",
+				"defaultValue": [
+					"all"
+				]
+			},
+			"p_entities": {
+				"type": "array",
+				"defaultValue": [
+					"all"
+				]
+			},
+			"p_backfill_start_date": {
+				"type": "string"
+			},
+			"p_backfill_end_date": {
+				"type": "string"
+			},
+			"p_uat_mode": {
+				"type": "string"
+			}
+		},
+		"variables": {
+			"v_refresh_mode": {
+				"type": "String",
+				"defaultValue": "incremental"
+			}
+		},
+		"folder": {
+			"name": "SALES/DATASOURCES/PHARMA"
+		},
+		"annotations": [
+			"Pharma"
+		]
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}

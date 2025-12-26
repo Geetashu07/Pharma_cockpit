@@ -1,0 +1,42 @@
+{
+	"name": "DS_PARQUET_VEEVA_LANDING_TRG",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "LS_ADLS_satrinitypcdatast01",
+			"type": "LinkedServiceReference"
+		},
+		"parameters": {
+			"DS_current_stage_directory": {
+				"type": "string"
+			},
+			"file": {
+				"type": "string"
+			},
+			"container_name": {
+				"type": "string",
+				"defaultValue": "adlstrinitydevpcdatast-raw"
+			}
+		},
+		"annotations": [],
+		"type": "Parquet",
+		"typeProperties": {
+			"location": {
+				"type": "AzureBlobFSLocation",
+				"fileName": {
+					"value": "@dataset().file",
+					"type": "Expression"
+				},
+				"folderPath": {
+					"value": "@concat('sales_pharma_cockpit_raw/',dataset().DS_current_stage_directory)",
+					"type": "Expression"
+				},
+				"fileSystem": {
+					"value": "@dataset().container_name",
+					"type": "Expression"
+				}
+			},
+			"compressionCodec": "snappy"
+		},
+		"schema": []
+	}
+}

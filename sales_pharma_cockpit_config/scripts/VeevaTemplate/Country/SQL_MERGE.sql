@@ -1,0 +1,77 @@
+MERGE INTO $environment.sales_pharma_cockpit_gold.mart_country as TRG
+USING 
+(select * from staging_country 
+where staging_country.CountryCode not in (select CountryCode from  $environment.sales_pharma_cockpit_gold.mart_country)
+
+)
+as SRC
+ON TRG.CountrySrcId = SRC.CountrySrcId and TRG.Source='Veeva' and TRG.CountryCode in $countries and TRG.CountryCode = SRC.CountryCode
+WHEN MATCHED THEN UPDATE SET
+    CountryId=SRC.CountryId,
+    CountrySrcId=SRC.CountrySrcId,
+    CountryName=SRC.CountryName,
+    CountryCode=SRC.CountryCode,
+    Source=SRC.Source,
+    SourceFile=SRC.SourceFile,
+    IsDeleted=SRC.IsDeleted,
+    CreatedDate=SRC.CreatedDate,
+    LastModifiedDate=SRC.LastModifiedDate,
+    ETLDate=SRC.ETLDate,
+    CurrencyCode=SRC.CurrencyCode,
+    ManagementEntity=SRC.ManagementEntity,
+    ManagementEntityCode=SRC.ManagementEntityCode,
+	LegalEntityGroup=SRC.LegalEntityGroup,
+    BusinessAreaCode=SRC.BusinessAreaCode,
+    BusinessAreaName=SRC.BusinessAreaName,
+    BusinessRegionCode=SRC.BusinessRegionCode,
+    BusinessRegionName=SRC.BusinessRegionName,
+    GeographicalRegionCode=SRC.GeographicalRegionCode,
+    GeographicalRegionName=SRC.GeographicalRegionName,
+    CockpitCode=SRC.CockpitCode,
+    MRACode=SRC.MRACode
+WHEN NOT MATCHED THEN INSERT (
+    CountryId,
+    CountrySrcId,
+    CountryName,
+    CountryCode,
+    Source,
+    SourceFile,
+    IsDeleted,
+    CreatedDate,
+    LastModifiedDate,
+    ETLDate,
+    CurrencyCode,
+    ManagementEntity,
+    ManagementEntityCode,
+	LegalEntityGroup,
+    BusinessAreaCode,
+    BusinessAreaName,
+    BusinessRegionCode,
+    BusinessRegionName,
+    GeographicalRegionCode,
+    GeographicalRegionName,
+    CockpitCode,
+    MRACode)
+VALUES (
+    SRC.CountryId,
+    SRC.CountrySrcId,
+    SRC.CountryName,
+    SRC.CountryCode,
+    SRC.Source,
+    SRC.SourceFile,
+    SRC.IsDeleted,
+    SRC.CreatedDate,
+    SRC.LastModifiedDate,
+    SRC.ETLDate,
+    SRC.CurrencyCode,
+    SRC.ManagementEntity,
+    SRC.ManagementEntityCode,
+	SRC.LegalEntityGroup,
+    SRC.BusinessAreaCode,
+    SRC.BusinessAreaName,
+    SRC.BusinessRegionCode,
+    SRC.BusinessRegionName,
+    SRC.GeographicalRegionCode,
+    SRC.GeographicalRegionName,
+    SRC.CockpitCode,
+    SRC.MRACode)

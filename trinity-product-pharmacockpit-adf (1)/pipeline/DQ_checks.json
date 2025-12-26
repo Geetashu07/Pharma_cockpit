@@ -1,0 +1,264 @@
+{
+	"name": "DQ_checks",
+	"properties": {
+		"activities": [
+			{
+				"name": "tableLookup",
+				"description": "Uses goldTables table to look up table to expose to data quality tests",
+				"type": "Lookup",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "7.00:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "DelimitedTextSource",
+						"storeSettings": {
+							"type": "AzureBlobFSReadSettings",
+							"recursive": true,
+							"enablePartitionDiscovery": false
+						},
+						"formatSettings": {
+							"type": "DelimitedTextReadSettings"
+						}
+					},
+					"dataset": {
+						"referenceName": "DS_CSV_CONFIG_FILE",
+						"type": "DatasetReference",
+						"parameters": {
+							"FileName": {
+								"value": "@concat('ADFConfigs_CICD/',pipeline().parameters.branch_adf_config,'/DataQuality/goldTables.csv')",
+								"type": "Expression"
+							},
+							"ContainerName": {
+								"value": "@pipeline().globalParameters.adlstrinity_blob_config",
+								"type": "Expression"
+							}
+						}
+					},
+					"firstRowOnly": false
+				}
+			},
+			{
+				"name": "forEachTable",
+				"description": "Performs quality checks on each table",
+				"type": "ForEach",
+				"dependsOn": [
+					{
+						"activity": "FilterTable",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('FilterTable').output.value",
+						"type": "Expression"
+					},
+					"batchCount": 10,
+					"activities": [
+						{
+							"name": "DQ",
+							"type": "DatabricksNotebook",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "7.00:00:00",
+								"retry": 1,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"notebookPath": {
+									"value": "@concat(pipeline().parameters.workspace_path,'/Architecture/Silver/Data Quality/dqPipeline')",
+									"type": "Expression"
+								},
+								"baseParameters": {
+									"countryList": {
+										"value": "@pipeline().parameters.countryList",
+										"type": "Expression"
+									},
+									"periodDays": {
+										"value": "@pipeline().parameters.periodDays",
+										"type": "Expression"
+									},
+									"schemaName": {
+										"value": "@item().schemaName",
+										"type": "Expression"
+									},
+									"tableName": {
+										"value": "@item().tableName",
+										"type": "Expression"
+									},
+									"source": {
+										"value": "@pipeline().parameters.source",
+										"type": "Expression"
+									},
+									"branch": {
+										"value": "@pipeline().parameters.branch",
+										"type": "Expression"
+									}
+								}
+							},
+							"linkedServiceName": {
+								"referenceName": "LS_ADB_Trinity_Domain_Sales",
+								"type": "LinkedServiceReference"
+							}
+						}
+					]
+				}
+			},
+			{
+				"name": "FilterTable",
+				"type": "Filter",
+				"dependsOn": [
+					{
+						"activity": "tableLookup",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					},
+					{
+						"activity": "lower case schema",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					},
+					{
+						"activity": "lower case table",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('tableLookup').output.value",
+						"type": "Expression"
+					},
+					"condition": {
+						"value": "@and(or(empty(variables('schema_filter')),\ncontains(variables('schema_filter'),toLower(item().schemaName))),\nor(empty(variables('table_filter')),\ncontains(variables('table_filter'),toLower(item().tableName))))",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "lower case schema",
+				"type": "ForEach",
+				"dependsOn": [],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@pipeline().parameters.schema_filter",
+						"type": "Expression"
+					},
+					"activities": [
+						{
+							"name": "Append Schemas",
+							"type": "AppendVariable",
+							"dependsOn": [],
+							"userProperties": [],
+							"typeProperties": {
+								"variableName": "schema_filter",
+								"value": {
+									"value": "@toLower(item())",
+									"type": "Expression"
+								}
+							}
+						}
+					]
+				}
+			},
+			{
+				"name": "lower case table",
+				"type": "ForEach",
+				"dependsOn": [],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@pipeline().parameters.table_filter",
+						"type": "Expression"
+					},
+					"activities": [
+						{
+							"name": "Append tables",
+							"type": "AppendVariable",
+							"dependsOn": [],
+							"userProperties": [],
+							"typeProperties": {
+								"variableName": "table_filter",
+								"value": {
+									"value": "@toLower(item())",
+									"type": "Expression"
+								}
+							}
+						}
+					]
+				}
+			}
+		],
+		"parameters": {
+			"countryList": {
+				"type": "string",
+				"defaultValue": "False"
+			},
+			"periodDays": {
+				"type": "string",
+				"defaultValue": "False"
+			},
+			"source": {
+				"type": "string",
+				"defaultValue": "False"
+			},
+			"branch": {
+				"type": "string",
+				"defaultValue": "master"
+			},
+			"branch_adf_config": {
+				"type": "string",
+				"defaultValue": "master"
+			},
+			"cluster_id": {
+				"type": "string",
+				"defaultValue": "0429-113643-20368004"
+			},
+			"workspace_path": {
+				"type": "string",
+				"defaultValue": "/Workspace/Repos/Project - Pharma Cockpit/trinity-product-pharmacockpit-databricks/ADF"
+			},
+			"schema_filter": {
+				"type": "array",
+				"defaultValue": []
+			},
+			"table_filter": {
+				"type": "array",
+				"defaultValue": []
+			}
+		},
+		"variables": {
+			"schema_filter": {
+				"type": "Array",
+				"defaultValue": []
+			},
+			"table_filter": {
+				"type": "Array",
+				"defaultValue": []
+			}
+		},
+		"folder": {
+			"name": "DataQuality"
+		},
+		"annotations": [],
+		"lastPublishTime": "2024-09-09T12:24:27Z"
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}

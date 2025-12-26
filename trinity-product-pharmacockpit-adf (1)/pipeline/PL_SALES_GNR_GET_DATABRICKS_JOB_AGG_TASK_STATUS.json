@@ -1,0 +1,107 @@
+{
+	"name": "PL_SALES_GNR_GET_DATABRICKS_JOB_AGG_TASK_STATUS",
+	"properties": {
+		"description": "Possible return values are:\n\n1. ALL_TASKS_FAILED\n2. ALL_TASKS_SUCCEEDED\n3. SOME_TASKS_FAILED",
+		"activities": [
+			{
+				"name": "WEB_GET_JOB_RUN",
+				"type": "WebActivity",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.00:10:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"method": "GET",
+					"url": {
+						"value": "@concat(\n    'https://',\n    pipeline().globalParameters.SALES_DATABRICKS_WORKSPACE_ID,\n    '/api/2.1/jobs/runs/get?run_id=',\n    pipeline().parameters.databricks_job_run_id\n)",
+						"type": "Expression"
+					},
+					"authentication": {
+						"type": "MSI",
+						"resource": {
+							"value": "@pipeline().globalParameters.SALES_DATABRICKS_LOGIN_RESOURCE_ID",
+							"type": "Expression"
+						}
+					}
+				}
+			},
+			{
+				"name": "FILTER_SUCCESSFUL_TASKS",
+				"description": "Only select successful tasks",
+				"type": "Filter",
+				"dependsOn": [
+					{
+						"activity": "WEB_GET_JOB_RUN",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('WEB_GET_JOB_RUN').output.tasks",
+						"type": "Expression"
+					},
+					"condition": {
+						"value": "@equals(item().state.result_state, 'SUCCESS')",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "SET_JOBSTATUS_RV",
+				"type": "SetVariable",
+				"dependsOn": [
+					{
+						"activity": "WEB_GET_JOB_RUN",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					},
+					{
+						"activity": "FILTER_SUCCESSFUL_TASKS",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "pipelineReturnValue",
+					"value": [
+						{
+							"key": "databricks_job_status",
+							"value": {
+								"type": "Expression",
+								"content": "@if(\n    empty(activity('FILTER_SUCCESSFUL_TASKS').output.value),\n    'ALL_TASKS_FAILED',\n    if(\n        equals(activity('WEB_GET_JOB_RUN').output.state.result_state, 'SUCCESS'), \n        'ALL_TASKS_SUCCEEDED',\n        'SOME_TASKS_FAILED'\n    )\n)"
+							}
+						}
+					],
+					"setSystemVariable": true
+				}
+			}
+		],
+		"parameters": {
+			"databricks_job_run_id": {
+				"type": "string"
+			}
+		},
+		"folder": {
+			"name": "SALES/GENERIC/BLOCKS"
+		},
+		"annotations": [
+			"Pharma"
+		]
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}

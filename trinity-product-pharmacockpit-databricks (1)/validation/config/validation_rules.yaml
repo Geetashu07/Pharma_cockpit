@@ -1,0 +1,56 @@
+validation_rules:
+  string:
+    metrics:
+      - distinct_count
+      - null_count
+      # - length_stats
+  integer:
+    metrics:
+      - distinct_count
+      - null_count
+      - min
+      - max
+      - sum
+      - avg
+  double:
+    metrics:
+      - distinct_count
+      - null_count
+      - min
+      - max
+      - sum
+      - avg
+  timestamp:
+    metrics:
+      - distinct_count
+      - null_count
+      - min
+      - max
+  date:
+    metrics:
+      - distinct_count
+      - null_count
+      - min
+      - max
+  boolean:
+    metrics:
+      - distinct_count
+      - null_count
+      - true_count
+      - false_count
+  long:
+    metrics:
+      - distinct_count
+      - null_count
+      - min
+      - max
+      - sum
+      - avg
+  decimal:
+    metrics:
+      - distinct_count
+      - null_count
+      - min
+      - max
+      - sum
+      - avg

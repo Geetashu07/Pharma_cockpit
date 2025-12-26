@@ -1,0 +1,7 @@
+create or replace temporary view dedup_DIM_IMSHC_3D AS SELECT
+	row_number() OVER (PARTITION BY (ID_3D_KEY) ORDER BY (ID_3D_KEY) DESC) as ROWNUM,
+	ID_3D_KEY,
+    CATEGORY_CODE, 
+	PLACEMENT_CODE,
+	SOURCEFILE
+from IMSHC_HIVE_3D_DIM

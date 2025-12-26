@@ -1,0 +1,51 @@
+create or replace temporary view dedup_us_cycleplandetail AS
+SELECT * FROM (
+SELECT
+row_number() OVER (PARTITION BY (Id) ORDER BY SystemModstamp DESC) as ROWNUM,
+Actual_Details_vod__c,
+Actual_Primary_Details_mjn__c,
+Actual_Quaternary_Details_mjn__c,
+Actual_Secondary_Details_mjn__c,
+Actual_Tertiary_Details_mjn__c,
+Attainment_vod__c,
+Calls_Remaining__c,
+Call_Plan_Category__c,
+ConnectionReceivedId,
+ConnectionSentId,
+CPA_mjn__c,
+CreatedById,
+CreatedDate,
+Cycle_Plan_Target_vod__c,
+Expecta_Product_mjn__c,
+Id,
+Infant_Formula_Product_mjn__c,
+IsDeleted,
+IsLocked,
+LastModifiedById,
+LastModifiedDate,
+MayEdit,
+Mobile_ID_vod__c,
+Name,
+Overall_Category__c,
+Planned_Details_vod__c,
+Planned_Primary_Details_mjn__c,
+Planned_Secondary_Details_mjn__c,
+Primary_Points_mjn__c,
+Product_vod__c,
+Remaining_vod__c,
+Scheduled_Details_vod__c,
+Secondary_Points_mjn__c,
+SystemModstamp,
+TE_Call_Count_mjn__c,
+TE_Call_Count_Rev__c,
+Total_Actual_Details_vod__c,
+Total_Attainment_vod__c,
+Total_Planned_Details_vod__c,
+Total_Remaining_vod__c,
+Total_Scheduled_Details_vod__c,
+xCPA_mjn__c
+
+
+	
+FROM LAND_us_cycleplandetail ) as x
+WHERE ROWNUM = 1

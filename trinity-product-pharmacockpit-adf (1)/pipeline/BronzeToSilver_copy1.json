@@ -1,0 +1,1075 @@
+{
+	"name": "BronzeToSilver_copy1",
+	"properties": {
+		"activities": [
+			{
+				"name": "ProcessBatch1",
+				"type": "ForEach",
+				"dependsOn": [
+					{
+						"activity": "Batch1",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('Batch1').output.value",
+						"type": "Expression"
+					},
+					"batchCount": 15,
+					"activities": [
+						{
+							"name": "1",
+							"type": "DatabricksNotebook",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "7.00:00:00",
+								"retry": 1,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"notebookPath": {
+									"value": "@concat(pipeline().parameters.workspace_path,'/Architecture/Bronze/BronzeToSilver')",
+									"type": "Expression"
+								},
+								"baseParameters": {
+									"etl_key": {
+										"value": "@item().ETLKey",
+										"type": "Expression"
+									},
+									"partition_dictionary": {
+										"value": "@activity('GetPartitionDictionary').output.Runoutput",
+										"type": "Expression"
+									},
+									"branch": {
+										"value": "@pipeline().parameters.branch",
+										"type": "Expression"
+									},
+									"countries": {
+										"value": "@pipeline().parameters.countries",
+										"type": "Expression"
+									},
+									"raise_error_when_no_data": {
+										"value": "@item().RaiseErrorWhenNoData",
+										"type": "Expression"
+									},
+									"environment": {
+										"value": "@pipeline().globalParameters.environment",
+										"type": "Expression"
+									}
+								}
+							},
+							"linkedServiceName": {
+								"referenceName": "LS_ADB_Trinity_Domain_Sales",
+								"type": "LinkedServiceReference"
+							}
+						}
+					]
+				}
+			},
+			{
+				"name": "Batch1",
+				"type": "Filter",
+				"dependsOn": [
+					{
+						"activity": "ProcessBatchR5",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('Lookup').output.value",
+						"type": "Expression"
+					},
+					"condition": {
+						"value": "@and(equals(item().Batch,'1'),equals(item().Source,pipeline().parameters.tenant))",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "ProcessBatch2",
+				"type": "ForEach",
+				"dependsOn": [
+					{
+						"activity": "Batch2",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('Batch2').output.value",
+						"type": "Expression"
+					},
+					"batchCount": 15,
+					"activities": [
+						{
+							"name": "2",
+							"type": "DatabricksNotebook",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "7.00:00:00",
+								"retry": 1,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"notebookPath": {
+									"value": "@concat(pipeline().parameters.workspace_path,'/Architecture/Bronze/BronzeToSilver')",
+									"type": "Expression"
+								},
+								"baseParameters": {
+									"etl_key": {
+										"value": "@item().ETLKey",
+										"type": "Expression"
+									},
+									"partition_dictionary": {
+										"value": "@activity('GetPartitionDictionary').output.Runoutput",
+										"type": "Expression"
+									},
+									"branch": {
+										"value": "@pipeline().parameters.branch",
+										"type": "Expression"
+									},
+									"countries": {
+										"value": "@pipeline().parameters.countries",
+										"type": "Expression"
+									},
+									"raise_error_when_no_data": {
+										"value": "@item().RaiseErrorWhenNoData",
+										"type": "Expression"
+									},
+									"environment": {
+										"value": "@pipeline().globalParameters.environment",
+										"type": "Expression"
+									}
+								}
+							},
+							"linkedServiceName": {
+								"referenceName": "LS_ADB_Trinity_Domain_Sales",
+								"type": "LinkedServiceReference"
+							}
+						}
+					]
+				}
+			},
+			{
+				"name": "Batch2",
+				"type": "Filter",
+				"dependsOn": [
+					{
+						"activity": "ProcessBatch1",
+						"dependencyConditions": [
+							"Completed"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('Lookup').output.value",
+						"type": "Expression"
+					},
+					"condition": {
+						"value": "@and(equals(item().Batch,'2'),equals(item().Source,pipeline().parameters.tenant))",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "Batch3",
+				"type": "Filter",
+				"dependsOn": [
+					{
+						"activity": "ProcessBatch2",
+						"dependencyConditions": [
+							"Completed"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('Lookup').output.value",
+						"type": "Expression"
+					},
+					"condition": {
+						"value": "@and(equals(item().Batch,'3'),equals(item().Source,pipeline().parameters.tenant))",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "Batch4",
+				"type": "Filter",
+				"dependsOn": [
+					{
+						"activity": "ProcessBatch3",
+						"dependencyConditions": [
+							"Completed"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('Lookup').output.value",
+						"type": "Expression"
+					},
+					"condition": {
+						"value": "@and(equals(item().Batch,'4'),equals(item().Source,pipeline().parameters.tenant))",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "ProcessBatch4",
+				"type": "ForEach",
+				"dependsOn": [
+					{
+						"activity": "Batch4",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('Batch4').output.value",
+						"type": "Expression"
+					},
+					"batchCount": 15,
+					"activities": [
+						{
+							"name": "4",
+							"type": "DatabricksNotebook",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "7.00:00:00",
+								"retry": 1,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"notebookPath": {
+									"value": "@concat(pipeline().parameters.workspace_path,'/Architecture/Bronze/BronzeToSilver')",
+									"type": "Expression"
+								},
+								"baseParameters": {
+									"etl_key": {
+										"value": "@item().ETLKey",
+										"type": "Expression"
+									},
+									"partition_dictionary": {
+										"value": "@activity('GetPartitionDictionary').output.Runoutput",
+										"type": "Expression"
+									},
+									"branch": {
+										"value": "@pipeline().parameters.branch",
+										"type": "Expression"
+									},
+									"countries": {
+										"value": "@pipeline().parameters.countries",
+										"type": "Expression"
+									},
+									"raise_error_when_no_data": {
+										"value": "@item().RaiseErrorWhenNoData",
+										"type": "Expression"
+									},
+									"environment": {
+										"value": "@pipeline().globalParameters.environment",
+										"type": "Expression"
+									}
+								}
+							},
+							"linkedServiceName": {
+								"referenceName": "LS_ADB_Trinity_Domain_Sales",
+								"type": "LinkedServiceReference"
+							}
+						}
+					]
+				}
+			},
+			{
+				"name": "ProcessBatch3",
+				"type": "ForEach",
+				"dependsOn": [
+					{
+						"activity": "Batch3",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('Batch3').output.value",
+						"type": "Expression"
+					},
+					"batchCount": 15,
+					"activities": [
+						{
+							"name": "3",
+							"type": "DatabricksNotebook",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "7.00:00:00",
+								"retry": 1,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"notebookPath": {
+									"value": "@concat(pipeline().parameters.workspace_path,'/Architecture/Bronze/BronzeToSilver')",
+									"type": "Expression"
+								},
+								"baseParameters": {
+									"etl_key": {
+										"value": "@item().ETLKey",
+										"type": "Expression"
+									},
+									"partition_dictionary": {
+										"value": "@activity('GetPartitionDictionary').output.Runoutput",
+										"type": "Expression"
+									},
+									"branch": {
+										"value": "@pipeline().parameters.branch",
+										"type": "Expression"
+									},
+									"countries": {
+										"value": "@pipeline().parameters.countries",
+										"type": "Expression"
+									},
+									"raise_error_when_no_data": {
+										"value": "@item().RaiseErrorWhenNoData",
+										"type": "Expression"
+									},
+									"environment": {
+										"value": "@pipeline().globalParameters.environment",
+										"type": "Expression"
+									}
+								}
+							},
+							"linkedServiceName": {
+								"referenceName": "LS_ADB_Trinity_Domain_Sales",
+								"type": "LinkedServiceReference"
+							}
+						}
+					]
+				}
+			},
+			{
+				"name": "Batch5",
+				"type": "Filter",
+				"dependsOn": [
+					{
+						"activity": "ProcessBatch4",
+						"dependencyConditions": [
+							"Completed"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('Lookup').output.value",
+						"type": "Expression"
+					},
+					"condition": {
+						"value": "@and(equals(item().Batch,'5'),equals(item().Source,pipeline().parameters.tenant))",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "ProcessBatch5",
+				"type": "ForEach",
+				"dependsOn": [
+					{
+						"activity": "Batch5",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('Batch5').output.value",
+						"type": "Expression"
+					},
+					"batchCount": 15,
+					"activities": [
+						{
+							"name": "5",
+							"type": "DatabricksNotebook",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "7.00:00:00",
+								"retry": 4,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"notebookPath": {
+									"value": "@concat(pipeline().parameters.workspace_path,'/Architecture/Bronze/BronzeToSilver')",
+									"type": "Expression"
+								},
+								"baseParameters": {
+									"etl_key": {
+										"value": "@item().ETLKey",
+										"type": "Expression"
+									},
+									"partition_dictionary": {
+										"value": "@activity('GetPartitionDictionary').output.Runoutput",
+										"type": "Expression"
+									},
+									"branch": {
+										"value": "@pipeline().parameters.branch",
+										"type": "Expression"
+									},
+									"countries": {
+										"value": "@pipeline().parameters.countries",
+										"type": "Expression"
+									},
+									"raise_error_when_no_data": {
+										"value": "@item().RaiseErrorWhenNoData",
+										"type": "Expression"
+									},
+									"environment": {
+										"value": "@pipeline().globalParameters.environment",
+										"type": "Expression"
+									}
+								}
+							},
+							"linkedServiceName": {
+								"referenceName": "LS_ADB_Trinity_Domain_Sales",
+								"type": "LinkedServiceReference"
+							}
+						}
+					]
+				}
+			},
+			{
+				"name": "GetPartitionDictionary",
+				"description": "Uses lag parameter to construct partition dict, this dict is used to determine period of data should undergo etl",
+				"type": "DatabricksNotebook",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "7.00:00:00",
+					"retry": 1,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"notebookPath": {
+						"value": "@concat(pipeline().parameters.workspace_path,'/Architecture/Bronze/GetPartitionDictionary')",
+						"type": "Expression"
+					},
+					"baseParameters": {
+						"lag": {
+							"value": "@pipeline().parameters.lag",
+							"type": "Expression"
+						},
+						"tenant": {
+							"value": "@pipeline().parameters.tenant",
+							"type": "Expression"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "LS_ADB_Trinity_Domain_Sales",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "Lookup",
+				"type": "Lookup",
+				"dependsOn": [
+					{
+						"activity": "GetPartitionDictionary",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "7.00:00:00",
+					"retry": 3,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "DelimitedTextSource",
+						"storeSettings": {
+							"type": "AzureBlobFSReadSettings",
+							"recursive": true,
+							"enablePartitionDiscovery": false
+						},
+						"formatSettings": {
+							"type": "DelimitedTextReadSettings"
+						}
+					},
+					"dataset": {
+						"referenceName": "DS_CSV_CONFIG_FILE",
+						"type": "DatasetReference",
+						"parameters": {
+							"FileName": "bronze_to_silver.csv",
+							"ContainerName": {
+								"value": "@pipeline().globalParameters.adlstrinity_blob_config",
+								"type": "Expression"
+							}
+						}
+					},
+					"firstRowOnly": false
+				}
+			},
+			{
+				"name": "BatchR1",
+				"type": "Filter",
+				"dependsOn": [
+					{
+						"activity": "Lookup",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('Lookup').output.value",
+						"type": "Expression"
+					},
+					"condition": {
+						"value": "@and(and(equals(item().Batch,'R1'),equals(item().Source,pipeline().parameters.tenant)),pipeline().parameters.delete_data_before_load)",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "ProcessBatchR1",
+				"type": "ForEach",
+				"dependsOn": [
+					{
+						"activity": "BatchR1",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('BatchR1').output.value",
+						"type": "Expression"
+					},
+					"batchCount": 15,
+					"activities": [
+						{
+							"name": "R1",
+							"type": "DatabricksNotebook",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "7.00:00:00",
+								"retry": 1,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"notebookPath": {
+									"value": "@concat(pipeline().parameters.workspace_path,'/Architecture/Bronze/BronzeToSilver')",
+									"type": "Expression"
+								},
+								"baseParameters": {
+									"etl_key": {
+										"value": "@item().ETLKey",
+										"type": "Expression"
+									},
+									"partition_dictionary": {
+										"value": "@activity('GetPartitionDictionary').output.Runoutput",
+										"type": "Expression"
+									},
+									"branch": {
+										"value": "@pipeline().parameters.branch",
+										"type": "Expression"
+									},
+									"countries": {
+										"value": "@pipeline().parameters.countries",
+										"type": "Expression"
+									},
+									"raise_error_when_no_data": {
+										"value": "@item().RaiseErrorWhenNoData",
+										"type": "Expression"
+									},
+									"environment": {
+										"value": "@pipeline().globalParameters.environment",
+										"type": "Expression"
+									}
+								}
+							},
+							"linkedServiceName": {
+								"referenceName": "LS_ADB_Trinity_Domain_Sales",
+								"type": "LinkedServiceReference"
+							}
+						}
+					]
+				}
+			},
+			{
+				"name": "BatchR2",
+				"type": "Filter",
+				"dependsOn": [
+					{
+						"activity": "ProcessBatchR1",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('Lookup').output.value",
+						"type": "Expression"
+					},
+					"condition": {
+						"value": "@and(and(equals(item().Batch,'R2'),equals(item().Source,pipeline().parameters.tenant)),pipeline().parameters.delete_data_before_load)",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "ProcessBatchR2",
+				"type": "ForEach",
+				"dependsOn": [
+					{
+						"activity": "BatchR2",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('BatchR2').output.value",
+						"type": "Expression"
+					},
+					"batchCount": 15,
+					"activities": [
+						{
+							"name": "R2",
+							"type": "DatabricksNotebook",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "7.00:00:00",
+								"retry": 1,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"notebookPath": {
+									"value": "@concat(pipeline().parameters.workspace_path,'/Architecture/Bronze/BronzeToSilver')",
+									"type": "Expression"
+								},
+								"baseParameters": {
+									"etl_key": {
+										"value": "@item().ETLKey",
+										"type": "Expression"
+									},
+									"partition_dictionary": {
+										"value": "@activity('GetPartitionDictionary').output.Runoutput",
+										"type": "Expression"
+									},
+									"branch": {
+										"value": "@pipeline().parameters.branch",
+										"type": "Expression"
+									},
+									"countries": {
+										"value": "@pipeline().parameters.countries",
+										"type": "Expression"
+									},
+									"raise_error_when_no_data": {
+										"value": "@item().RaiseErrorWhenNoData",
+										"type": "Expression"
+									},
+									"environment": {
+										"value": "@pipeline().globalParameters.environment",
+										"type": "Expression"
+									}
+								}
+							},
+							"linkedServiceName": {
+								"referenceName": "LS_ADB_Trinity_Domain_Sales",
+								"type": "LinkedServiceReference"
+							}
+						}
+					]
+				}
+			},
+			{
+				"name": "BatchR3",
+				"type": "Filter",
+				"dependsOn": [
+					{
+						"activity": "ProcessBatchR2",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('Lookup').output.value",
+						"type": "Expression"
+					},
+					"condition": {
+						"value": "@and(and(equals(item().Batch,'R3'),equals(item().Source,pipeline().parameters.tenant)),pipeline().parameters.delete_data_before_load)",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "ProcessBatchR3",
+				"type": "ForEach",
+				"dependsOn": [
+					{
+						"activity": "BatchR3",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('BatchR3').output.value",
+						"type": "Expression"
+					},
+					"batchCount": 15,
+					"activities": [
+						{
+							"name": "R3",
+							"type": "DatabricksNotebook",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "7.00:00:00",
+								"retry": 1,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"notebookPath": {
+									"value": "@concat(pipeline().parameters.workspace_path,'/Architecture/Bronze/BronzeToSilver')",
+									"type": "Expression"
+								},
+								"baseParameters": {
+									"etl_key": {
+										"value": "@item().ETLKey",
+										"type": "Expression"
+									},
+									"partition_dictionary": {
+										"value": "@activity('GetPartitionDictionary').output.Runoutput",
+										"type": "Expression"
+									},
+									"branch": {
+										"value": "@pipeline().parameters.branch",
+										"type": "Expression"
+									},
+									"countries": {
+										"value": "@pipeline().parameters.countries",
+										"type": "Expression"
+									},
+									"raise_error_when_no_data": {
+										"value": "@item().RaiseErrorWhenNoData",
+										"type": "Expression"
+									},
+									"environment": {
+										"value": "@pipeline().globalParameters.environment",
+										"type": "Expression"
+									}
+								}
+							},
+							"linkedServiceName": {
+								"referenceName": "LS_ADB_Trinity_Domain_Sales",
+								"type": "LinkedServiceReference"
+							}
+						}
+					]
+				}
+			},
+			{
+				"name": "BatchR4",
+				"type": "Filter",
+				"dependsOn": [
+					{
+						"activity": "ProcessBatchR3",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('Lookup').output.value",
+						"type": "Expression"
+					},
+					"condition": {
+						"value": "@and(and(equals(item().Batch,'R4'),equals(item().Source,pipeline().parameters.tenant)),pipeline().parameters.delete_data_before_load)",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "ProcessBatchR4",
+				"type": "ForEach",
+				"dependsOn": [
+					{
+						"activity": "BatchR4",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('BatchR4').output.value",
+						"type": "Expression"
+					},
+					"batchCount": 15,
+					"activities": [
+						{
+							"name": "R4",
+							"type": "DatabricksNotebook",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "7.00:00:00",
+								"retry": 1,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"notebookPath": {
+									"value": "@concat(pipeline().parameters.workspace_path,'/Architecture/Bronze/BronzeToSilver')",
+									"type": "Expression"
+								},
+								"baseParameters": {
+									"etl_key": {
+										"value": "@item().ETLKey",
+										"type": "Expression"
+									},
+									"partition_dictionary": {
+										"value": "@activity('GetPartitionDictionary').output.Runoutput",
+										"type": "Expression"
+									},
+									"branch": {
+										"value": "@pipeline().parameters.branch",
+										"type": "Expression"
+									},
+									"countries": {
+										"value": "@pipeline().parameters.countries",
+										"type": "Expression"
+									},
+									"raise_error_when_no_data": {
+										"value": "@item().RaiseErrorWhenNoData",
+										"type": "Expression"
+									},
+									"environment": {
+										"value": "@pipeline().globalParameters.environment",
+										"type": "Expression"
+									}
+								}
+							},
+							"linkedServiceName": {
+								"referenceName": "LS_ADB_Trinity_Domain_Sales",
+								"type": "LinkedServiceReference"
+							}
+						}
+					]
+				}
+			},
+			{
+				"name": "BatchR5",
+				"type": "Filter",
+				"dependsOn": [
+					{
+						"activity": "ProcessBatchR4",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('Lookup').output.value",
+						"type": "Expression"
+					},
+					"condition": {
+						"value": "@and(and(equals(item().Batch,'R5'),equals(item().Source,pipeline().parameters.tenant)),pipeline().parameters.delete_data_before_load)",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "ProcessBatchR5",
+				"type": "ForEach",
+				"dependsOn": [
+					{
+						"activity": "BatchR5",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('BatchR5').output.value",
+						"type": "Expression"
+					},
+					"batchCount": 15,
+					"activities": [
+						{
+							"name": "R5",
+							"type": "DatabricksNotebook",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "7.00:00:00",
+								"retry": 1,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"notebookPath": {
+									"value": "@concat(pipeline().parameters.workspace_path,'/Architecture/Bronze/BronzeToSilver')",
+									"type": "Expression"
+								},
+								"baseParameters": {
+									"etl_key": {
+										"value": "@item().ETLKey",
+										"type": "Expression"
+									},
+									"partition_dictionary": {
+										"value": "@activity('GetPartitionDictionary').output.Runoutput",
+										"type": "Expression"
+									},
+									"branch": {
+										"value": "@pipeline().parameters.branch",
+										"type": "Expression"
+									},
+									"countries": {
+										"value": "@pipeline().parameters.countries",
+										"type": "Expression"
+									},
+									"raise_error_when_no_data": {
+										"value": "@item().RaiseErrorWhenNoData",
+										"type": "Expression"
+									},
+									"environment": {
+										"value": "@pipeline().globalParameters.environment",
+										"type": "Expression"
+									}
+								}
+							},
+							"linkedServiceName": {
+								"referenceName": "LS_ADB_Trinity_Domain_Sales",
+								"type": "LinkedServiceReference"
+							}
+						}
+					]
+				}
+			}
+		],
+		"parameters": {
+			"branch": {
+				"type": "string",
+				"defaultValue": "master"
+			},
+			"lag": {
+				"type": "string",
+				"defaultValue": "98"
+			},
+			"tenant": {
+				"type": "string",
+				"defaultValue": "Newspage_HC_MX"
+			},
+			"countries": {
+				"type": "string",
+				"defaultValue": "('MX')"
+			},
+			"source": {
+				"type": "string",
+				"defaultValue": "Newspage_HC"
+			},
+			"cluster_id": {
+				"type": "string",
+				"defaultValue": "0115-122858-link915"
+			},
+			"branch_adf_config": {
+				"type": "string",
+				"defaultValue": "master"
+			},
+			"workspace_path": {
+				"type": "string",
+				"defaultValue": "/Workspace/Repos/Project - Pharma Cockpit/trinity-product-pharmacockpit-databricks/ADF"
+			},
+			"delete_data_before_load": {
+				"type": "bool",
+				"defaultValue": false
+			}
+		},
+		"variables": {
+			"notebook": {
+				"type": "String",
+				"defaultValue": "/Shared/Architecture/Bronze/BronzeToSilver"
+			}
+		},
+		"folder": {
+			"name": "Common"
+		},
+		"annotations": []
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}

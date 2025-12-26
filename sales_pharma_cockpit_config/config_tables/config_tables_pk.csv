@@ -1,0 +1,22 @@
+table_name|primary_key
+config_columnslist|Table
+config_dq_count|"Source, TableName, LoadDate"
+config_mapping_objects|"tableName, database"
+config_salesforce_staging|Source
+dataQuality_goldStats|"tableName, sourceCountry, partitionCode"
+dataQuality_martStats|"tableName, sourceCountry"
+dataquality_veevaarchivetomarttestresults|"TargetTable, Source, Country"
+dictionary_column|ColumnID
+dictionary_column_dataprofile|ColumnId
+dictionary_nested_group_config|Group
+dictionary_regional_access_permissions|"UserId, GroupId"
+dictionary_regional_access_permissions_grouped|UserName
+dictionary_table|"schemaName, TableName"
+dictionary_table_dataprofile|TableId
+etl_etl|etl_key
+etl_landdata|land_key
+etl_landrenamecolumn|"land_key, tenant_id, source_column"
+etl_salesexconfigs|configuration_key
+etl_salesextablelist|table_name
+etl_sqlprocess|sql_key
+related_mapping|id

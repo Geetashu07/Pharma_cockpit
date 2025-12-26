@@ -1,0 +1,912 @@
+{
+	"name": "SalesEx_Outer",
+	"properties": {
+		"activities": [
+			{
+				"name": "Run BronzeToSilver for each tenant",
+				"type": "ForEach",
+				"dependsOn": [
+					{
+						"activity": "DeleteData",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('CreateArrayOfTenants').output.Runoutput",
+						"type": "Expression"
+					},
+					"isSequential": false,
+					"batchCount": 6,
+					"activities": [
+						{
+							"name": "BronzeToSilver",
+							"type": "ExecutePipeline",
+							"dependsOn": [],
+							"policy": {
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"pipeline": {
+									"referenceName": "BronzeToSilver",
+									"type": "PipelineReference"
+								},
+								"waitOnCompletion": true,
+								"parameters": {
+									"branch": {
+										"value": "@pipeline().parameters.branch",
+										"type": "Expression"
+									},
+									"lag": {
+										"value": "@pipeline().parameters.lag",
+										"type": "Expression"
+									},
+									"tenant": {
+										"value": "@item().tenant",
+										"type": "Expression"
+									},
+									"countries": {
+										"value": "@item().countries",
+										"type": "Expression"
+									},
+									"source": {
+										"value": "@item().interface",
+										"type": "Expression"
+									},
+									"cluster_id": {
+										"value": "@pipeline().parameters.cluster_id",
+										"type": "Expression"
+									},
+									"branch_adf_config": {
+										"value": "@pipeline().parameters.branch_adf_config",
+										"type": "Expression"
+									},
+									"workspace_path": {
+										"value": "@pipeline().parameters.workspace_path",
+										"type": "Expression"
+									},
+									"delete_data_before_load": {
+										"value": "@pipeline().parameters.delete_data_before_load",
+										"type": "Expression"
+									},
+									"etl_key_param": {
+										"value": "@pipeline().parameters.etl_key_param",
+										"type": "Expression"
+									}
+								}
+							}
+						},
+						{
+							"name": "Append finalCountryList",
+							"type": "AppendVariable",
+							"dependsOn": [
+								{
+									"activity": "BronzeToSilver",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"userProperties": [],
+							"typeProperties": {
+								"variableName": "finalCountryList",
+								"value": {
+									"value": "@substring(item().countries,1,sub(length(item().countries),2))",
+									"type": "Expression"
+								}
+							}
+						},
+						{
+							"name": "Append failedcountry_source",
+							"type": "AppendVariable",
+							"dependsOn": [
+								{
+									"activity": "BronzeToSilver",
+									"dependencyConditions": [
+										"Failed"
+									]
+								}
+							],
+							"userProperties": [],
+							"typeProperties": {
+								"variableName": "failedCountryList",
+								"value": {
+									"value": "@concat(substring(item().countries,1,sub(length(item().countries),2)),'-',item().tenant)",
+									"type": "Expression"
+								}
+							}
+						}
+					]
+				}
+			},
+			{
+				"name": "Set countryList",
+				"type": "SetVariable",
+				"dependsOn": [],
+				"policy": {
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "countryList",
+					"value": {
+						"value": "@split(substring(replace(pipeline().parameters.countries,' ',''),1,sub(length(replace(pipeline().parameters.countries, ' ','')),2)),',')",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "Set sourceList",
+				"type": "SetVariable",
+				"dependsOn": [],
+				"policy": {
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "sourceList",
+					"value": {
+						"value": "@split(substring(pipeline().parameters.sources,1,sub(length(pipeline().parameters.sources),2)),',')",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "LookupTenant",
+				"type": "Lookup",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "7.00:00:00",
+					"retry": 3,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "DelimitedTextSource",
+						"storeSettings": {
+							"type": "AzureBlobFSReadSettings",
+							"recursive": true,
+							"enablePartitionDiscovery": false
+						},
+						"formatSettings": {
+							"type": "DelimitedTextReadSettings"
+						}
+					},
+					"dataset": {
+						"referenceName": "DS_CSV_CONFIG_FILE",
+						"type": "DatasetReference",
+						"parameters": {
+							"FileName": "salesexconfig.csv",
+							"ContainerName": {
+								"value": "@pipeline().globalParameters.adlstrinity_blob_config",
+								"type": "Expression"
+							}
+						}
+					},
+					"firstRowOnly": false
+				}
+			},
+			{
+				"name": "FilterTenant",
+				"type": "Filter",
+				"dependsOn": [
+					{
+						"activity": "Set countryList",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					},
+					{
+						"activity": "Set sourceList",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					},
+					{
+						"activity": "LookupTenant",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('LookupTenant').output.value",
+						"type": "Expression"
+					},
+					"condition": {
+						"value": "@and(and(if(equals(toLower(pipeline().parameters.countries),'all'),bool(1),contains(variables('countryList'),concat('''',item().country,''''))),if(equals(toLower(pipeline().parameters.sources),'all'),bool(1),contains(variables('sourceList'),item().interface))),equals(item().active,'1'))",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "CreateArrayOfTenants",
+				"type": "DatabricksNotebook",
+				"dependsOn": [
+					{
+						"activity": "FilterTenant",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "7.00:00:00",
+					"retry": 5,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"notebookPath": {
+						"value": "@concat(pipeline().parameters.workspace_path,'/Architecture/ADF_Process/CreateArrayOfTenants')",
+						"type": "Expression"
+					},
+					"baseParameters": {
+						"json_input": {
+							"value": "@string(activity('FilterTenant').output.value)",
+							"type": "Expression"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "LS_ADB_Trinity_Domain_Sales",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "Set successfull countries",
+				"type": "SetVariable",
+				"dependsOn": [
+					{
+						"activity": "Run BronzeToSilver for each tenant",
+						"dependencyConditions": [
+							"Completed"
+						]
+					}
+				],
+				"policy": {
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "parsedCountryList",
+					"value": {
+						"value": "@concat('(',join(variables('finalCountryList'),','),')')",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "Run SilverToGold for successfull countries",
+				"type": "IfCondition",
+				"dependsOn": [
+					{
+						"activity": "CustomDataFixing",
+						"dependencyConditions": [
+							"Completed"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"expression": {
+						"value": "@if(empty(variables('finalCountryList')),bool(0),bool(1))",
+						"type": "Expression"
+					},
+					"ifFalseActivities": [
+						{
+							"name": "Wait",
+							"type": "Wait",
+							"dependsOn": [],
+							"userProperties": [],
+							"typeProperties": {
+								"waitTimeInSeconds": 1
+							}
+						}
+					],
+					"ifTrueActivities": [
+						{
+							"name": "SilverToGold",
+							"type": "ExecutePipeline",
+							"dependsOn": [],
+							"policy": {
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"pipeline": {
+									"referenceName": "SilverToGold",
+									"type": "PipelineReference"
+								},
+								"waitOnCompletion": true,
+								"parameters": {
+									"countryList": {
+										"value": "@variables('parsedCountryList')",
+										"type": "Expression"
+									},
+									"source": {
+										"value": "@pipeline().parameters.sources",
+										"type": "Expression"
+									},
+									"branch": {
+										"value": "@pipeline().parameters.branch",
+										"type": "Expression"
+									},
+									"PipelineRunID": {
+										"value": "@pipeline().RunId",
+										"type": "Expression"
+									},
+									"branch_adf_config": {
+										"value": "@pipeline().parameters.branch_adf_config",
+										"type": "Expression"
+									},
+									"cluster_id": {
+										"value": "@pipeline().parameters.cluster_id",
+										"type": "Expression"
+									},
+									"delete_data_before_load": {
+										"value": "@pipeline().parameters.delete_data_before_load",
+										"type": "Expression"
+									},
+									"schema_filter": {
+										"value": "@variables('schema_filter')",
+										"type": "Expression"
+									},
+									"table_filter": {
+										"value": "@pipeline().parameters.table_filter",
+										"type": "Expression"
+									},
+									"environment": {
+										"value": "@pipeline().globalParameters.environment",
+										"type": "Expression"
+									}
+								}
+							}
+						}
+					]
+				}
+			},
+			{
+				"name": "DeleteData",
+				"type": "IfCondition",
+				"dependsOn": [
+					{
+						"activity": "CreateArrayOfTenants",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					},
+					{
+						"activity": "ForEachSourceSchema",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"expression": {
+						"value": "@pipeline().parameters.delete_data_before_load",
+						"type": "Expression"
+					},
+					"ifFalseActivities": [
+						{
+							"name": "WaitOneSecond",
+							"type": "Wait",
+							"dependsOn": [],
+							"userProperties": [],
+							"typeProperties": {
+								"waitTimeInSeconds": 1
+							}
+						}
+					],
+					"ifTrueActivities": [
+						{
+							"name": "delete_data_notebook",
+							"type": "DatabricksNotebook",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "7.00:00:00",
+								"retry": 5,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"notebookPath": {
+									"value": "@concat(pipeline().parameters.workspace_path,'/Architecture/DeleteData/DeleteData')",
+									"type": "Expression"
+								},
+								"baseParameters": {
+									"countries": {
+										"value": "@pipeline().parameters.countries",
+										"type": "Expression"
+									},
+									"source": {
+										"value": "@pipeline().parameters.sources",
+										"type": "Expression"
+									},
+									"environment": {
+										"value": "@pipeline().globalParameters.environment",
+										"type": "Expression"
+									},
+									"table_filter": {
+										"value": "@string(pipeline().parameters.table_filter)",
+										"type": "Expression"
+									}
+								}
+							},
+							"linkedServiceName": {
+								"referenceName": "LS_ADB_Trinity_Domain_Sales",
+								"type": "LinkedServiceReference"
+							}
+						}
+					]
+				}
+			},
+			{
+				"name": "CustomDataFixing",
+				"description": "This pipeline includes operations that make transformations with custom script, i.e. not using the etl framework.",
+				"type": "ExecutePipeline",
+				"dependsOn": [
+					{
+						"activity": "Set successfull countries",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"pipeline": {
+						"referenceName": "CustomDataFixing",
+						"type": "PipelineReference"
+					},
+					"waitOnCompletion": true,
+					"parameters": {
+						"countries": {
+							"value": "@variables('parsedCountryList')",
+							"type": "Expression"
+						},
+						"source": {
+							"value": "@pipeline().parameters.sources",
+							"type": "Expression"
+						},
+						"cluster_id": {
+							"value": "@pipeline().parameters.cluster_id",
+							"type": "Expression"
+						},
+						"workspace_path": {
+							"value": "@pipeline().parameters.workspace_path",
+							"type": "Expression"
+						},
+						"aray_of_tenants": {
+							"value": "@activity('CreateArrayOfTenants').output.Runoutput",
+							"type": "Expression"
+						},
+						"lag": {
+							"value": "@pipeline().parameters.lag",
+							"type": "Expression"
+						}
+					}
+				}
+			},
+			{
+				"name": "SourceSchemaLookup",
+				"type": "Lookup",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "7.00:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "DelimitedTextSource",
+						"storeSettings": {
+							"type": "AzureBlobFSReadSettings",
+							"recursive": true,
+							"enablePartitionDiscovery": false
+						},
+						"formatSettings": {
+							"type": "DelimitedTextReadSettings"
+						}
+					},
+					"dataset": {
+						"referenceName": "DS_CSV_CONFIG_FILE",
+						"type": "DatasetReference",
+						"parameters": {
+							"FileName": "sourceschema_map.csv",
+							"ContainerName": {
+								"value": "@pipeline().globalParameters.adlstrinity_blob_config",
+								"type": "Expression"
+							}
+						}
+					},
+					"firstRowOnly": false
+				}
+			},
+			{
+				"name": "ForEachSourceSchema",
+				"type": "ForEach",
+				"dependsOn": [
+					{
+						"activity": "SourceSchemaLookup",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					},
+					{
+						"activity": "Set sourceList",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('SourceSchemaLookUp').output.Value",
+						"type": "Expression"
+					},
+					"activities": [
+						{
+							"name": "If Condition1",
+							"type": "IfCondition",
+							"dependsOn": [],
+							"userProperties": [],
+							"typeProperties": {
+								"expression": {
+									"value": "@contains(variables('sourceList'),item().source)",
+									"type": "Expression"
+								},
+								"ifTrueActivities": [
+									{
+										"name": "Append to schema_filter",
+										"description": "",
+										"type": "AppendVariable",
+										"dependsOn": [],
+										"userProperties": [],
+										"typeProperties": {
+											"variableName": "schema_filter",
+											"value": {
+												"value": "@item().Schemaname",
+												"type": "Expression"
+											}
+										}
+									}
+								]
+							}
+						}
+					]
+				}
+			},
+			{
+				"name": "Failure Alert",
+				"type": "WebActivity",
+				"dependsOn": [
+					{
+						"activity": "Get ADF Environment",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "7.00:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"method": "POST",
+					"headers": {
+						"Content-Type": "application/json"
+					},
+					"url": "https://prod-219.westeurope.logic.azure.com:443/workflows/d60deb78b30f4a3ba9eb51035f34bfc7/triggers/manual/paths/invoke?api-version=2016-10-01&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=T24Z4vTQhbfEpGq19aA4_2WHDqImRQzfgn8nnCnGBn8",
+					"body": {
+						"value": "{\"DataFactoryName\":\"@{pipeline().DataFactory}\",\n\"PipelineName\":\"BronzeToSilver\",\n\"Subject\":\"An error has occurred in BronzeToSilver: Environment = @{variables('dataFactoryEnvironment')}\",\n\"Message\":\"BronzeToSilver has failed for country-source : @{concat('(',join(variables('failedCountryList'),','),')')}<br> RunID : @{pipeline().RunId}<br> Environment : @{variables('dataFactoryEnvironment')}\",\n\"EmailTo\":\"@{if(equals(variables('dataFactoryEnvironment'), 'PROD'), 'DLSalesExecutionProduction@rb.com', 'DLSalesExecutionDevOps@rb.com')}\"}",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "Get ADF Environment",
+				"type": "SetVariable",
+				"dependsOn": [
+					{
+						"activity": "Run BronzeToSilver for each tenant",
+						"dependencyConditions": [
+							"Failed"
+						]
+					}
+				],
+				"policy": {
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "dataFactoryEnvironment",
+					"value": {
+						"value": "@if(equals(pipeline().DataFactory,'weuazpvirdfslextpul001'),'PROD',if(equals(pipeline().DataFactory,'weuazpvirdfslexppul001'), 'QA', 'DEV'))",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "IF PROD then trigger export",
+				"description": "No longer required as solution is in Unity Catalog now. Instead views should be created for consumers",
+				"type": "IfCondition",
+				"state": "Inactive",
+				"onInactiveMarkAs": "Succeeded",
+				"dependsOn": [
+					{
+						"activity": "Run SilverToGold for successfull countries",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"expression": {
+						"value": "@equals(pipeline().globalParameters.environment, 'prod')",
+						"type": "Expression"
+					},
+					"ifFalseActivities": [
+						{
+							"name": "If not prod and not active country wait 1 second_copy1",
+							"type": "Wait",
+							"dependsOn": [],
+							"userProperties": [],
+							"typeProperties": {
+								"waitTimeInSeconds": 1
+							}
+						}
+					],
+					"ifTrueActivities": [
+						{
+							"name": "Execute Export pipeline",
+							"type": "ExecutePipeline",
+							"dependsOn": [],
+							"policy": {
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"pipeline": {
+									"referenceName": "Export",
+									"type": "PipelineReference"
+								},
+								"waitOnCompletion": true,
+								"parameters": {
+									"parsedCountryList": {
+										"value": "@variables('parsedCountryList')",
+										"type": "Expression"
+									},
+									"cluster_id": {
+										"value": "@pipeline().parameters.cluster_id",
+										"type": "Expression"
+									},
+									"sourceList": {
+										"value": "@variables('sourceList')",
+										"type": "Expression"
+									}
+								}
+							}
+						}
+					]
+				}
+			},
+			{
+				"name": "LookupCustomScript",
+				"type": "Lookup",
+				"dependsOn": [
+					{
+						"activity": "IF PROD then trigger export",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "DelimitedTextSource",
+						"storeSettings": {
+							"type": "AzureBlobFSReadSettings",
+							"recursive": true,
+							"enablePartitionDiscovery": false
+						},
+						"formatSettings": {
+							"type": "DelimitedTextReadSettings"
+						}
+					},
+					"dataset": {
+						"referenceName": "DS_CSV_CONFIG_FILE",
+						"type": "DatasetReference",
+						"parameters": {
+							"FileName": "custom_scripts.csv",
+							"ContainerName": {
+								"value": "@pipeline().globalParameters.adlstrinity_blob_config",
+								"type": "Expression"
+							}
+						}
+					},
+					"firstRowOnly": false
+				}
+			},
+			{
+				"name": "Filter passed country",
+				"type": "Filter",
+				"dependsOn": [
+					{
+						"activity": "LookupCustomScript",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('LookupCustomScript').output.value",
+						"type": "Expression"
+					},
+					"condition": {
+						"value": "@and(contains(variables('parsedCountryList'),item().country),contains(variables('sourceList'),item().source))",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "Execute CustomLoadAfterOuter",
+				"type": "ExecutePipeline",
+				"dependsOn": [
+					{
+						"activity": "Filter passed country",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"pipeline": {
+						"referenceName": "CustomLoadAfterOuter",
+						"type": "PipelineReference"
+					},
+					"waitOnCompletion": true,
+					"parameters": {
+						"LookupScript": {
+							"value": "@activity('Filter passed country').output.value",
+							"type": "Expression"
+						}
+					}
+				}
+			}
+		],
+		"parameters": {
+			"countries": {
+				"type": "string",
+				"defaultValue": "('ES','PT')"
+			},
+			"sources": {
+				"type": "string",
+				"defaultValue": "(Veeva)"
+			},
+			"month": {
+				"type": "string",
+				"defaultValue": "auto"
+			},
+			"date": {
+				"type": "string",
+				"defaultValue": "auto"
+			},
+			"lag": {
+				"type": "string",
+				"defaultValue": "0,1,2"
+			},
+			"branch": {
+				"type": "string",
+				"defaultValue": "master"
+			},
+			"environment": {
+				"type": "string",
+				"defaultValue": "mart"
+			},
+			"branch_adf_config": {
+				"type": "string",
+				"defaultValue": "master"
+			},
+			"cluster_id": {
+				"type": "string",
+				"defaultValue": "0429-113643-20368004"
+			},
+			"delete_data_before_load": {
+				"type": "bool",
+				"defaultValue": false
+			},
+			"workspace_path": {
+				"type": "string",
+				"defaultValue": "/Workspace/Repos/Project - Pharma Cockpit/trinity-product-pharmacockpit-databricks/ADF"
+			},
+			"cluster_id_for_custom_logic": {
+				"type": "string",
+				"defaultValue": "0429-113643-20368004"
+			},
+			"etl_key_param": {
+				"type": "array",
+				"defaultValue": []
+			},
+			"table_filter": {
+				"type": "array",
+				"defaultValue": []
+			}
+		},
+		"variables": {
+			"countryList": {
+				"type": "Array"
+			},
+			"sourceList": {
+				"type": "Array"
+			},
+			"finalCountryList": {
+				"type": "Array"
+			},
+			"parsedCountryList": {
+				"type": "String"
+			},
+			"schema_filter": {
+				"type": "Array",
+				"defaultValue": []
+			},
+			"failedCountryList": {
+				"type": "Array"
+			},
+			"dataFactoryEnvironment": {
+				"type": "String"
+			}
+		},
+		"folder": {
+			"name": "Common"
+		},
+		"annotations": [],
+		"lastPublishTime": "2022-03-09T20:20:21Z"
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}

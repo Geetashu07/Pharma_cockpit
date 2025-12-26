@@ -1,0 +1,91 @@
+MERGE INTO $environment.sales_pharma_cockpit_gold.mart_newproductdevelopment AS TGT 
+USING staging_newproductdevelopment AS SRC 
+ON TGT.NPDId = SRC.NPDId
+   AND TGT.Source = '$source'
+   AND TGT.Country IN $countries
+   AND TGT.Country = SRC.Country
+
+WHEN MATCHED THEN
+UPDATE SET
+  TGT.NPDId = SRC.NPDId,
+  TGT.NPDSrcId = SRC.NPDSrcId,
+  TGT.ExecAccountId = SRC.ExecAccountId,
+  TGT.ExecAccountSrcId = SRC.ExecAccountSrcId,
+  TGT.ExecProductId = SRC.ExecProductId,
+  TGT.ExecProductSrcId = SRC.ExecProductSrcId,
+  TGT.CallId = SRC.CallId,
+  TGT.CallSrcId = SRC.CallSrcId,
+  TGT.CycleId = SRC.CycleId,
+  TGT.CycleSrcId = SRC.CycleSrcId,
+  TGT.SalesRepId = SRC.SalesRepId,
+  TGT.SalesRepSrcId = SRC.SalesRepSrcId,
+  TGT.SalesTerritoryId = SRC.SalesTerritoryId,
+  TGT.SalesTerritorySrcId = SRC.SalesTerritorySrcId,
+  TGT.CallDateKey = SRC.CallDateKey,
+  TGT.NPDDetailed = SRC.NPDDetailed,
+  TGT.NPDOrdered = SRC.NPDOrdered,
+  TGT.NPDAvailOnShelf = SRC.NPDAvailOnShelf,
+  TGT.Source = SRC.Source,
+  TGT.Country = SRC.Country,
+  TGT.Source_Filename = SRC.Source_Filename,
+  TGT.LastModifiedDate = SRC.LastModifiedDate,
+  TGT.ETLDate = SRC.ETLDate,
+  TGT.DQ = SRC.DQ,
+  TGT.DQR = SRC.DQR
+WHEN NOT MATCHED THEN
+INSERT (
+  NPDId,
+  NPDSrcId,
+  ExecAccountId,
+  ExecAccountSrcId,
+  ExecProductId,
+  ExecProductSrcId,
+  CallId,
+  CallSrcId,
+  CycleId,
+  CycleSrcId,
+  SalesRepId,
+  SalesRepSrcId,
+  SalesTerritoryId,
+  SalesTerritorySrcId,
+  CallDateKey,
+  NPDDetailed,
+  NPDOrdered,
+  NPDAvailOnShelf,
+  Source,
+  Country,
+  Source_Filename,
+  LastModifiedDate,
+  CreatedDate,
+  ETLDate,
+  DQ,
+  DQR
+)
+VALUES (
+  SRC.NPDId,
+  SRC.NPDSrcId,
+  SRC.ExecAccountId,
+  SRC.ExecAccountSrcId,
+  SRC.ExecProductId,
+  SRC.ExecProductSrcId,
+  SRC.CallId,
+  SRC.CallSrcId,
+  SRC.CycleId,
+  SRC.CycleSrcId,
+  SRC.SalesRepId,
+  SRC.SalesRepSrcId,
+  SRC.SalesTerritoryId,
+  SRC.SalesTerritorySrcId,
+  SRC.CallDateKey,
+  SRC.NPDDetailed,
+  SRC.NPDOrdered,
+  SRC.NPDAvailOnShelf,
+  SRC.Source,
+  SRC.Country,
+  SRC.Source_Filename,
+  SRC.LastModifiedDate,
+  SRC.CreatedDate,
+  SRC.ETLDate,
+  SRC.DQ,
+  SRC.DQR
+);

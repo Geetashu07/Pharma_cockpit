@@ -1,0 +1,28 @@
+CREATE OR REPLACE TEMPORARY VIEW STAGING_SALESORDERITEM AS
+SELECT
+CONCAT_WS('_', Source, Country, SalesOrderItemSrcId) AS SalesOrderItemId,
+SalesOrderItemSrcId,
+CONCAT_WS('_', Source, Country, SalesOrderSrcId) AS SalesOrderId,
+SalesOrderSrcId,
+CONCAT_WS('_', Source, Country, ExecProductSrcId) AS ExecProductId,
+ExecProductSrcId,
+Country,
+CreatedDate,
+Currency,
+DeliveryStatus_LOV,
+IsDeleted,
+IsDiscounted,
+IsFreeGoods,
+ItemAmountDiscount,
+ItemAmountGross,
+ItemAmountNet,
+ItemQuantityDelivered,
+ItemQuantityFree,
+ItemQuantityOrdered,
+LastModifiedDate,
+OrderDateKey,
+SourceFile,
+Source,
+coalesce(date_format(cast(LastModifiedDate as timestamp),'yyyyMMdd'),date_id) as DATE_ID,
+ETLDate
+FROM DEDUP_SALESORDERITEM;

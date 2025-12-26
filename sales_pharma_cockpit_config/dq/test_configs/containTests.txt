@@ -1,0 +1,27 @@
+schema,table,column,_values,isBlock,isActive,triage
+sales_pharma_cockpit_gold,mart_call,IsBlitzCall,"(true,false)",0,1,SourceDataQuality
+sales_pharma_cockpit_gold,mart_call,IsHCPCall,"(true,false)",0,1,SourceDataQuality
+sales_pharma_cockpit_gold,mart_call,IsParentCall,"(true,false)",0,1,SourceDataQuality
+sales_pharma_cockpit_gold,mart_call,IsKeyMessage,"(true,false)",0,1,SourceDataQuality
+sales_pharma_cockpit_gold,mart_callattendee,IsBlitzCall,"(true,false)",0,1,SourceDataQuality
+sales_pharma_cockpit_gold,mart_callattendee,IsHCPCall,"(true,false)",0,1,SourceDataQuality
+sales_pharma_cockpit_gold,mart_callattendee,IsParentCall,"(true,false)",0,1,SourceDataQuality
+sales_pharma_cockpit_gold,mart_callattendee,IsKeyMessage,"(true,false)",0,1,SourceDataQuality
+sales_pharma_cockpit_gold,mart_sentemail,clicked,"(true,false)",0,1,SourceDataQuality
+sales_pharma_cockpit_gold,mart_callattendee,IsExternalAttendee,(true),1,1,Call
+sales_pharma_cockpit_gold,mart_sentemail,Status,"('Dropped_vod','Unsubscribed_vod','Failed_vod','Bounced_vod','Delivered_vod','Sent_vod','Scheduled_vod','Marked_Spam_vod')",0,1,SourceDataQuality
+sales_pharma_cockpit_gold,medicalsalesmart_stage_cycle_fact,BusinessUnit,"('HEALTH','NUTRITION','HYBRID','UNKNOWN')",0,1,KpiFact
+sales_pharma_cockpit_gold,medicalsalesmart_stage_cycle_fact,Classification,"('A','B','C','D','unclass')",0,1,KpiFact
+sales_pharma_cockpit_gold,medicalsalesmart_stage_cycle_fact,CycleReportingSpecialty,"('Administration','Allergology and Immunology','Cardiology','Dietetics','Emergency Medicine','Family Medicine','Gastroenterology','General Practice','Geriatrics','Infectious Disease','Internal Medicine','Midwifery','Nurse','Nutrition','Obstetrics and Gynecology','Orthopedics','Other Specialty','Otolaryngology','Palliative Care','Pathology','Pediatrics','Pharmacology','Specialty Training','Surgery','Therapy','Unknown','Admin PPEP')",0,1,KpiFact
+sales_pharma_cockpit_gold,medicalsalesmart_stage_interaction_fact,BusinessUnit,"('HEALTH','NUTRITION','HYBRID','UNKNOWN')",0,1,KpiFact
+sales_pharma_cockpit_gold,medicalsalesmart_stage_interaction_fact,Classification,"('A','B','C','D','unclass')",0,1,KpiFact
+sales_pharma_cockpit_gold,medicalsalesmart_stage_interaction_fact,CallReportingSpecialty,"('Administration','Allergology and Immunology','Cardiology','Dietetics','Emergency Medicine','Family Medicine','Gastroenterology','General Practice','Geriatrics','Infectious Disease','Internal Medicine','Midwifery','Nurse','Nutrition','Obstetrics and Gynecology','Orthopedics','Other Specialty','Otolaryngology','Palliative Care','Pathology','Pediatrics','Pharmacology','Specialty Training','Surgery','Therapy','Unknown','Admin PPEP')",0,1,KpiFact
+sales_pharma_cockpit_gold,medicalsalesmart_stage_medical_fact_market,class,"('A','B','C','D','unclass','total','NA')",0,1,KpiFact
+sales_pharma_cockpit_gold,medicalsalesmart_stage_medical_fact_market,business_unit,"('HEALTH','NUTRITION','HYBRID','UNKNOWN')",0,1,KpiFact
+sales_pharma_cockpit_gold,medicalsalesmart_stage_medical_fact_market,specialty,"('Administration','Allergology','Allergology and Immunology','Cardiology','Dietetics','Emergency Medicine','Family Medicine','Gastroenterology','General Practice','Geriatrics','Infectious Disease','Internal Medicine','Midwifery','Neonatology','Nurse','Nutrition','Obstetrics and Gynecology','Orthopedics','Other Specialty','Otolaryngology','Otorhinolaryngology','Palliative Care','Pathology','Pediatrics','Pharmacology','Pneumology','Resident','Specialty Training','Surgery','Therapy','Unknown','Managers','Sales Reps','NA','Admin PPEP')",0,1,KpiFact
+sales_pharma_cockpit_gold,medicalsalesmart_stage_category_fact_market,class,"('A','B','C','D','unclass','total','NA')",0,1,KpiFact
+sales_pharma_cockpit_gold,medicalsalesmart_stage_category_fact_market,business_unit,"('HEALTH','NUTRITION','HYBRID','UNKNOWN')",0,1,KpiFact
+sales_pharma_cockpit_gold,medicalsalesmart_stage_category_fact_market,specialty,"('Administration','Allergology','Allergology and Immunology','Cardiology','Dietetics','Emergency Medicine','Family Medicine','Gastroenterology','General Practice','Geriatrics','Infectious Disease','Internal Medicine','Midwifery','Neonatology','Nurse','Nutrition','Obstetrics and Gynecology','Orthopedics','Other Specialty','Otolaryngology','Otorhinolaryngology','Palliative Care','Pathology','Pediatrics','Pharmacology','Pneumology','Resident','Specialty Training','Surgery','Therapy','Unknown','Managers','Sales Reps','NA','Admin PPEP')",0,1,KpiFact
+sales_pharma_cockpit_gold,medicalsalesmart_stage_medical_fact_salesrep,class,"('A','B','C','D','unclass','total','NA')",0,1,KpiFact
+sales_pharma_cockpit_gold,medicalsalesmart_stage_medical_fact_salesrep,business_unit,"('HEALTH','NUTRITION','HYBRID','UNKNOWN')",0,1,KpiFact
+sales_pharma_cockpit_gold,medicalsalesmart_stage_medical_fact_salesrep,specialty,"('Administration','Allergology','Allergology and Immunology','Cardiology','Dietetics','Emergency Medicine','Family Medicine','Gastroenterology','General Practice','Geriatrics','Infectious Disease','Internal Medicine','Midwifery','Neonatology','Nurse','Nutrition','Obstetrics and Gynecology','Orthopedics','Other Specialty','Otolaryngology','Otorhinolaryngology','Palliative Care','Pathology','Pediatrics','Pharmacology','Pneumology','Resident','Specialty Training','Surgery','Therapy','Unknown','Managers','Sales Reps','NA','Admin PPEP')",0,1,KpiFact

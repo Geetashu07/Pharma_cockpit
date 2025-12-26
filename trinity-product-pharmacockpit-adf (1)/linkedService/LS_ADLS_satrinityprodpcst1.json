@@ -1,0 +1,11 @@
+{
+	"name": "LS_ADLS_satrinityprodpcst1",
+	"properties": {
+		"description": "bronze, raw, config storage accounts of prod",
+		"annotations": [],
+		"type": "AzureBlobFS",
+		"typeProperties": {
+			"url": "https://satrinityprodpcst1.dfs.core.windows.net/"
+		}
+	}
+}

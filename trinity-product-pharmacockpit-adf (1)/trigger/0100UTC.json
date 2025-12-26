@@ -1,0 +1,39 @@
+{
+	"name": "0100UTC",
+	"properties": {
+		"description": "Trigger for PK sellout and product data from Newspage_HC",
+		"annotations": [],
+		"runtimeState": "Started",
+		"pipelines": [
+			{
+				"pipelineReference": {
+					"referenceName": "ArchiveNewspage",
+					"type": "PipelineReference"
+				},
+				"parameters": {
+					"p_cluster_id": "0115-122858-link915",
+					"p_countries": "('PK')",
+					"p_channel": "HC",
+					"p_uat": false
+				}
+			}
+		],
+		"type": "ScheduleTrigger",
+		"typeProperties": {
+			"recurrence": {
+				"frequency": "Day",
+				"interval": 1,
+				"startTime": "2025-08-26T09:17:00Z",
+				"timeZone": "UTC",
+				"schedule": {
+					"minutes": [
+						0
+					],
+					"hours": [
+						1
+					]
+				}
+			}
+		}
+	}
+}

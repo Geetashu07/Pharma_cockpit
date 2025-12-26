@@ -1,0 +1,65 @@
+CREATE OR REPLACE TEMPORARY VIEW DEDUP_PERIOD_DIM AS
+SELECT
+    PERIOD_ID,
+    DESCRIPTION,
+    START_DATE,
+    END_DATE,
+    MONTH_COUNT,
+    --CURRENT_PERIOD_IND,
+    --RECENT_12M_CYCLE_IND,
+    PERIOD_TYPE,
+    STATUS,
+    ALLOW_RATINGS_EDIT,
+    ALLOW_SALES_PLAN_EDIT,
+    EXTERNAL_ID_1,
+    TENANT_ID,
+    PRE_CYCLE_DATE,
+    GRACE_PERIOD_END,
+    COMMENTS,
+    SOURCEFILE,
+    DATE_ID
+FROM
+(select 
+    row_number() OVER (
+        PARTITION BY (
+            PERIOD_ID,
+            DESCRIPTION,
+            START_DATE,
+            END_DATE,
+            MONTH_COUNT,
+            --CURRENT_PERIOD_IND,
+            --RECENT_12M_CYCLE_IND,
+            PERIOD_TYPE,
+            STATUS,
+            ALLOW_RATINGS_EDIT,
+            ALLOW_SALES_PLAN_EDIT,
+            EXTERNAL_ID_1,
+            TENANT_ID,
+            PRE_CYCLE_DATE,
+            GRACE_PERIOD_END,
+            COMMENTS)
+        ORDER BY (
+            DATE_ID,
+            DATE_INSERTED
+        ) DESC) as ROWNUM,
+    PERIOD_ID,
+    DESCRIPTION,
+    START_DATE,
+    END_DATE,
+    MONTH_COUNT,
+    --CURRENT_PERIOD_IND,
+    --RECENT_12M_CYCLE_IND,
+    PERIOD_TYPE,
+    STATUS,
+    ALLOW_RATINGS_EDIT,
+    ALLOW_SALES_PLAN_EDIT,
+    EXTERNAL_ID_1,
+    TENANT_ID,
+    PRE_CYCLE_DATE,
+    GRACE_PERIOD_END,
+    COMMENTS,
+    SOURCEFILE,
+    DATE_ID
+ FROM
+IQVIA46_PERIOD_DIM) 
+WHERE ROWNUM = 1

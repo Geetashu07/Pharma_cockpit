@@ -1,0 +1,272 @@
+{
+	"name": "DatabricksToHyperscale_PY",
+	"properties": {
+		"description": "Pushes data from databricks to hyper scale.",
+		"activities": [
+			{
+				"name": "ForEach",
+				"description": "Pushes partitioned data from databricks to hyper scale.",
+				"type": "ForEach",
+				"dependsOn": [
+					{
+						"activity": "IsActive",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('IsActive').output.value",
+						"type": "Expression"
+					},
+					"isSequential": false,
+					"batchCount": 15,
+					"activities": [
+						{
+							"name": "Run DatabricksToHyperscale_PY",
+							"type": "DatabricksNotebook",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "0.05:00:00",
+								"retry": 1,
+								"retryIntervalInSeconds": 300,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [
+								{
+									"name": "tableName",
+									"value": "@{concat(item().SourceDatabase,'.',item().SourceTable)}"
+								}
+							],
+							"typeProperties": {
+								"notebookPath": {
+									"value": "@concat(pipeline().parameters.workspace_path,'/Architecture/Sales Execution Model/Databricks to Hyperscale/DatabricksToHyperscale_PY')",
+									"type": "Expression"
+								},
+								"baseParameters": {
+									"SourceDatabase": {
+										"value": "@item().SourceDatabase",
+										"type": "Expression"
+									},
+									"TableName": {
+										"value": "@item().SourceTable",
+										"type": "Expression"
+									},
+									"TargetDatabase": {
+										"value": "@item().TargetDatabase",
+										"type": "Expression"
+									},
+									"TargetSchema": {
+										"value": "@item().TargetSchema",
+										"type": "Expression"
+									},
+									"Environment": {
+										"value": "@pipeline().globalParameters.environment",
+										"type": "Expression"
+									}
+								}
+							},
+							"linkedServiceName": {
+								"referenceName": "LS_ADB_Trinity_Domain_Sales",
+								"type": "LinkedServiceReference"
+							}
+						}
+					]
+				}
+			},
+			{
+				"name": "LoadConfigFile",
+				"description": "Performs lookup on text file specified by filename parameter. Lookup provides table names, is active (1 or 0, include or not include in process) and is partitioned (1 or 0, partitioned or not partitioned).\n\nText file located in sqlscripts folder.",
+				"type": "Lookup",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "7.00:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "DelimitedTextSource",
+						"storeSettings": {
+							"type": "AzureBlobFSReadSettings",
+							"recursive": true,
+							"enablePartitionDiscovery": false
+						},
+						"formatSettings": {
+							"type": "DelimitedTextReadSettings"
+						}
+					},
+					"dataset": {
+						"referenceName": "DS_CSV_CONFIG_FILE",
+						"type": "DatasetReference",
+						"parameters": {
+							"FileName": {
+								"value": "@concat('ADFConfigs_CICD/',pipeline().parameters.branch_adf_config,'/CustomConfigs/PowerAppsConfigs/CommonConfigs/',pipeline().parameters.filename)",
+								"type": "Expression"
+							},
+							"ContainerName": {
+								"value": "@pipeline().globalParameters.adlstrinity_blob_config",
+								"type": "Expression"
+							}
+						}
+					},
+					"firstRowOnly": false
+				}
+			},
+			{
+				"name": "IsActive",
+				"description": "Filters for active tables (determined by isactive column in data provided from lookup).",
+				"type": "Filter",
+				"dependsOn": [
+					{
+						"activity": "CheckPowerAppAreaParam",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@variables('ConfigsArray')",
+						"type": "Expression"
+					},
+					"condition": {
+						"value": "@and(\n\tequals(\n\t\titem().IsActive,\n\t\t'1'\n\t\t)\n\t,\n\tequals(\n\t\ttoLower(pipeline().parameters.FilterTables),\n\t\tif(\n\t\t\tequals(toLower(pipeline().parameters.FilterTables),'all'),\n\t\t\t'all',\n\t\t\ttoLower(item().SourceTable))\n\t\t)\n\t)",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "CheckPowerAppAreaParam",
+				"type": "IfCondition",
+				"dependsOn": [
+					{
+						"activity": "LoadConfigFile",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"expression": {
+						"value": "@bool(contains(first(activity('LoadConfigFile').output.value), 'PowerAppArea'))",
+						"type": "Expression"
+					},
+					"ifFalseActivities": [
+						{
+							"name": "PowerAppAreaNotPresent",
+							"type": "SetVariable",
+							"dependsOn": [],
+							"policy": {
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"variableName": "ConfigsArray",
+								"value": {
+									"value": "@activity('LoadConfigFile').output.value",
+									"type": "Expression"
+								}
+							}
+						}
+					],
+					"ifTrueActivities": [
+						{
+							"name": "PowerAppArea",
+							"type": "Filter",
+							"dependsOn": [],
+							"userProperties": [],
+							"typeProperties": {
+								"items": {
+									"value": "@activity('LoadConfigFile').output.value",
+									"type": "Expression"
+								},
+								"condition": {
+									"value": "@equals(toLower(pipeline().parameters.PowerAppArea),if(equals(toLower(pipeline().parameters.PowerAppArea),'all'),'all',toLower(item().PowerAppArea)))",
+									"type": "Expression"
+								}
+							}
+						},
+						{
+							"name": "PowerAppAreaFiltered",
+							"type": "SetVariable",
+							"dependsOn": [
+								{
+									"activity": "PowerAppArea",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"policy": {
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"variableName": "ConfigsArray",
+								"value": {
+									"value": "@activity('PowerAppArea').output.value",
+									"type": "Expression"
+								}
+							}
+						}
+					]
+				}
+			}
+		],
+		"parameters": {
+			"filename": {
+				"type": "string",
+				"defaultValue": "DatabricksToHyperscalePowerAppsCommonConfig.csv"
+			},
+			"TargetSchema": {
+				"type": "string",
+				"defaultValue": "mapping"
+			},
+			"FilterTables": {
+				"type": "string",
+				"defaultValue": "all"
+			},
+			"branch_adf_config": {
+				"type": "string",
+				"defaultValue": "master"
+			},
+			"cluster_id": {
+				"type": "string",
+				"defaultValue": "0429-113643-20368004"
+			},
+			"workspace_path": {
+				"type": "string",
+				"defaultValue": "/Workspace/Repos/Project - Pharma Cockpit/trinity-product-pharmacockpit-databricks/ADF"
+			},
+			"PowerAppArea": {
+				"type": "string",
+				"defaultValue": "all"
+			},
+			"environment": {
+				"type": "string"
+			}
+		},
+		"variables": {
+			"ConfigsArray": {
+				"type": "Array"
+			}
+		},
+		"folder": {
+			"name": "Common/DatabricksToHyperscale"
+		},
+		"annotations": [],
+		"lastPublishTime": "2024-07-08T11:39:43Z"
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}

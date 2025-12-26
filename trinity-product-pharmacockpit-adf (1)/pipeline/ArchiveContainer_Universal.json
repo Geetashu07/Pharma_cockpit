@@ -1,0 +1,189 @@
+{
+	"name": "ArchiveContainer_Universal",
+	"properties": {
+		"description": "Move all files recursively from land directory into stage directory, copy from stage directory to bronze directory.",
+		"activities": [
+			{
+				"name": "CopyToBronze",
+				"description": "Custom script for moving files from archive to bronze",
+				"type": "DatabricksNotebook",
+				"dependsOn": [
+					{
+						"activity": "MovetoContainer_Universal",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "7.00:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"notebookPath": {
+						"value": "@concat(\n    pipeline().parameters.workspace_path, \n    '/ArchiveContainer/CopyToBronze/universal_archive_to_bronze'\n)",
+						"type": "Expression"
+					},
+					"baseParameters": {
+						"source_directory": {
+							"value": "@concat(\n    '/Volumes/trinity_', \n    pipeline().globalParameters.environment, \n    '_domain_sales/sales_pharma_cockpit_raw/ev_trinity_', \n    pipeline().globalParameters.environment, \n    '_dd_trinity_', \n    pipeline().globalParameters.environment, \n    '_domain_sales_pharma_cockpit_raw/universal'\n)",
+							"type": "Expression"
+						},
+						"target_directory": {
+							"value": "@concat(\n    '/Volumes/trinity_', \n    pipeline().globalParameters.environment, \n    '_domain_sales/sales_pharma_cockpit_bronze/ev_trinity_', \n    pipeline().globalParameters.environment, \n    '_dd_trinity_', \n    pipeline().globalParameters.environment, \n    '_domain_sales_pharma_cockpit_bronze/universal/universal_archive'\n)",
+							"type": "Expression"
+						},
+						"lag": {
+							"value": "@pipeline().parameters.lag",
+							"type": "Expression"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "LS_ADB_Trinity_Domain_Sales",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "Send Email 1",
+				"type": "WebActivity",
+				"state": "Inactive",
+				"onInactiveMarkAs": "Succeeded",
+				"dependsOn": [
+					{
+						"activity": "MovetoContainer_Universal",
+						"dependencyConditions": [
+							"Failed"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"method": "POST",
+					"url": "https://prod-219.westeurope.logic.azure.com:443/workflows/d60deb78b30f4a3ba9eb51035f34bfc7/triggers/manual/paths/invoke?api-version=2016-10-01&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=T24Z4vTQhbfEpGq19aA4_2WHDqImRQzfgn8nnCnGBn8",
+					"body": {
+						"value": "{\n   \"EmailTo\":\"@{pipeline().parameters.EmailTo}\",\n   \"Subject\":\"@{pipeline().Pipeline} pipeline failed\",\n   \"Path\":\"\",\n   \"Message\":\"ArchiveContainer pipeline is failed. kindly check and resolve the issue\"\n}",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "Send Email 2",
+				"type": "WebActivity",
+				"dependsOn": [
+					{
+						"activity": "CopyToBronze",
+						"dependencyConditions": [
+							"Failed"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"method": "POST",
+					"url": "https://prod-219.westeurope.logic.azure.com:443/workflows/d60deb78b30f4a3ba9eb51035f34bfc7/triggers/manual/paths/invoke?api-version=2016-10-01&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=T24Z4vTQhbfEpGq19aA4_2WHDqImRQzfgn8nnCnGBn8",
+					"body": {
+						"value": "{\n   \"EmailTo\":\"@{pipeline().parameters.EmailTo}\",\n   \"Subject\":\"@{pipeline().Pipeline} pipeline failed\",\n   \"Path\":\"\",\n   \"Message\":\"ArchiveContainer pipeline is failed. kindly check and resolve the issue\"\n}",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "MovetoContainer_Universal",
+				"type": "IfCondition",
+				"dependsOn": [],
+				"userProperties": [],
+				"typeProperties": {
+					"expression": {
+						"value": "@equals(pipeline().parameters.country, 'RO')",
+						"type": "Expression"
+					},
+					"ifFalseActivities": [
+						{
+							"name": "ToExecute FR and DE",
+							"type": "ExecutePipeline",
+							"dependsOn": [],
+							"policy": {
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"pipeline": {
+									"referenceName": "Parent_SalesEx_extract_by_country",
+									"type": "PipelineReference"
+								},
+								"waitOnCompletion": true
+							}
+						}
+					],
+					"ifTrueActivities": [
+						{
+							"name": "To Execute RO Pipeline",
+							"type": "ExecutePipeline",
+							"dependsOn": [],
+							"policy": {
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"pipeline": {
+									"referenceName": "Parent_SalesEx_extract_by_country_RO",
+									"type": "PipelineReference"
+								},
+								"waitOnCompletion": true
+							}
+						}
+					]
+				}
+			}
+		],
+		"parameters": {
+			"lag": {
+				"type": "string",
+				"defaultValue": "0,1"
+			},
+			"cluster_id": {
+				"type": "string",
+				"defaultValue": "0115-122858-link915"
+			},
+			"EmailTo": {
+				"type": "string",
+				"defaultValue": "hariharan.nallasamy@reckitt.com,pavankumar.ravi@reckitt.com,vaibhav.shukla@reckitt.com,anandavelu.murugan@reckitt.com,carlos.amaya@reckitt.com"
+			},
+			"workspace_path": {
+				"type": "string",
+				"defaultValue": "/Workspace/Repos/Project - Pharma Cockpit/trinity-product-pharmacockpit-databricks/ADF"
+			},
+			"country": {
+				"type": "string"
+			}
+		},
+		"variables": {
+			"dbname": {
+				"type": "String"
+			}
+		},
+		"folder": {
+			"name": "Archive"
+		},
+		"annotations": []
+	}
+}

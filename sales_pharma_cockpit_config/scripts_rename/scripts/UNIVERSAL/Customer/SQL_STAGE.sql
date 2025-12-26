@@ -1,0 +1,178 @@
+CREATE OR REPLACE TEMP VIEW stage_acct AS
+SELECT *,
+    sha1(CONCAT_WS('_', AccountSrcId,Status_LOV, Classification_LOV, RecordTypeId,AccountFormat,SAPPlanTo,TotalBirthsAnnually,
+TotalPretermBirthsAnnually,TotalTermBirthsAnnually,PercentBFforTotalBirth,PercentFFforTotalBirth,isDeleted,LEFT(LastModifiedDate,10) )) AS hashKey,
+    sha1(CONCAT_WS('_', AccountSrcId,Status_LOV, Classification_LOV, RecordTypeId,AccountFormat,SAPPlanTo,TotalBirthsAnnually,
+TotalPretermBirthsAnnually,TotalTermBirthsAnnually,PercentBFforTotalBirth,PercentFFforTotalBirth,isDeleted))  AS semanticHashKey
+FROM dedup_Account
+;
+
+--For each unique record (hash key) determine the  latest date the record can be found in archive (for end date)
+--use the earliest lastmodified date for start date of record (earliest because sometimes a record has lastmodified
+--date updated without any of the columns used to create hash key changing)
+
+CREATE OR REPLACE TEMP VIEW startEnd AS
+--Use last modified date to determine start of record, last time it was visible to determine end
+SELECT HashKey,DATE_FORMAT(CAST(MIN(LastModifiedDate) as TIMESTAMP), 'yyyyMMdd') AS StartDate, MAX(date_id)  AS EndDate
+FROM stage_acct
+GROUP BY hashKey
+
+;
+
+
+create or replace temporary view staging_1 as    
+select   
+
+
+concat('$source','_',Country,'_', AccountSrcId) as AccountId,
+concat('$source','_',Country,'_', ExecAccountSrcId) as ExecAccountId,
+cast('$source' as STRING) as Source,
+current_timestamp as ETLDate,
+AccountSrcId,
+ExecAccountSrcId,
+ManualMapId,
+IntelligentMapId,
+IntelligentMapLastUpd,
+concat('$source','_',Country,'_', AccountSrcId) as StraightThroughMapId,
+Country,
+SourceFile,
+IsDeleted,
+CreatedDate,
+SystemModStampKey,
+LastModifiedDate,
+SAPPlanTo,
+ExternalId1,
+ExternalId2,
+ExternalId3,
+ExternalId4,
+ExternalId5,
+OnekeyId,
+RecordTypeId,
+AccountFormat,
+--TradeType_LOV,
+TotalBirthsAnnually,
+TotalPretermBirthsAnnually,
+TotalTermBirthsAnnually,
+PercentBFforTotalBirth,
+PercentFFforTotalBirth,
+CoverageMethod,
+coalesce(Classification_LOV,'Unclassified') as Classification_LOV,
+DegreeOfFreedom,
+Status_LOV,
+Name,
+ChainName,
+BuildingName,
+AddressLine1,
+AddressLine2,
+AddressLine3,
+City,
+Brick,
+PostalCode,
+State,
+Region,
+Longitude,
+Latitude,
+Website,
+Phone,
+VisionStoreTarget,
+VisionStoreCategory,
+IsVisionStore,
+Channel,
+Channel_LOV,
+VisitFrequency,
+NielsenClassification,
+Contract,
+ContractStartDate,
+ContractEndDate,
+ContractStatus,
+OrderProcedure,
+RBPreferredChannelName,
+coalesce(Classification,'Unclassified') as Classification,
+AccountType,
+AccountType_LOV,
+Status,
+TradeType,
+DQ,
+DQR,
+HashKey,
+semanticHashKey,
+DATE_ID
+FROM stage_acct
+where Country in $countries;
+
+
+CREATE OR REPLACE TEMP VIEW merge_final AS
+Select * from
+(select 
+AccountId,
+ExecAccountId,
+AccountSrcId,
+ExecAccountSrcId,
+ManualMapId,
+IntelligentMapId,
+IntelligentMapLastUpd,
+StraightThroughMapId,
+Country,
+Source,
+SourceFile,
+IsDeleted,
+CreatedDate,
+SystemModStampKey,
+LastModifiedDate,
+ETLDate,
+SAPPlanTo,
+ExternalId1,
+ExternalId2,
+ExternalId3,
+ExternalId4,
+ExternalId5,
+OnekeyId,
+AccountFormat,
+TotalBirthsAnnually,
+TotalPretermBirthsAnnually,
+TotalTermBirthsAnnually,
+PercentBFforTotalBirth,
+PercentFFforTotalBirth,
+CoverageMethod,
+Classification_LOV,
+DegreeOfFreedom,
+Status_LOV,
+Name,
+ChainName,
+BuildingName,
+AddressLine1,
+AddressLine2,
+AddressLine3,
+City,
+Brick,
+PostalCode,
+State,
+Region,
+Longitude,
+Latitude,
+Website,
+Phone,
+VisionStoreTarget,
+VisionStoreCategory,
+IsVisionStore,
+Channel,
+Channel_LOV,
+VisitFrequency,
+NielsenClassification,
+Contract,
+ContractStartDate,
+ContractEndDate,
+ContractStatus,
+OrderProcedure,
+RBPreferredChannelName,
+AccountType_LOV,
+Classification,
+Status,
+TradeType,
+AccountType,
+DQ,
+DQR,
+row_number() OVER (PARTITION BY AccountId ORDER BY LastmodifiedDate desc) as row_num  
+from staging_1 
+)
+where row_num=1

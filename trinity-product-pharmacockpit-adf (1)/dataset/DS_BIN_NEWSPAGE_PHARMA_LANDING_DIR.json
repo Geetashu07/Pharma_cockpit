@@ -1,0 +1,17 @@
+{
+	"name": "DS_BIN_NEWSPAGE_PHARMA_LANDING_DIR",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "LS_ADLS_satrinityprodpcst4",
+			"type": "LinkedServiceReference"
+		},
+		"annotations": [],
+		"type": "Binary",
+		"typeProperties": {
+			"location": {
+				"type": "AzureBlobFSLocation",
+				"fileSystem": "phamadata"
+			}
+		}
+	}
+}

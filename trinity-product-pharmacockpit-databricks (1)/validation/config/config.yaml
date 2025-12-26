@@ -1,0 +1,4 @@
+data_catalog:
+  catalog_name: trinity_dev_domain_sales
+  schema_name: sales_pharma_cockpit_config 
+  volume_name: ev_trinity_dev_dd_trinity_dev_domain_sales_pharma_cockpit_config

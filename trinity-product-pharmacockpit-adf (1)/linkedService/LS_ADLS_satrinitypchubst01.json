@@ -1,0 +1,10 @@
+{
+	"name": "LS_ADLS_satrinitypchubst01",
+	"properties": {
+		"annotations": [],
+		"type": "AzureBlobFS",
+		"typeProperties": {
+			"url": "https://satrinitydevpchubst01.dfs.core.windows.net/"
+		}
+	}
+}

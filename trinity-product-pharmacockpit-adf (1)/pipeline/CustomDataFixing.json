@@ -1,0 +1,301 @@
+{
+	"name": "CustomDataFixing",
+	"properties": {
+		"activities": [
+			{
+				"name": "update holidays",
+				"description": "alters data  in pbi.holidays",
+				"type": "DatabricksNotebook",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "7.00:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"notebookPath": {
+						"value": "@concat(pipeline().parameters.workspace_path,'/Architecture/CustomDataFixing/Holidays')",
+						"type": "Expression"
+					},
+					"baseParameters": {
+						"countryList": {
+							"value": "@pipeline().parameters.countries",
+							"type": "Expression"
+						},
+						"source": {
+							"value": "@pipeline().parameters.source",
+							"type": "Expression"
+						},
+						"environment": {
+							"value": "@pipeline().globalParameters.environment",
+							"type": "Expression"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "LS_ADB_Trinity_Domain_Sales",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "Merge_cycles_with_app",
+				"description": "alters data in pbi.cycles",
+				"type": "DatabricksNotebook",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.01:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"notebookPath": {
+						"value": "@concat(pipeline().parameters.workspace_path,'/Architecture/CustomDataFixing/Merge cycles with app')",
+						"type": "Expression"
+					},
+					"baseParameters": {
+						"countryList": {
+							"value": "@pipeline().parameters.countries",
+							"type": "Expression"
+						},
+						"source": {
+							"value": "@pipeline().parameters.source",
+							"type": "Expression"
+						},
+						"IsPartitioned": "true",
+						"PartitionColumn": "PartitionCode",
+						"PartitionTable": "sales_pharma_cockpit_gold.mart_partitions",
+						"environment": {
+							"value": "@pipeline().globalParameters.environment",
+							"type": "Expression"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "LS_ADB_Trinity_Domain_Sales",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "IntelligenMappingAccounthistory_2",
+				"description": "alters data in mart.account_history",
+				"type": "DatabricksNotebook",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "7.00:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"notebookPath": {
+						"value": "@concat(pipeline().parameters.workspace_path,'/Architecture/CustomDataFixing/Insert mapping')",
+						"type": "Expression"
+					},
+					"baseParameters": {
+						"countryList": {
+							"value": "@pipeline().parameters.countries",
+							"type": "Expression"
+						},
+						"source": {
+							"value": "@pipeline().parameters.source",
+							"type": "Expression"
+						},
+						"table": "accounthistory_2",
+						"environment": {
+							"value": "@pipeline().globalParameters.environment",
+							"type": "Expression"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "LS_ADB_Trinity_Domain_Sales",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "Merge_Veeva_TimeOffTerritory",
+				"type": "DatabricksNotebook",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "7.00:00:00",
+					"retry": 1,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"notebookPath": {
+						"value": "@concat(pipeline().parameters.workspace_path,'/Architecture/CustomDataFixing/Merge_Veeva_TimeOffTerritory')",
+						"type": "Expression"
+					},
+					"baseParameters": {
+						"source": {
+							"value": "@pipeline().parameters.source",
+							"type": "Expression"
+						},
+						"countries": {
+							"value": "@pipeline().parameters.countries",
+							"type": "Expression"
+						},
+						"environment": {
+							"value": "@pipeline().globalParameters.environment",
+							"type": "Expression"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "LS_ADB_Trinity_Domain_Sales",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "IfNewspage_PH",
+				"type": "IfCondition",
+				"dependsOn": [
+					{
+						"activity": "IntelligenMappingAccounthistory_2",
+						"dependencyConditions": [
+							"Completed"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"expression": {
+						"value": "@contains(pipeline().parameters.source,'Newspage_PH')",
+						"type": "Expression"
+					},
+					"ifFalseActivities": [
+						{
+							"name": "Wait-No_Newspage_PH",
+							"type": "Wait",
+							"dependsOn": [],
+							"userProperties": [],
+							"typeProperties": {
+								"waitTimeInSeconds": 1
+							}
+						}
+					],
+					"ifTrueActivities": [
+						{
+							"name": "UpdateCurrentAccountId",
+							"description": "alters data  in pbi.holidays",
+							"type": "DatabricksNotebook",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "7.00:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"notebookPath": {
+									"value": "@concat(pipeline().parameters.workspace_path,'/Architecture/CustomDataFixing/UpdateCurrentAccountId')",
+									"type": "Expression"
+								},
+								"baseParameters": {
+									"lag": "auto",
+									"array_of_tenants": {
+										"value": "@string(pipeline().parameters.aray_of_tenants)",
+										"type": "Expression"
+									},
+									"successful_countries": {
+										"value": "@pipeline().parameters.countries",
+										"type": "Expression"
+									},
+									"environment": {
+										"value": "@pipeline().globalParameters.environment",
+										"type": "Expression"
+									}
+								}
+							},
+							"linkedServiceName": {
+								"referenceName": "LS_ADB_Trinity_Domain_Sales",
+								"type": "LinkedServiceReference"
+							}
+						}
+					]
+				}
+			},
+			{
+				"name": "Merge_CycleTarget",
+				"type": "DatabricksNotebook",
+				"dependsOn": [
+					{
+						"activity": "Merge_cycles_with_app",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.01:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"notebookPath": {
+						"value": "@concat(pipeline().parameters.workspace_path, '/Architecture/CustomDataFixing/Merge_CycleTarget')",
+						"type": "Expression"
+					},
+					"baseParameters": {
+						"source": {
+							"value": "@pipeline().parameters.source",
+							"type": "Expression"
+						},
+						"countries": {
+							"value": "@pipeline().parameters.countries",
+							"type": "Expression"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "LS_ADB_Trinity_Domain_Sales",
+					"type": "LinkedServiceReference"
+				}
+			}
+		],
+		"parameters": {
+			"countries": {
+				"type": "string",
+				"defaultValue": "('ES')"
+			},
+			"source": {
+				"type": "string",
+				"defaultValue": "(Veeva)"
+			},
+			"cluster_id": {
+				"type": "string",
+				"defaultValue": "0115-122858-link915"
+			},
+			"workspace_path": {
+				"type": "string",
+				"defaultValue": "/Workspace/Repos/Project - Pharma Cockpit/trinity-product-pharmacockpit-databricks/ADF"
+			},
+			"aray_of_tenants": {
+				"type": "array"
+			},
+			"lag": {
+				"type": "string"
+			}
+		},
+		"folder": {
+			"name": "Common/Maintenance"
+		},
+		"annotations": []
+	}
+}

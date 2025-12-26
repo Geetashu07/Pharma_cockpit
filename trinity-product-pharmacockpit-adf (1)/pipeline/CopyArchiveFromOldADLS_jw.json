@@ -1,0 +1,153 @@
+{
+	"name": "CopyArchiveFromOldADLS_jw",
+	"properties": {
+		"activities": [
+			{
+				"name": "set_dates",
+				"type": "ForEach",
+				"dependsOn": [],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@range(0,3)",
+						"type": "Expression"
+					},
+					"isSequential": true,
+					"activities": [
+						{
+							"name": "Append variable2",
+							"type": "AppendVariable",
+							"dependsOn": [],
+							"userProperties": [],
+							"typeProperties": {
+								"variableName": "dates",
+								"value": {
+									"value": "@replace(substring(formatDateTime(addToTime(utcnow(), mul(item(),-1), 'Day')), 0, 10), '-', '')",
+									"type": "Expression"
+								}
+							}
+						}
+					]
+				}
+			},
+			{
+				"name": "date_from_param",
+				"type": "AppendVariable",
+				"dependsOn": [],
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "date_param",
+					"value": {
+						"value": "@if(equals(pipeline().parameters.p_date_from, null), 'none', pipeline().parameters.p_date_from)",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "ForEach1",
+				"type": "ForEach",
+				"dependsOn": [
+					{
+						"activity": "set_dates",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					},
+					{
+						"activity": "date_from_param",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@if(equals(pipeline().parameters.p_date_from, null), variables('dates'), variables('date_param'))",
+						"type": "Expression"
+					},
+					"activities": [
+						{
+							"name": "copy_data",
+							"type": "Copy",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"source": {
+									"type": "BinarySource",
+									"storeSettings": {
+										"type": "AzureBlobFSReadSettings",
+										"recursive": true,
+										"wildcardFolderPath": {
+											"value": "@concat(pipeline().parameters.p_main_catalog,'/*')",
+											"type": "Expression"
+										},
+										"wildcardFileName": {
+											"value": "@concat('*_',item(),'*')",
+											"type": "Expression"
+										},
+										"deleteFilesAfterCompletion": false
+									},
+									"formatSettings": {
+										"type": "BinaryReadSettings"
+									}
+								},
+								"sink": {
+									"type": "BinarySink",
+									"storeSettings": {
+										"type": "AzureBlobFSWriteSettings",
+										"copyBehavior": "PreserveHierarchy"
+									}
+								},
+								"enableStaging": false
+							},
+							"inputs": [
+								{
+									"referenceName": "Binary_source",
+									"type": "DatasetReference"
+								}
+							],
+							"outputs": [
+								{
+									"referenceName": "Binary_target",
+									"type": "DatasetReference",
+									"parameters": {
+										"DS_Binary_target_sink_main_catalog": {
+											"value": "@pipeline().parameters.p_main_catalog",
+											"type": "Expression"
+										}
+									}
+								}
+							]
+						}
+					]
+				}
+			}
+		],
+		"parameters": {
+			"p_date_from": {
+				"type": "string"
+			},
+			"p_main_catalog": {
+				"type": "string",
+				"defaultValue": "newspage_ph"
+			}
+		},
+		"variables": {
+			"dates": {
+				"type": "Array"
+			},
+			"date_param": {
+				"type": "Array"
+			}
+		},
+		"annotations": []
+	}
+}

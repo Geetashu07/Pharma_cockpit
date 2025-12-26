@@ -1,0 +1,36 @@
+{
+	"name": "LS_DeltaLake_trinity",
+	"properties": {
+		"parameters": {
+			"domain": {
+				"type": "string",
+				"defaultValue": "https://adb-4826308381940078.18.azuredatabricks.net/"
+			},
+			"cluster_id": {
+				"type": "string",
+				"defaultValue": "0506-103525-olz4x68l"
+			},
+			"secret_name": {
+				"type": "string",
+				"defaultValue": "sn-srv-adb-data-domain-sales-token"
+			}
+		},
+		"annotations": [],
+		"type": "AzureDatabricksDeltaLake",
+		"typeProperties": {
+			"domain": "@{linkedService().domain}",
+			"clusterId": "@{linkedService().cluster_id}",
+			"accessToken": {
+				"type": "AzureKeyVaultSecret",
+				"store": {
+					"referenceName": "ls_keyvault",
+					"type": "LinkedServiceReference"
+				},
+				"secretName": {
+					"value": "@linkedService().secret_name",
+					"type": "Expression"
+				}
+			}
+		}
+	}
+}

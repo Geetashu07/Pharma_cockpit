@@ -1,0 +1,39 @@
+{
+	"name": "2315_Sunday",
+	"properties": {
+		"annotations": [],
+		"runtimeState": "Stopped",
+		"pipelines": [
+			{
+				"pipelineReference": {
+					"referenceName": "BronzeToSilver_ArchiveToSilver",
+					"type": "PipelineReference"
+				},
+				"parameters": {
+					"country": "('CN','HK','TW')",
+					"partition_dictionary": "{'p1':'AP13'}"
+				}
+			}
+		],
+		"type": "ScheduleTrigger",
+		"typeProperties": {
+			"recurrence": {
+				"frequency": "Week",
+				"interval": 15,
+				"startTime": "2021-07-19T10:32:00Z",
+				"timeZone": "UTC",
+				"schedule": {
+					"minutes": [
+						15
+					],
+					"hours": [
+						23
+					],
+					"weekDays": [
+						"Sunday"
+					]
+				}
+			}
+		}
+	}
+}

@@ -1,0 +1,134 @@
+{
+	"name": "BronzeToSilver_ArchiveToSilver",
+	"properties": {
+		"activities": [
+			{
+				"name": "DeltaLookup",
+				"type": "DatabricksNotebook",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "7.00:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"notebookPath": {
+						"value": "@concat(pipeline().parameters.workspace_path,'/Operations/delta_lookup')",
+						"type": "Expression"
+					},
+					"baseParameters": {
+						"query": {
+							"value": "@concat('select etl_key from ','trinity_',\npipeline().parameters.environment,'_domain_sales.sales_pharma_cockpit_raw.etl_etl where etl_key like \"%Validation%\" and etl_key not like \"%IFCN%\" and\netl_key not in (\n    \"Validation_Veeva_Veeva_SalesOrder\",\n\"Validation_Veeva_Veeva_SalesOrderItem\",\n\"Validation_Veeva_SentMessage\",\n\"Validation_Veeva_SampleInventory\",\n\"Validation_Veeva_SampleLot\",\n\"Validation_Veeva_EventAttendee\",\n\"Validation_Veeva_EventExpenseLine\",\n\"Validation_Veeva_EventTeamMember\",\n\"Validation_Veeva_EventBudget\",\n\"Validation_Veeva_EventExpense\",\n\"Validation_Veeva_KeyAccountPlanTactic\",\n\"Validation_Veeva_KeyAccountTeamMember\",\n\"Validation_Veeva_SampleReceipt\",\n\"Validation_Veeva_SampleTransaction\",\n\"Validation_Veeva_SampleInventoryItem\",\n\"Validation_Veeva_QuestionResponse\"\n\n) ')",
+							"type": "Expression"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "LS_ADB_Trinity_Domain_Sales",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "For each ETL key",
+				"type": "ForEach",
+				"dependsOn": [
+					{
+						"activity": "DeltaLookup",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('DeltaLookup').output.runOutput",
+						"type": "Expression"
+					},
+					"activities": [
+						{
+							"name": "BronzeToSilver",
+							"type": "DatabricksNotebook",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "7.00:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"notebookPath": {
+									"value": "@concat(pipeline().parameters.workspace_path,'/Architecture/Bronze/BronzeToSilver')",
+									"type": "Expression"
+								},
+								"baseParameters": {
+									"etl_key": {
+										"value": "@item().etl_key",
+										"type": "Expression"
+									},
+									"partition_dictionary": {
+										"value": "@pipeline().parameters.partition_dictionary",
+										"type": "Expression"
+									},
+									"countries": {
+										"value": "@pipeline().parameters.country",
+										"type": "Expression"
+									},
+									"branch": {
+										"value": "@pipeline().parameters.branch",
+										"type": "Expression"
+									},
+									"environment": {
+										"value": "@pipeline().parameters.environment",
+										"type": "Expression"
+									}
+								}
+							},
+							"linkedServiceName": {
+								"referenceName": "LS_ADB_Trinity_Domain_Sales",
+								"type": "LinkedServiceReference"
+							}
+						}
+					]
+				}
+			}
+		],
+		"parameters": {
+			"cluster_id": {
+				"type": "string",
+				"defaultValue": "0115-122858-link915"
+			},
+			"country": {
+				"type": "string",
+				"defaultValue": "('MY','SG','ID','TH','PH','VN')"
+			},
+			"branch": {
+				"type": "string",
+				"defaultValue": "master"
+			},
+			"partition_dictionary": {
+				"type": "string",
+				"defaultValue": "{'p1': 'AP4'}"
+			},
+			"workspace_path": {
+				"type": "string",
+				"defaultValue": "/Workspace/Repos/Project - Pharma Cockpit/trinity-product-pharmacockpit-databricks/ADF"
+			},
+			"environment": {
+				"type": "string",
+				"defaultValue": "dev"
+			}
+		},
+		"folder": {
+			"name": "DataQuality"
+		},
+		"annotations": [],
+		"lastPublishTime": "2024-09-09T12:24:26Z"
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}

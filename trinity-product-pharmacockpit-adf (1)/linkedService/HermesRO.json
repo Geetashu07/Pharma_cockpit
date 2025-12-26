@@ -1,0 +1,19 @@
+{
+	"name": "HermesRO",
+	"properties": {
+		"annotations": [],
+		"type": "SqlServer",
+		"typeProperties": {
+			"connectionString": "integrated security=False;Data Source=212.146.100.60;Initial Catalog=HermesDW_Pharma;User ID=RB",
+			"password": {
+				"type": "AzureKeyVaultSecret",
+				"store": {
+					"referenceName": "CEUKEYVAULT",
+					"type": "LinkedServiceReference"
+				},
+				"secretName": "HermesRO-HermesDW-Pharma-password"
+			}
+		}
+	},
+	"type": "Microsoft.DataFactory/factories/linkedservices"
+}

@@ -1,0 +1,42 @@
+{
+	"name": "0330UTC_Newspage_PH_ES_PT",
+	"properties": {
+		"description": "Temporary trigger for ES & PT",
+		"annotations": [],
+		"runtimeState": "Started",
+		"pipelines": [
+			{
+				"pipelineReference": {
+					"referenceName": "SalesEx_Outer",
+					"type": "PipelineReference"
+				},
+				"parameters": {
+					"countries": "('ES','PT')",
+					"sources": "(Newspage_PH)",
+					"month": "auto",
+					"date": "auto",
+					"lag": "0,1,2",
+					"branch": "master",
+					"environment": "mart"
+				}
+			}
+		],
+		"type": "ScheduleTrigger",
+		"typeProperties": {
+			"recurrence": {
+				"frequency": "Day",
+				"interval": 1,
+				"startTime": "2025-10-24T00:00:00Z",
+				"timeZone": "UTC",
+				"schedule": {
+					"minutes": [
+						30
+					],
+					"hours": [
+						3
+					]
+				}
+			}
+		}
+	}
+}

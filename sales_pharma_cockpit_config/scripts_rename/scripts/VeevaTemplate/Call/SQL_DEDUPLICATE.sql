@@ -1,0 +1,63 @@
+create or replace temporary view dedup_call AS
+
+SELECT * FROM (
+
+SELECT
+row_number() OVER (PARTITION BY (Id) ORDER BY SystemModstamp DESC) as ROWNUM,
+
+Id AS CallSrcId,
+Call_Date_vod__c AS CallDateKey,
+Account_vod__c AS ExecAccountSrcId,
+OwnerId AS SalesRepSrcId,
+CASE WHEN User_vod__c IS NULL THEN True ELSE False END AS IsExternalAttendee,
+cast(NULL as STRING) AS RouteSrcId,
+Country_Code__c AS Country,
+Source_Filename AS SourceFile,
+IsDeleted AS IsDeleted,
+CreatedDate AS CreatedDate,
+LastModifiedDate AS LastModifiedDate,
+cast(NULL as STRING) AS CycleSrcId,
+Status_vod__c AS CallStatus_LOV,
+RB_Total_Call_Duration_in_minutes__c AS CallDuration,
+RB_Line_of_Business__c AS Channel_LOV,
+cast(NULL as STRING) AS EventSubType,
+Activity_Type__c AS ActivityType,
+--Call_Type_vod__c AS CallType_LOV,
+CASE WHEN Country_Code__c in ('ES','PT') and RB_Line_of_Business__c !='HCP' then cast(RB_PH_Call_Type__c as string) else cast(Call_Type_vod__c  as string) end as CallType_LOV,
+cast(NULL as double) AS DetailingSeconds,
+Coaching_Visit__c AS CallAccompanied,
+cast(NULL as STRING) AS Purpose,
+Signature_vod__c AS IsSigned,
+cast(NULL as STRING) AS CallWithOrder,
+cast(NULL as STRING) AS CallSampleTaken,
+Parent_Call_vod__c  AS ParentCallSrcId,
+Territory_vod__c AS TerritoryName,
+RB_Number_Products_Detailed__c AS NumProductDetailed,
+RB_Blitz_Call__c AS IsBlitzCall,
+Number_of_days_to_close_calls_KPI__c AS DaysToClose,
+RB_Is_HCP__c AS IsHCPCall,
+Is_Parent_Call_vod__c AS IsParentCall,
+Next_Call_Notes_vod__c AS NextCallNotes,
+Next_Call_Objectives__c AS NextCallObjectives,
+CLM_Location_Latitude_vod__c AS Latitude,
+CLM_Location_Longitude_vod__c AS Longitude,
+zvod_Key_Messages_vod__c AS IsKeyMessage,
+zvod_Detailing_vod__c AS IsDetailed,
+CLM_vod__c AS IsCLM_LOV,
+cast(null as STRING) as IsCLM,
+zvod_CLMDetails_vod__c AS IsCLMDetail,
+Is_Sampled_Call_vod__c AS IsSampled,
+Attendees_vod__c AS NumAttendees,
+Attendee_Type_vod__c AS AttendeeType,
+Address_vod__c AS Address,
+RecordTypeId as RecordTypeId,
+RB_HCP_Call_Type__c AS Platform,
+cast(null as STRING) as EventType,
+cast(null as STRING) as CallStatus,
+cast(null as STRING) as Channel,
+cast(null as STRING) as CallType,
+Detailed_Products_vod__c as DetailedProducts
+FROM LAND_CALL
+) as x
+
+WHERE ROWNUM =1

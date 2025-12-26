@@ -1,0 +1,32 @@
+CREATE OR REPLACE TEMPORARY VIEW DEDUP_XREF_FACT_DIM_PLANNER AS
+SELECT
+    XREF_FACT_DIM_KEY,
+    TENANT_ID,
+    DATE_KEY,
+    SALESFORCE_ID,
+    EMPLOYEE_ID,
+    SOURCEFILE,
+    DATE_ID
+FROM
+(select 
+    row_number() OVER (
+        PARTITION BY (
+            XREF_FACT_DIM_KEY,
+            TENANT_ID,
+            DATE_KEY,
+            SALESFORCE_ID,
+            EMPLOYEE_ID) 
+        ORDER BY (
+            DATE_ID,
+            DATE_INSERTED
+        ) DESC) as ROWNUM,
+    XREF_FACT_DIM_KEY,
+    TENANT_ID,
+    DATE_KEY,
+    SALESFORCE_ID,
+    EMPLOYEE_ID,
+    SOURCEFILE,
+    DATE_ID
+ FROM
+IQVIA46_xref_fact_dim_planner) 
+WHERE ROWNUM = 1

@@ -1,0 +1,65 @@
+{
+	"name": "adf-trinity-dev-pharma-cockpit-northeurope",
+	"properties": {
+		"globalParameters": {
+			"environment": {
+				"type": "string",
+				"value": "dev"
+			},
+			"main_cluster_id": {
+				"type": "string",
+				"value": "0429-113643-20368004"
+			},
+			"adlstrinity_blob_config": {
+				"type": "string",
+				"value": "adlstrinitydevpcdatast-config"
+			},
+			"adlstrinity_blob_raw": {
+				"type": "string",
+				"value": "adlstrinitydevpcdatast-raw"
+			},
+			"adlstrinity_blob_bronze": {
+				"type": "string",
+				"value": "adlstrinitydevpcdatast-bronze"
+			},
+			"volumes_trinity_raw": {
+				"type": "string",
+				"value": "/Volumes/trinity_dev_domain_sales/sales_pharma_cockpit_raw/ev_trinity_dev_dd_trinity_dev_domain_sales_pharma_cockpit_raw"
+			},
+			"volumes_trinity_bronze": {
+				"type": "string",
+				"value": "/Volumes/trinity_dev_domain_sales/sales_pharma_cockpit_bronze/ev_trinity_dev_dd_trinity_dev_domain_sales_pharma_cockpit_bronze"
+			},
+			"SALES_DATABRICKS_WORKSPACE_ID": {
+				"type": "string",
+				"value": "adb-4826308381940078.18.azuredatabricks.net"
+			},
+			"SALES_DATABRICKS_LOGIN_RESOURCE_ID": {
+				"type": "string",
+				"value": "2ff814a6-3304-4ab8-85cb-cd0e6f879c1d"
+			},
+			"SALES_DATA_DOMAIN": {
+				"type": "string",
+				"value": "sales"
+			},
+			"PHARMA_DATA_SUB_DOMAIN": {
+				"type": "string",
+				"value": "pharma"
+			},
+			"volumes_trinity_newspage_ph_raw": {
+				"type": "string",
+				"value": "/Volumes/trinity_dev_domain_sales/sales_pharma_newspage_ph_raw/ev_trinity_dev_domain_sales_db_sales_pharma_newspage_ph_raw"
+			},
+			"volumes_trinity_newspage_hc_raw": {
+				"type": "string",
+				"value": "/Volumes/trinity_dev_domain_sales/sales_pharma_newspage_hc_raw/ev_trinity_dev_domain_sales_db_sales_pharma_newspage_hc_raw"
+			}
+		}
+	},
+	"location": "northeurope",
+	"identity": {
+		"type": "SystemAssigned",
+		"principalId": "adcfe7f9-b956-4dad-badc-b84fc05f47b2",
+		"tenantId": "95e66ecc-f2c2-464b-84d9-8fda407bc923"
+	}
+}

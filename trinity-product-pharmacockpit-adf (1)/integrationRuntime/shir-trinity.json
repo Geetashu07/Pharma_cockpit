@@ -1,0 +1,12 @@
+{
+	"name": "shir-trinity",
+	"properties": {
+		"type": "SelfHosted",
+		"typeProperties": {
+			"linkedInfo": {
+				"resourceId": "/subscriptions/1c8e6f54-0377-489d-bf28-4fd0060fe722/resourcegroups/rg-trinity-dev-integration-northeurope/providers/Microsoft.DataFactory/factories/adf-trinity-dev-integration-northeurope/integrationruntimes/shir-trinity-dev-northeurope",
+				"authorizationType": "Rbac"
+			}
+		}
+	}
+}

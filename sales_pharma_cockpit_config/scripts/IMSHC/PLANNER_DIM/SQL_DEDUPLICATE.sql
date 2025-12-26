@@ -1,0 +1,33 @@
+CREATE OR REPLACE TEMPORARY VIEW DEDUP_PLANNER_DIM AS
+SELECT
+    PLANNER_KEY,
+    TENANT_ID,
+    START_DATE,
+    END_DATE,
+    ACTIVITY_TYPE,
+    ACTIVITY_DESCRIPTION,
+    SOURCEFILE
+FROM
+(select 
+    row_number() OVER (
+        PARTITION BY (
+            PLANNER_KEY,
+            TENANT_ID,
+            START_DATE,
+            END_DATE,
+            ACTIVITY_TYPE,
+            ACTIVITY_DESCRIPTION) 
+        ORDER BY (
+            DATE_ID,
+            DATE_INSERTED
+        ) DESC) as ROWNUM,
+    PLANNER_KEY,
+    TENANT_ID,
+    START_DATE,
+    END_DATE,
+    ACTIVITY_TYPE,
+    ACTIVITY_DESCRIPTION,
+    SOURCEFILE
+ FROM
+IQVIA46_planner_dim) 
+WHERE ROWNUM = 1

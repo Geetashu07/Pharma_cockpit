@@ -1,0 +1,44 @@
+{
+	"name": "1830UTC_Newspage_PH",
+	"properties": {
+		"description": "Newspage_PH (AU)",
+		"annotations": [
+			"PROD"
+		],
+		"runtimeState": "Stopped",
+		"pipelines": [
+			{
+				"pipelineReference": {
+					"referenceName": "SalesEx_Outer",
+					"type": "PipelineReference"
+				},
+				"parameters": {
+					"countries": "('AU')",
+					"sources": "(Newspage_PH)",
+					"month": "auto",
+					"date": "auto",
+					"lag": "-1,0,1",
+					"branch": "master",
+					"environment": "mart"
+				}
+			}
+		],
+		"type": "ScheduleTrigger",
+		"typeProperties": {
+			"recurrence": {
+				"frequency": "Day",
+				"interval": 1,
+				"startTime": "2024-06-06T09:24:00Z",
+				"timeZone": "UTC",
+				"schedule": {
+					"minutes": [
+						30
+					],
+					"hours": [
+						18
+					]
+				}
+			}
+		}
+	}
+}

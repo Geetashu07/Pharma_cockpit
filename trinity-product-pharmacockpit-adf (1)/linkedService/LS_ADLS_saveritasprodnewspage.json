@@ -1,0 +1,11 @@
+{
+	"name": "LS_ADLS_saveritasprodnewspage",
+	"properties": {
+		"description": "Veritas team moves files received from NP into this storage account.\nFiles are originally received in:\nStorage Account - saveritasprodnesa01\nContainer - newspage",
+		"annotations": [],
+		"type": "AzureBlobFS",
+		"typeProperties": {
+			"url": "https://saveritasprodnewspage.dfs.core.windows.net"
+		}
+	}
+}

@@ -1,0 +1,41 @@
+{
+	"name": "0500_UTC",
+	"properties": {
+		"description": "- Newspage_HC (MX)",
+		"annotations": [
+			"PROD"
+		],
+		"runtimeState": "Started",
+		"pipelines": [
+			{
+				"pipelineReference": {
+					"referenceName": "ArchiveNewspage",
+					"type": "PipelineReference"
+				},
+				"parameters": {
+					"p_cluster_id": "0115-122858-link915",
+					"p_countries": "('MX')",
+					"p_channel": "HC",
+					"p_uat": false
+				}
+			}
+		],
+		"type": "ScheduleTrigger",
+		"typeProperties": {
+			"recurrence": {
+				"frequency": "Day",
+				"interval": 1,
+				"startTime": "2024-10-18T13:48:00Z",
+				"timeZone": "UTC",
+				"schedule": {
+					"minutes": [
+						0
+					],
+					"hours": [
+						5
+					]
+				}
+			}
+		}
+	}
+}

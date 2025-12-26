@@ -1,0 +1,11 @@
+SourceDatabase,SourceTable,PartitionByCountry,IsPartitioned,IsCDC,CDCPrimaryKey,IsActive,TargetDatabase,TargetSchema,PowerAppArea
+lov,unmappedLOV,FALSE,FALSE,FALSE," ",1,rbsalesexecpowerapps01,mapping,MAPPINGAPP
+gold_views,cycle,FALSE,FALSE,FALSE," ",1,rbsalesexecpowerapps01,mapping,MAPPINGAPP
+mart,partitions,FALSE,FALSE,FALSE," ",1,rbsalesexecpowerapps01,mapping,MAPPINGAPP
+lov,masterdataapp_execrelatedproduct,FALSE,FALSE,FALSE," ",0,rbsalesexecpowerapps01,mapping,PRODUCTMAPPING
+lov,masterdataapp_execproduct,FALSE,FALSE,FALSE," ",0,rbsalesexecpowerapps01,mapping,PRODUCTMAPPING
+lov,masterdataapp_customer,FALSE,FALSE,FALSE," ",0,rbsalesexecpowerapps01,mapping,CUSTOMERMAPPING
+lov,masterdataapp_relatedcustomer,FALSE,FALSE,FALSE," ",0,rbsalesexecpowerapps01,mapping,CUSTOMERMAPPING
+lov,masterdataapp_msl_productgroup,FALSE,FALSE,FALSE," ",0,rbsalesexecpowerapps01,mapping,MSLCSV
+lov,masterdataapp_msl_productgroupproduct,FALSE,FALSE,FALSE," ",0,rbsalesexecpowerapps01,mapping,MSLCSV
+lov,masterdataapp_msl_productgroup_AdditionalAttributes,FALSE,FALSE,FALSE," ",0,rbsalesexecpowerapps01,mapping,MSLCSV

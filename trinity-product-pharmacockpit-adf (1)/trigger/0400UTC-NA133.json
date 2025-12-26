@@ -1,0 +1,39 @@
+{
+	"name": "0400UTC-NA133",
+	"properties": {
+		"description": "US",
+		"annotations": [
+			"PROD"
+		],
+		"runtimeState": "Stopped",
+		"pipelines": [
+			{
+				"pipelineReference": {
+					"referenceName": "ArchiveSalesforce",
+					"type": "PipelineReference"
+				},
+				"parameters": {
+					"source": "NA133",
+					"countries": "('US')"
+				}
+			}
+		],
+		"type": "ScheduleTrigger",
+		"typeProperties": {
+			"recurrence": {
+				"frequency": "Day",
+				"interval": 1,
+				"startTime": "2024-10-23T04:36:00Z",
+				"timeZone": "UTC",
+				"schedule": {
+					"minutes": [
+						0
+					],
+					"hours": [
+						4
+					]
+				}
+			}
+		}
+	}
+}

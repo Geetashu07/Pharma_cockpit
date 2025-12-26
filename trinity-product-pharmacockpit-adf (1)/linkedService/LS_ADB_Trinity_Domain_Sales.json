@@ -1,0 +1,19 @@
+{
+	"name": "LS_ADB_Trinity_Domain_Sales",
+	"properties": {
+		"annotations": [],
+		"type": "AzureDatabricks",
+		"typeProperties": {
+			"domain": "https://adb-4826308381940078.18.azuredatabricks.net/",
+			"accessToken": {
+				"type": "AzureKeyVaultSecret",
+				"store": {
+					"referenceName": "ls_keyvault",
+					"type": "LinkedServiceReference"
+				},
+				"secretName": "sn-srv-adb-data-domain-sales-token"
+			},
+			"existingClusterId": "0506-103525-olz4x68l"
+		}
+	}
+}

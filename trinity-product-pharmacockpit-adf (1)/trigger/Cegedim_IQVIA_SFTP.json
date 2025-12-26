@@ -1,0 +1,40 @@
+{
+	"name": "Cegedim_IQVIA_SFTP",
+	"properties": {
+		"annotations": [],
+		"runtimeState": "Stopped",
+		"pipelines": [
+			{
+				"pipelineReference": {
+					"referenceName": "ArchiveContainerSFTP",
+					"type": "PipelineReference"
+				},
+				"parameters": {
+					"lag": "0,1,2",
+					"cluster_id": "0506-103525-olz4x68l"
+				}
+			}
+		],
+		"type": "ScheduleTrigger",
+		"typeProperties": {
+			"recurrence": {
+				"frequency": "Day",
+				"interval": 1,
+				"startTime": "2024-10-24T13:20:00Z",
+				"timeZone": "UTC",
+				"schedule": {
+					"minutes": [
+						30
+					],
+					"hours": [
+						1,
+						3,
+						4,
+						15,
+						19
+					]
+				}
+			}
+		}
+	}
+}

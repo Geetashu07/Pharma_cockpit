@@ -1,0 +1,10 @@
+{
+	"name": "LS_ADLS_satrinitypcdatast02",
+	"properties": {
+		"annotations": [],
+		"type": "AzureBlobFS",
+		"typeProperties": {
+			"url": "https://satrinitydevpcdatast02.dfs.core.windows.net/"
+		}
+	}
+}

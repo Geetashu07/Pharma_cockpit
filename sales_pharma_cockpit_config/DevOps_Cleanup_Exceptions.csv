@@ -1,0 +1,14 @@
+script_location,subfolder,script_name
+scripts/CLOSE_UP/ProcessTarget/temp,CLOSE_UP,temp
+scripts/HCP_SURVEY/ID/Ascii/SQL_MERGE.sql,HCP_SURVEY,SQL_MERGE.sql
+scripts/HCP_SURVEY/MY/Ascii/SQL_MERGE.sql,HCP_SURVEY,SQL_MERGE.sql
+scripts/HCP_SURVEY/VN/Ascii/SQL_MERGE.sql,HCP_SURVEY,SQL_MERGE.sql
+scripts/RB_CompetencyScoring/IndividualScoring/SQL_DEDUPLICATE.sql,RB_CompetencyScoring,SQL_DEDUPLICATE.sql
+scripts/UNIVERSAL/TimeOffTerritory/SQL_DEDUPLICATE.sql,UNIVERSAL,SQL_DEDUPLICATE.sql
+scripts/UNIVERSAL/TimeOffTerritory/SQL_MERGE.sql,UNIVERSAL,SQL_MERGE.sql
+scripts/UNIVERSAL/TimeOffTerritory/SQL_STAGE.sql,UNIVERSAL,SQL_STAGE.sql
+scripts/VeevaTemplate/ProductMetrics/SCD_PRODUCTMETRICS.sql,VeevaTemplate,SCD_PRODUCTMETRICS.sql
+scripts/VeevaTemplate/ProductMetrics/SQL_DEDUPLICATE.sql,VeevaTemplate,SQL_DEDUPLICATE.sql
+scripts/VeevaTemplate/ProductMetrics/SQL_STAGE.sql,VeevaTemplate,SQL_STAGE.sql
+scripts/dictionary/update_dq_triage.sql,dictionary,update_dq_triage.sql
+scripts/validation/dedup_archive_no_delete_flag.sql,validation,dedup_archive_no_delete_flag.sql

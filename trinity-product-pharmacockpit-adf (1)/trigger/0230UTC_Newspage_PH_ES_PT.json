@@ -1,0 +1,39 @@
+{
+	"name": "0230UTC_Newspage_PH_ES_PT",
+	"properties": {
+		"description": "Temporary trigger for UAT purpose",
+		"annotations": [],
+		"runtimeState": "Started",
+		"pipelines": [
+			{
+				"pipelineReference": {
+					"referenceName": "ArchiveNewspage",
+					"type": "PipelineReference"
+				},
+				"parameters": {
+					"p_cluster_id": "0115-122858-link915",
+					"p_countries": "('ES','PT')",
+					"p_channel": "PH",
+					"p_uat": true
+				}
+			}
+		],
+		"type": "ScheduleTrigger",
+		"typeProperties": {
+			"recurrence": {
+				"frequency": "Day",
+				"interval": 1,
+				"startTime": "2025-10-24T00:00:00Z",
+				"timeZone": "UTC",
+				"schedule": {
+					"minutes": [
+						30
+					],
+					"hours": [
+						2
+					]
+				}
+			}
+		}
+	}
+}

@@ -1,0 +1,4 @@
+schema,table,column
+sales_pharma_cockpit_gold,mart_execproduct,ProductDisplayName
+sales_pharma_cockpit_gold,mart_execproduct,ProductTypeDesc
+sales_pharma_cockpit_gold,mart_execproduct,ExecProductId

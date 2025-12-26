@@ -1,0 +1,38 @@
+{
+	"name": "LS_Salesforce",
+	"properties": {
+		"parameters": {
+			"URL": {
+				"type": "string"
+			},
+			"ClientID": {
+				"type": "string"
+			},
+			"ClientSecret": {
+				"type": "string"
+			},
+			"APIVersion": {
+				"type": "string"
+			}
+		},
+		"annotations": [],
+		"type": "SalesforceV2",
+		"typeProperties": {
+			"environmentUrl": "@{linkedService().URL}",
+			"clientId": "@{linkedService().ClientID}",
+			"clientSecret": {
+				"type": "AzureKeyVaultSecret",
+				"store": {
+					"referenceName": "ls_kv_pharma",
+					"type": "LinkedServiceReference"
+				},
+				"secretName": {
+					"value": "@linkedService().ClientSecret",
+					"type": "Expression"
+				}
+			},
+			"apiVersion": "@{linkedService().APIVersion}",
+			"authenticationType": "OAuth2ClientCredential"
+		}
+	}
+}

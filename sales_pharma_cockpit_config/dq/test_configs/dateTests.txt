@@ -1,0 +1,4 @@
+schema,table,column,dateFormat,isBlock,isActive,triage
+sales_pharma_cockpit_gold,sales_rep_history_startdate,'YYYYMMDD',0,1,SCD2Integrity,
+sales_pharma_cockpit_gold,sales_territory_history_startdate,'YYYYMMDD',0,1,SCD2Integrity,
+sales_pharma_cockpit_gold,user_territory_history_startdate,'YYYYMMDD',0,1,SCD2Integrity,

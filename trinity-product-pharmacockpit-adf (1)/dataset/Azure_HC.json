@@ -1,0 +1,40 @@
+{
+	"name": "Azure_HC",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "azure_HC",
+			"type": "LinkedServiceReference",
+			"parameters": {
+				"kv_sql_connection_secret_name": {
+					"value": "@dataset().kv_sql_connection_secret_name",
+					"type": "Expression"
+				},
+				"dbname": {
+					"value": "@dataset().dbname",
+					"type": "Expression"
+				}
+			}
+		},
+		"parameters": {
+			"dstTable": {
+				"type": "string"
+			},
+			"kv_sql_connection_secret_name": {
+				"type": "string",
+				"defaultValue": "rb-ceu-connectionstringHC"
+			},
+			"dbname": {
+				"type": "string"
+			}
+		},
+		"annotations": [],
+		"type": "AzureSqlTable",
+		"schema": [],
+		"typeProperties": {
+			"table": {
+				"value": "@dataset().dstTable",
+				"type": "Expression"
+			}
+		}
+	}
+}

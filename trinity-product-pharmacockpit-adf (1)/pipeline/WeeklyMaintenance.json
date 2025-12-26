@@ -1,0 +1,57 @@
+{
+	"name": "WeeklyMaintenance",
+	"properties": {
+		"activities": [
+			{
+				"name": "Reminder_RBPulse_SalesEx_Scripts",
+				"type": "DatabricksNotebook",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "7.00:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"notebookPath": {
+						"value": "@concat(pipeline().parameters.workspace_path,'/Operations/Reminder_RBPulse_SalesEx_Scripts')",
+						"type": "Expression"
+					},
+					"baseParameters": {
+						"branch": "master",
+						"pipelineName": {
+							"value": "@pipeline().Pipeline",
+							"type": "Expression"
+						},
+						"dataFactoryName": {
+							"value": "@pipeline().DataFactory",
+							"type": "Expression"
+						},
+						"repoRootFolder": "/scripts",
+						"recipients": "ina.aliakseyenka@reckitt.com",
+						"environment": {
+							"value": "@pipeline().globalParameters.environment",
+							"type": "Expression"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "LS_ADB_Trinity_Domain_Sales",
+					"type": "LinkedServiceReference"
+				}
+			}
+		],
+		"parameters": {
+			"workspace_path": {
+				"type": "string",
+				"defaultValue": "/Workspace/Repos/Project - Pharma Cockpit/trinity-product-pharmacockpit-databricks/ADF"
+			}
+		},
+		"folder": {
+			"name": "Common/Maintenance"
+		},
+		"annotations": []
+	}
+}

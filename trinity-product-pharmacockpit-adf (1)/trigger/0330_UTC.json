@@ -1,0 +1,43 @@
+{
+	"name": "0330_UTC",
+	"properties": {
+		"annotations": [
+			"PROD"
+		],
+		"runtimeState": "Stopped",
+		"pipelines": [
+			{
+				"pipelineReference": {
+					"referenceName": "SalesEx_Outer",
+					"type": "PipelineReference"
+				},
+				"parameters": {
+					"countries": "('RO')",
+					"sources": "(Universal)",
+					"month": "auto",
+					"date": "auto",
+					"lag": "0",
+					"branch": "master",
+					"environment": "mart"
+				}
+			}
+		],
+		"type": "ScheduleTrigger",
+		"typeProperties": {
+			"recurrence": {
+				"frequency": "Day",
+				"interval": 1,
+				"startTime": "2023-01-20T10:58:00Z",
+				"timeZone": "UTC",
+				"schedule": {
+					"minutes": [
+						30
+					],
+					"hours": [
+						3
+					]
+				}
+			}
+		}
+	}
+}

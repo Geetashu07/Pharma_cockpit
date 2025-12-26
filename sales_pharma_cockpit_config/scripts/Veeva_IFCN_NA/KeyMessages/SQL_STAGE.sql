@@ -1,0 +1,25 @@
+create or replace temporary view staging_keymessages as    
+select 
+    KeyMessagesSrcId,
+    IsDeleted,
+    ExecAccountSrcId,
+    CallSrcId,
+    ExecProductGroupSrcId,
+    ExecProductSrcId,
+    PresentationSrcId,
+    KeyMessageSrcId,
+    CallDate,
+    CreatedDate,
+    LastModifiedDate,
+    Reaction_LOV,
+    Segment,
+    StartTime,
+    AttendeeType,
+    DisplayOrder,
+    Duration,
+    cast("Veeva_IFCN_NA" as STRING) AS Source,
+    SourceFile,
+    current_timestamp() AS ETLDate,
+    SystemModstamp,
+	Reaction
+FROM dedup_keymessages

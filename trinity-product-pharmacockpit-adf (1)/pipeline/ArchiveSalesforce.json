@@ -1,0 +1,656 @@
+{
+	"name": "ArchiveSalesforce",
+	"properties": {
+		"activities": [
+			{
+				"name": "LookupLogins",
+				"description": "CSV with columns source, login, password and token. Password and token correspond to key vault sercrets.",
+				"type": "Lookup",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "7.00:00:00",
+					"retry": 3,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "DelimitedTextSource",
+						"storeSettings": {
+							"type": "AzureBlobFSReadSettings",
+							"recursive": true,
+							"enablePartitionDiscovery": false
+						},
+						"formatSettings": {
+							"type": "DelimitedTextReadSettings"
+						}
+					},
+					"dataset": {
+						"referenceName": "DS_CSV_CONFIG_FILE",
+						"type": "DatasetReference",
+						"parameters": {
+							"FileName": "salesforce_login.csv",
+							"ContainerName": {
+								"value": "@pipeline().globalParameters.adlstrinity_blob_config",
+								"type": "Expression"
+							}
+						}
+					},
+					"firstRowOnly": false
+				}
+			},
+			{
+				"name": "FilterLogin",
+				"description": "Filter logins using source arguement provided on exeuction",
+				"type": "Filter",
+				"dependsOn": [
+					{
+						"activity": "LookupLogins",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('LookupLogins').output.value",
+						"type": "Expression"
+					},
+					"condition": {
+						"value": "@equals(item().Source,pipeline().parameters.source)",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "ForEachQuery",
+				"description": "Execute query, log outcome, if succesful transfer file to bronze layer also.",
+				"type": "ForEach",
+				"dependsOn": [
+					{
+						"activity": "CreateQueries",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					},
+					{
+						"activity": "SetCredentials",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('CreateQueries').output.Runoutput",
+						"type": "Expression"
+					},
+					"isSequential": false,
+					"batchCount": 10,
+					"activities": [
+						{
+							"name": "Copy Data",
+							"description": "Execute query against salesforce instance using ADF connector and persist results to stage_container",
+							"type": "Copy",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "0.01:00:00",
+								"retry": 1,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"source": {
+									"type": "SalesforceV2Source",
+									"additionalColumns": [
+										{
+											"name": "date_inserted",
+											"value": {
+												"value": "@item().date_inserted",
+												"type": "Expression"
+											}
+										},
+										{
+											"name": "month_id",
+											"value": {
+												"value": "@item().month_id",
+												"type": "Expression"
+											}
+										},
+										{
+											"name": "date_id",
+											"value": {
+												"value": "@item().date_id",
+												"type": "Expression"
+											}
+										}
+									],
+									"query": {
+										"value": "@item().Query",
+										"type": "Expression"
+									},
+									"includeDeletedObjects": true
+								},
+								"sink": {
+									"type": "ParquetSink",
+									"storeSettings": {
+										"type": "AzureBlobFSWriteSettings"
+									},
+									"formatSettings": {
+										"type": "ParquetWriteSettings"
+									}
+								},
+								"enableStaging": false,
+								"translator": {
+									"type": "TabularTranslator",
+									"typeConversion": true,
+									"typeConversionSettings": {
+										"allowDataTruncation": true,
+										"treatBooleanAsNumber": false
+									}
+								}
+							},
+							"inputs": [
+								{
+									"referenceName": "DS_Salesforce",
+									"type": "DatasetReference",
+									"parameters": {
+										"URL": {
+											"value": "@variables('Credentials')[0].URL",
+											"type": "Expression"
+										},
+										"ClientID": {
+											"value": "@variables('Credentials')[0].ClientID",
+											"type": "Expression"
+										},
+										"ClientSecret": {
+											"value": "@variables('Credentials')[0].ClientSecret",
+											"type": "Expression"
+										},
+										"APIVersion": "61.0"
+									}
+								}
+							],
+							"outputs": [
+								{
+									"referenceName": "DS_PARQUET_VEEVA_LANDING_TRG",
+									"type": "DatasetReference",
+									"parameters": {
+										"DS_current_stage_directory": {
+											"value": "@item().TargetFolder",
+											"type": "Expression"
+										},
+										"file": {
+											"value": "@item().FileName",
+											"type": "Expression"
+										},
+										"container_name": {
+											"value": "@pipeline().globalParameters.adlstrinity_blob_raw",
+											"type": "Expression"
+										}
+									}
+								}
+							]
+						},
+						{
+							"name": "LogLastRead - Success",
+							"description": "Log success",
+							"type": "DatabricksNotebook",
+							"dependsOn": [
+								{
+									"activity": "Copy Data",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"policy": {
+								"timeout": "7.00:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"notebookPath": {
+									"value": "@concat(pipeline().parameters.workspace_path,'/ArchiveContainer/ArchiveSalesforce/LogSalesforceCopyActivity')",
+									"type": "Expression"
+								},
+								"baseParameters": {
+									"Source": {
+										"value": "@item().source",
+										"type": "Expression"
+									},
+									"Destination": {
+										"value": "@item().Destination",
+										"type": "Expression"
+									},
+									"LastRead": {
+										"value": "@activity('Copy Data').output.executionDetails[0].start",
+										"type": "Expression"
+									},
+									"Status": {
+										"value": "@activity('Copy Data').output.executionDetails[0].status",
+										"type": "Expression"
+									},
+									"Table": {
+										"value": "@item().Table",
+										"type": "Expression"
+									},
+									"RowsRead": {
+										"value": "@string(activity('Copy Data').output.rowsRead)",
+										"type": "Expression"
+									},
+									"environment": {
+										"value": "@pipeline().globalParameters.environment",
+										"type": "Expression"
+									}
+								}
+							},
+							"linkedServiceName": {
+								"referenceName": "LS_ADB_Trinity_Domain_Sales",
+								"type": "LinkedServiceReference"
+							}
+						},
+						{
+							"name": "LogLastRead - Fail",
+							"description": "Log Failure",
+							"type": "DatabricksNotebook",
+							"dependsOn": [
+								{
+									"activity": "Copy Data",
+									"dependencyConditions": [
+										"Failed"
+									]
+								}
+							],
+							"policy": {
+								"timeout": "7.00:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"notebookPath": {
+									"value": "@concat(pipeline().parameters.workspace_path,'/ArchiveContainer/ArchiveSalesforce/LogSalesforceCopyActivity')",
+									"type": "Expression"
+								},
+								"baseParameters": {
+									"Source": {
+										"value": "@item().source",
+										"type": "Expression"
+									},
+									"Destination": {
+										"value": "@item().Destination",
+										"type": "Expression"
+									},
+									"LastRead": {
+										"value": "@activity('Copy Data').output.executionDetails[0].start",
+										"type": "Expression"
+									},
+									"Status": {
+										"value": "@activity('Copy Data').output.executionDetails[0].status",
+										"type": "Expression"
+									},
+									"Table": {
+										"value": "@item().Table",
+										"type": "Expression"
+									},
+									"RowsRead": {
+										"value": "@string(0)",
+										"type": "Expression"
+									},
+									"environment": {
+										"value": "@pipeline().globalParameters.environment",
+										"type": "Expression"
+									}
+								}
+							},
+							"linkedServiceName": {
+								"referenceName": "LS_ADB_Trinity_Domain_Sales",
+								"type": "LinkedServiceReference"
+							}
+						},
+						{
+							"name": "CopyToBronze",
+							"description": "Copy file to bronze layer.",
+							"type": "DatabricksNotebook",
+							"dependsOn": [
+								{
+									"activity": "LogLastRead - Success",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"policy": {
+								"timeout": "7.00:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"notebookPath": {
+									"value": "@concat(pipeline().parameters.workspace_path,'/ArchiveContainer/ArchiveSalesforce/CopyToBronze')",
+									"type": "Expression"
+								},
+								"baseParameters": {
+									"source_directory": {
+										"value": "@pipeline().globalParameters.volumes_trinity_raw",
+										"type": "Expression"
+									},
+									"target_directory": {
+										"value": "@pipeline().globalParameters.volumes_trinity_bronze",
+										"type": "Expression"
+									},
+									"folder": {
+										"value": "@item().TargetFolder",
+										"type": "Expression"
+									}
+								}
+							},
+							"linkedServiceName": {
+								"referenceName": "LS_ADB_Trinity_Domain_Sales",
+								"type": "LinkedServiceReference"
+							}
+						},
+						{
+							"name": "LogCount",
+							"type": "DatabricksNotebook",
+							"dependsOn": [
+								{
+									"activity": "CopyToBronze",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"notebookPath": {
+									"value": "@concat(pipeline().parameters.workspace_path,'//ArchiveContainer/ArchiveSalesforce/DQCountSalesforce')",
+									"type": "Expression"
+								},
+								"baseParameters": {
+									"Source": {
+										"value": "@item().source",
+										"type": "Expression"
+									},
+									"Table": {
+										"value": "@item().Table",
+										"type": "Expression"
+									},
+									"RowsRead": {
+										"value": "@string(activity('Copy Data').output.rowsRead)",
+										"type": "Expression"
+									},
+									"environment": {
+										"value": "@pipeline().globalParameters.environment",
+										"type": "Expression"
+									}
+								}
+							},
+							"linkedServiceName": {
+								"referenceName": "LS_ADB_Trinity_Domain_Sales",
+								"type": "LinkedServiceReference"
+							}
+						}
+					]
+				}
+			},
+			{
+				"name": "SetCredentials",
+				"description": "Get password and token from Azure key vault. Assign secrets to variable 'Credentials'.\n\nNOTE: The json code for the linked service SalesForceParamaterised (a salesforce connection) includes a reference to the variable Credentials, it is a requirement to have key vault secrets assigned to this variable to log in to the salesforce instance.",
+				"type": "SetVariable",
+				"dependsOn": [
+					{
+						"activity": "FilterLogin",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "Credentials",
+					"value": {
+						"value": "@activity('FilterLogin').output.value",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "CreateQueries",
+				"description": "Generate a list of queries and target sub directories to pass to salesforce copy activity.",
+				"type": "DatabricksNotebook",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "7.00:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"notebookPath": {
+						"value": "@concat(pipeline().parameters.workspace_path,'/ArchiveContainer/ArchiveSalesforce/make_salesforce_query')",
+						"type": "Expression"
+					},
+					"baseParameters": {
+						"source": {
+							"value": "@pipeline().parameters.source",
+							"type": "Expression"
+						},
+						"countries": {
+							"value": "@pipeline().parameters.countries",
+							"type": "Expression"
+						},
+						"environment": {
+							"value": "@pipeline().globalParameters.environment",
+							"type": "Expression"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "LS_ADB_Trinity_Domain_Sales",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "UpdateSalesforceConfig",
+				"description": "Using copy logs, update the last read time of processes in the salesforce_staging configuration table. This update read times will be used in next execution for CDC queries.",
+				"type": "DatabricksNotebook",
+				"dependsOn": [
+					{
+						"activity": "ForEachQuery",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "7.00:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"notebookPath": {
+						"value": "@concat(pipeline().parameters.workspace_path,'/ArchiveContainer/ArchiveSalesforce/UpdateSalesforceConfig')",
+						"type": "Expression"
+					},
+					"baseParameters": {
+						"source": {
+							"value": "@pipeline().parameters.source",
+							"type": "Expression"
+						},
+						"source_directory": {
+							"value": "@pipeline().globalParameters.volumes_trinity_raw",
+							"type": "Expression"
+						},
+						"target_directory": {
+							"value": "@pipeline().globalParameters.volumes_trinity_bronze",
+							"type": "Expression"
+						},
+						"environment": {
+							"value": "@pipeline().globalParameters.environment",
+							"type": "Expression"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "LS_ADB_Trinity_Domain_Sales",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "Send Email",
+				"type": "WebActivity",
+				"state": "Inactive",
+				"onInactiveMarkAs": "Succeeded",
+				"dependsOn": [
+					{
+						"activity": "CreateQueries",
+						"dependencyConditions": [
+							"Failed"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"method": "POST",
+					"url": "https://prod-219.westeurope.logic.azure.com:443/workflows/d60deb78b30f4a3ba9eb51035f34bfc7/triggers/manual/paths/invoke?api-version=2016-10-01&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=T24Z4vTQhbfEpGq19aA4_2WHDqImRQzfgn8nnCnGBn8",
+					"body": {
+						"value": "{\n   \"EmailTo\":\"@{pipeline().parameters.EmailTo}\",\n   \"Subject\":\"@{pipeline().Pipeline} pipeline failed\",\n   \"Path\":\"\",\n   \"Message\":\"Veeva instance @{pipeline().parameters.source} ingestion pipeline failed. kindly resolve the issue\"\n}",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "Send Email 2",
+				"type": "WebActivity",
+				"state": "Inactive",
+				"onInactiveMarkAs": "Succeeded",
+				"dependsOn": [
+					{
+						"activity": "ForEachQuery",
+						"dependencyConditions": [
+							"Failed"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"method": "POST",
+					"url": "https://prod-219.westeurope.logic.azure.com:443/workflows/d60deb78b30f4a3ba9eb51035f34bfc7/triggers/manual/paths/invoke?api-version=2016-10-01&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=T24Z4vTQhbfEpGq19aA4_2WHDqImRQzfgn8nnCnGBn8",
+					"body": {
+						"value": "{\n   \"EmailTo\":\"@{pipeline().parameters.EmailTo}\",\n   \"Subject\":\"@{pipeline().Pipeline} pipeline failed\",\n   \"Path\":\"\",\n   \"Message\":\"Veeva instance @{pipeline().parameters.source} ingestion pipeline failed. kindly resolve the issue\"\n}",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "Send Email 3",
+				"type": "WebActivity",
+				"state": "Inactive",
+				"onInactiveMarkAs": "Succeeded",
+				"dependsOn": [
+					{
+						"activity": "UpdateSalesforceConfig",
+						"dependencyConditions": [
+							"Failed"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"method": "POST",
+					"url": "https://prod-219.westeurope.logic.azure.com:443/workflows/d60deb78b30f4a3ba9eb51035f34bfc7/triggers/manual/paths/invoke?api-version=2016-10-01&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=T24Z4vTQhbfEpGq19aA4_2WHDqImRQzfgn8nnCnGBn8",
+					"body": {
+						"value": "{\n   \"EmailTo\":\"@{pipeline().parameters.EmailTo}\",\n   \"Subject\":\"@{pipeline().Pipeline} pipeline failed\",\n   \"Path\":\"\",\n   \"Message\":\"Veeva instance @{pipeline().parameters.source} ingestion pipeline failed. kindly resolve the issue\"\n}",
+						"type": "Expression"
+					}
+				}
+			}
+		],
+		"concurrency": 1,
+		"parameters": {
+			"source": {
+				"type": "String",
+				"defaultValue": "NA133"
+			},
+			"countries": {
+				"type": "string",
+				"defaultValue": "('US')"
+			},
+			"cluster_id": {
+				"type": "string",
+				"defaultValue": "1120-144418-vowed380"
+			},
+			"EmailTo": {
+				"type": "string",
+				"defaultValue": "hariharan.nallasamy@reckitt.com,pavankumar.ravi@reckitt.com,vaibhav.shukla@reckitt.com,anandavelu.murugan@reckitt.com,carlos.amaya@reckitt.com"
+			},
+			"workspace_path": {
+				"type": "string",
+				"defaultValue": "/Workspace/Repos/Project - Pharma Cockpit/trinity-product-pharmacockpit-databricks/ADF"
+			}
+		},
+		"variables": {
+			"Credentials": {
+				"type": "Array"
+			}
+		},
+		"folder": {
+			"name": "Archive"
+		},
+		"annotations": []
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}

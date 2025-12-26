@@ -1,0 +1,4 @@
+create or replace temporary view dedup_DIM_IMSHC_CUSTOMER_RATING AS
+SELECT
+    row_number() OVER (PARTITION BY (CUSTOMER_ID, TENANT_ID) order by CUSTOMER_ID, TENANT_ID) as ROWNUM,*
+FROM IMSHC_RATING_DIM

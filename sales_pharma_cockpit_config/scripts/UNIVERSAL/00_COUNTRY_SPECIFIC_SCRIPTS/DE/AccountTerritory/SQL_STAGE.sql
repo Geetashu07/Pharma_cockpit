@@ -1,0 +1,40 @@
+create or replace temporary view staging as    
+select   
+concat(source, '_', ac.Country,'_', ac.OnekeyId_Formatted,'_',t.TERRITORY_KEY) as AccountTerritoryId,
+concat(source, '_', ac.Country,'_', t.TERRITORY_KEY) as SalesTerritoryId,
+concat(source, '_', ac.Country,'_', ac.OnekeyId_Formatted) AS ExecAccountId, 
+t.Source,
+current_timestamp as ETLDate,
+concat(ac.OnekeyId_Formatted,'_',t.TERRITORY_KEY) as AccountTerritorySrcId,
+null as OwnerId, 
+false as IsDeleted, 
+concat(ac.Country, '_', TERRITORY_KEY) as Name,
+START_DATE as ResponsibilityStartDate, 
+END_DATE as ResponsibilityEndDate,  
+case when END_DATE is null then 1 else 0 end as isLatest,
+null as CurrencyIsoCode, 
+null as CreatedDate,
+null as CreatedById, 
+null as LastModifiedDate,
+null as LastModifiedById,
+SNAPSHOT_DATE as SystemModStampKey,
+null as MayEdit,
+null as IsLocked,
+null as LastViewedDate,
+null as LastReferencedDate,
+ac.OnekeyId_Formatted as ExecAccountSrcId, 
+null as ExternalId1,
+TERRITORY_KEY as SalesTerritorySrcId,
+null as MobileId,
+null as TerritoryToAdd,
+null as TerritoryToDrop,
+ac.Country, 
+null as Channel_LOV,
+NULL AS Channel,
+t.SOURCEFILE as SourceFile,
+null DQ,
+null as DQR
+FROM dedup_DIM_IMSHC_CUSTOMER_SALESFORCE as t
+inner join (SELECT DISTINCT ExecAccountSrcId, SUBSTRING(OnekeyId, 4, Length(OnekeyId)) OnekeyId_Formatted, OnekeyId, country 
+            FROM $environment.sales_pharma_cockpit_gold.mart_accounthistory_2
+            WHERE source = 'Cegedim 46 File' AND country in $countries AND OnekeyId IS NOT NULL) as ac on ac.ExecAccountSrcId = t.CUSTOMER_KEY;

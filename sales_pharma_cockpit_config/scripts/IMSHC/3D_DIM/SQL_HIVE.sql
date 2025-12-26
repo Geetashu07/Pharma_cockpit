@@ -1,0 +1,8 @@
+CREATE OR REPLACE TEMPORARY VIEW IMSHC_HIVE_3D_DIM AS
+SELECT
+ID_3D_KEY,
+CATEGORY_CODE,
+PLACEMENT_CODE,
+SOURCEFILE
+
+FROM  $environment.sales_pharma_cockpit_gold.dedup_dim_imshc_3d

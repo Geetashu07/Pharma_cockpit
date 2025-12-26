@@ -1,0 +1,117 @@
+{
+	"name": "PL_SALES_GNR_RUN_DATABRICKS_JOBNAME",
+	"properties": {
+		"activities": [
+			{
+				"name": "EXEC_GET_DATABRICKS_JOBID",
+				"description": "",
+				"type": "ExecutePipeline",
+				"dependsOn": [],
+				"policy": {
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"pipeline": {
+						"referenceName": "PL_SALES_GNR_GET_DATABRICKS_JOBID",
+						"type": "PipelineReference"
+					},
+					"waitOnCompletion": true,
+					"parameters": {
+						"databricks_job_name": {
+							"value": "@pipeline().parameters.databricks_job_name",
+							"type": "Expression"
+						}
+					}
+				}
+			},
+			{
+				"name": "EXEC_RUN_DATABRICKS_JOBID",
+				"type": "ExecutePipeline",
+				"dependsOn": [
+					{
+						"activity": "EXEC_GET_DATABRICKS_JOBID",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"pipeline": {
+						"referenceName": "PL_SALES_GNR_RUN_DATABRICKS_JOBID",
+						"type": "PipelineReference"
+					},
+					"waitOnCompletion": true,
+					"parameters": {
+						"job_id": {
+							"value": "@activity('EXEC_GET_DATABRICKS_JOBID').output.pipelineReturnValue.databricks_job_id",
+							"type": "Expression"
+						},
+						"job_payload": {
+							"value": "@pipeline().parameters.job_payload",
+							"type": "Expression"
+						}
+					}
+				}
+			},
+			{
+				"name": "SET_JOB_RUN_ID_RV",
+				"type": "SetVariable",
+				"dependsOn": [
+					{
+						"activity": "EXEC_RUN_DATABRICKS_JOBID",
+						"dependencyConditions": [
+							"Completed"
+						]
+					}
+				],
+				"policy": {
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "pipelineReturnValue",
+					"value": [
+						{
+							"key": "databricks_job_run_id",
+							"value": {
+								"type": "Expression",
+								"content": "@activity('EXEC_RUN_DATABRICKS_JOBID').output.pipelineReturnValue.databricks_job_run_id"
+							}
+						}
+					],
+					"setSystemVariable": true
+				}
+			}
+		],
+		"parameters": {
+			"job_payload": {
+				"type": "string"
+			},
+			"polling_interval_seconds": {
+				"type": "int",
+				"defaultValue": 30
+			},
+			"databricks_job_name": {
+				"type": "string"
+			}
+		},
+		"variables": {
+			"entity_ids": {
+				"type": "Array"
+			}
+		},
+		"folder": {
+			"name": "SALES/GENERIC/BLOCKS"
+		},
+		"annotations": [
+			"Pharma"
+		]
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}

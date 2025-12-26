@@ -1,0 +1,38 @@
+{
+	"name": "LS_DeltaLake_pharma",
+	"properties": {
+		"parameters": {
+			"cluster_id": {
+				"type": "string",
+				"defaultValue": "0509-065123-3yqqrrfu"
+			},
+			"secret_name": {
+				"type": "string",
+				"defaultValue": "sn-srv-adb-data-pharma-cockpit-token"
+			},
+			"domain": {
+				"type": "string",
+				"defaultValue": "for some reason can't use dynamic"
+			}
+		},
+		"annotations": [
+			"connection to prod pharma delta lake. param 'domain' can't be used"
+		],
+		"type": "AzureDatabricksDeltaLake",
+		"typeProperties": {
+			"domain": "https://westeurope.azuredatabricks.net/",
+			"clusterId": "@{linkedService().cluster_id}",
+			"accessToken": {
+				"type": "AzureKeyVaultSecret",
+				"store": {
+					"referenceName": "ls_kv_pharma",
+					"type": "LinkedServiceReference"
+				},
+				"secretName": {
+					"value": "@linkedService().secret_name",
+					"type": "Expression"
+				}
+			}
+		}
+	}
+}

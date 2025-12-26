@@ -1,0 +1,265 @@
+{
+	"name": "PL_SALES_GNR_GET_DATABRICKS_JOBID",
+	"properties": {
+		"activities": [
+			{
+				"name": "UNTIL_JOB_ID_IS_FOUND",
+				"type": "Until",
+				"dependsOn": [],
+				"userProperties": [],
+				"typeProperties": {
+					"expression": {
+						"value": "@variables('search_until')",
+						"type": "Expression"
+					},
+					"activities": [
+						{
+							"name": "WEB_LIST_DATABRICKS_WORKFLOWS",
+							"type": "WebActivity",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "0.00:10:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"method": "GET",
+								"httpRequestTimeout": "",
+								"url": {
+									"value": "@if(\n    empty(variables('next_page_token')),\n    concat('https://', pipeline().globalParameters.SALES_DATABRICKS_WORKSPACE_ID, '/api/2.1/jobs/list?limit=50'),\n    concat('https://', pipeline().globalParameters.SALES_DATABRICKS_WORKSPACE_ID, '/api/2.1/jobs/list?limit=50&', 'page_token=', encodeUriComponent(variables('next_page_token')))\n)",
+									"type": "Expression"
+								},
+								"authentication": {
+									"type": "MSI",
+									"resource": {
+										"value": "@pipeline().globalParameters.SALES_DATABRICKS_LOGIN_RESOURCE_ID",
+										"type": "Expression"
+									}
+								}
+							}
+						},
+						{
+							"name": "FILTER_JOBID_BY_NAME",
+							"type": "Filter",
+							"dependsOn": [
+								{
+									"activity": "WEB_LIST_DATABRICKS_WORKFLOWS",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								},
+								{
+									"activity": "SET_DATABRICKS_JOB_NAME",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"userProperties": [],
+							"typeProperties": {
+								"items": {
+									"value": "@activity('WEB_LIST_DATABRICKS_WORKFLOWS').output.jobs",
+									"type": "Expression"
+								},
+								"condition": {
+									"value": "@equals(item().settings.name, variables('databricks_job_name'))",
+									"type": "Expression"
+								}
+							}
+						},
+						{
+							"name": "SET_DATABRICKS_JOB_NAME",
+							"type": "SetVariable",
+							"dependsOn": [],
+							"policy": {
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"variableName": "databricks_job_name",
+								"value": {
+									"value": "@pipeline().parameters.databricks_job_name",
+									"type": "Expression"
+								}
+							}
+						},
+						{
+							"name": "SET_DATABRICKS_JOB_ID",
+							"type": "SetVariable",
+							"dependsOn": [
+								{
+									"activity": "FILTER_JOBID_BY_NAME",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"policy": {
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"variableName": "databricks_job_id",
+								"value": {
+									"value": "@if(\n    empty(activity('FILTER_JOBID_BY_NAME').output.value),\n    -1,\n    activity('FILTER_JOBID_BY_NAME').output.value[0].job_id\n)",
+									"type": "Expression"
+								}
+							}
+						},
+						{
+							"name": "SET_SEARCH_UNTIL",
+							"type": "SetVariable",
+							"dependsOn": [
+								{
+									"activity": "WEB_LIST_DATABRICKS_WORKFLOWS",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								},
+								{
+									"activity": "SET_DATABRICKS_JOB_ID",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"policy": {
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"variableName": "search_until",
+								"value": {
+									"value": "@or(\n    not(equals(variables('databricks_job_id'), -1)),\n    not(activity('WEB_LIST_DATABRICKS_WORKFLOWS').output.has_more)\n)",
+									"type": "Expression"
+								}
+							}
+						},
+						{
+							"name": "SET_NEXT_PAGE_TOKEN",
+							"type": "SetVariable",
+							"dependsOn": [
+								{
+									"activity": "WEB_LIST_DATABRICKS_WORKFLOWS",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"policy": {
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"variableName": "next_page_token",
+								"value": {
+									"value": "@activity('WEB_LIST_DATABRICKS_WORKFLOWS').output.next_page_token",
+									"type": "Expression"
+								}
+							}
+						}
+					],
+					"timeout": "0.00:10:00"
+				}
+			},
+			{
+				"name": "SET_DATABRICKS_JOB_ID_RV_SUCCESS",
+				"type": "SetVariable",
+				"dependsOn": [
+					{
+						"activity": "UNTIL_JOB_ID_IS_FOUND",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "pipelineReturnValue",
+					"value": [
+						{
+							"key": "databricks_job_id",
+							"value": {
+								"type": "Expression",
+								"content": "@variables('databricks_job_id')"
+							}
+						}
+					],
+					"setSystemVariable": true
+				}
+			},
+			{
+				"name": "SET_DATABRICKS_JOB_ID_RV_FAILURE",
+				"type": "SetVariable",
+				"dependsOn": [
+					{
+						"activity": "UNTIL_JOB_ID_IS_FOUND",
+						"dependencyConditions": [
+							"Failed"
+						]
+					}
+				],
+				"policy": {
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "pipelineReturnValue",
+					"value": [
+						{
+							"key": "databricks_job_id",
+							"value": {
+								"type": "Null",
+								"content": null
+							}
+						}
+					],
+					"setSystemVariable": true
+				}
+			}
+		],
+		"parameters": {
+			"databricks_job_name": {
+				"type": "string"
+			}
+		},
+		"variables": {
+			"search_until": {
+				"type": "Boolean",
+				"defaultValue": false
+			},
+			"databricks_job_id": {
+				"type": "Integer",
+				"defaultValue": -1
+			},
+			"databricks_job_name": {
+				"type": "String"
+			},
+			"next_page_token": {
+				"type": "String"
+			},
+			"entity_ids": {
+				"type": "Array"
+			}
+		},
+		"folder": {
+			"name": "SALES/GENERIC/BLOCKS"
+		},
+		"annotations": [
+			"Pharma"
+		]
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}

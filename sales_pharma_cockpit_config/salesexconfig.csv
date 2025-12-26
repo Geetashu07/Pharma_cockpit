@@ -1,0 +1,238 @@
+interface,tenant,country,active
+Veeva,UM5,ES,1
+Veeva,UM5,PT,1
+Veeva,UM5,NG,1
+Veeva,UM5,ZA,1
+Veeva,UM5,ZW,1
+Veeva,UM5,ZM,1
+Veeva,UM5,KE,1
+Veeva,UM5,BW,1
+Veeva,UM5,NA,1
+Veeva,UM5,GB,1
+Veeva,UM5,UK,1
+Veeva,AP4,TH,1
+Veeva,AP4,KH,1
+Veeva,AP4,MY,1
+Veeva,AP4,ID,1
+Veeva,AP4,VN,1
+Veeva,AP4,PH,1
+Veeva,AP4,SG,1
+Veeva,AP4,GB,1
+Veeva,NA133,US,1
+Cegedim 46 File,500016,UK,0
+Cegedim 46 File,500016,GB,1
+Cegedim 46 File,500016,IE,0
+Cegedim 46 File,500022,DE,1
+Cegedim 46 File,500032,RU,0
+Cegedim 46 File,500035,ES,0
+Cegedim 46 File,500035,PT,0
+Cegedim 46 File,500073,GR,1
+Cegedim 46 File,500073,IT,1
+Cegedim 46 File,500054,EG,1
+Cegedim 46 File,500054,OM,1
+Cegedim 46 File,500054,QA,1
+Cegedim 46 File,500054,BH,1
+Cegedim 46 File,500054,KW,1
+Cegedim 46 File,500054,SA,1
+Cegedim 46 File,500054,AE,1
+Cegedim 46 File,500054,JO,1
+Cegedim 46 File,500054,LB,1
+Cegedim 46 File,500071,AU,1
+Cegedim 46 File,500071,NZ,1
+Cegedim 46 File,500070,AT,1
+Cegedim 46 File,500014,PL,1
+Cegedim 46 File,500069,CH,1
+Cegedim 46 File,500113,BE,1
+Cegedim 46 File,500097,HU,1
+Cegedim 46 File,500095,LT,1
+Cegedim 46 File,500095,LV,1
+Cegedim 46 File,500095,EE,1
+Cegedim 46 File,500096,SK,1
+Cegedim 46 File,500096,CZ,1
+Cegedim 46 File,500072,KR,1
+Veeva,AP13,CN,1
+Veeva,AP13,HK,1
+Veeva,AP13,TW,1
+Veeva_IFCN_LATAM,IFCN_LATAM,MX,1
+Veeva_IFCN_LATAM,IFCN_LATAM,BR,1
+Veeva_IFCN_LATAM,IFCN_LATAM,PE,1
+Veeva_IFCN_LATAM,IFCN_LATAM,EC,1
+Veeva_IFCN_LATAM,IFCN_LATAM,CO,1
+Veeva_IFCN_LATAM,IFCN_LATAM,BZ,1
+Veeva_IFCN_LATAM,IFCN_LATAM,CL,1
+Veeva_IFCN_LATAM,IFCN_LATAM,CR,1
+Veeva_IFCN_LATAM,IFCN_LATAM,DO,1
+Veeva_IFCN_LATAM,IFCN_LATAM,GT,1
+Veeva_IFCN_LATAM,IFCN_LATAM,GY,1
+Veeva_IFCN_LATAM,IFCN_LATAM,HN,1
+Veeva_IFCN_LATAM,IFCN_LATAM,HT,1
+Veeva_IFCN_LATAM,IFCN_LATAM,JM,1
+Veeva_IFCN_LATAM,IFCN_LATAM,NI,1
+Veeva_IFCN_LATAM,IFCN_LATAM,PA,1
+Veeva_IFCN_LATAM,IFCN_LATAM,PR,1
+Veeva_IFCN_LATAM,IFCN_LATAM,SV,1
+Veeva_IFCN_LATAM,IFCN_LATAM,TT,1
+Veeva_IFCN_NA,IFCN_NA,US,1
+Veeva_IFCN_NA,IFCN_NA,CA,1
+Universal,Universal_AT,AT,0
+Universal,Universal_BE,BE,0
+Universal,Universal_CH,CH,0
+Universal,Universal_CZ,CZ,0
+Universal,Universal_DE,DE,1
+Universal,Universal_EE,EE,0
+Universal,Universal_HU,HU,0
+Universal,Universal_LT,LT,0
+Universal,Universal_LV,LV,0
+Universal,Universal_PL,PL,0
+Universal,Universal_SK,SK,0
+Universal,Universal_UK,UK,0
+Universal,Universal_FR,FR,1
+Universal,Universal_RO,RO,1
+ANZB2B,ANZB2B,Australia,1
+ANZB2B,ANZB2B,New Zealand,1
+ATV,ATV,MX,1
+myRB,myRB,UA,1
+myRB,myRB,RO,1
+myRB,myRB,NL,1
+myRB,myRB,PL,1
+myRB,myRB,MX,1
+myRB,myRB,CN,1
+myRB,myRB,RU,1
+myRB,myRB,HK,1
+myRB,myRB,TW,1
+myRB,myRB,ID,1
+myRB,myRB,GB,1
+myRB,myRB,BR,1
+myRB,myRB,EC,1
+myRB,myRB,TR,1
+myRB,myRB,ZA,1
+myRB,myRB,US,1
+myRB,myRB,MY,1
+myRB,myRB,IN,1
+myRB,myRB,PA,1
+myRB,myRB,SG,1
+myRB,myRB,PH,1
+myRB,myRB,PE,1
+myRB,myRB,DO,1
+myRB,myRB,TH,1
+myRB,myRB,BE,1
+myRB,myRB,CO,1
+myRB,myRB,VN,1
+Prescriber,US_Prescriber,US,1
+CLOSE_UP,CLOSE_UP,MX,1
+CLOSE_UP,CLOSE_UP,EC,1
+CLOSE_UP,CLOSE_UP,CO,1
+CLOSE_UP,CLOSE_UP,PE,1
+CLOSE_UP,CLOSE_UP,PA,1
+CLOSE_UP,CLOSE_UP,NI,1
+CLOSE_UP,CLOSE_UP,GT,1
+CLOSE_UP,CLOSE_UP,BR,1
+CLOSE_UP,CLOSE_UP,HN,1
+CLOSE_UP,CLOSE_UP,CL,1
+CLOSE_UP,CLOSE_UP,DO,1
+CLOSE_UP,CLOSE_UP,SV,1
+CLOSE_UP,CLOSE_UP,CR,1
+CLOSE_UP,CLOSE_UP,BO,1
+HCP_SURVEY,HCP_SURVEY_ID,ID,1
+HCP_SURVEY,HCP_SURVEY_MY,MY,1
+HCP_SURVEY,HCP_SURVEY_PH,PH,1
+HCP_SURVEY,HCP_SURVEY_VN,VN,1
+Newspage_HC,Newspage_HC_MX,MX,1
+Newspage_HC,Newspage_HC_TH,TH,1
+Newspage_HC,Newspage_HC_BR,BR,0
+Newspage_HC,Newspage_HC_FI,FI,0
+Newspage_HC,Newspage_HC_DK,DK,1
+Newspage_HC,Newspage_HC_SE,SE,1
+HCP_Universe,HCP_Universe,TH,1
+HCP_Universe,HCP_Universe,PE,1
+HCP_Universe,HCP_Universe,GB,1
+HCP_Universe,HCP_Universe,BR,1
+HCP_Universe,HCP_Universe,GT,1
+HCP_Universe,HCP_Universe,CO,1
+HCP_Universe,HCP_Universe,TT,1
+HCP_Universe,HCP_Universe,GY,1
+HCP_Universe,HCP_Universe,IN,1
+HCP_Universe,HCP_Universe,PH,1
+HCP_Universe,HCP_Universe,VN,1
+HCP_Universe,HCP_Universe,DO,1
+HCP_Universe,HCP_Universe,MX,1
+HCP_Universe,HCP_Universe,ID,1
+HCP_Universe,HCP_Universe,PR,1
+HCP_Universe,HCP_Universe,SG,1
+HCP_Universe,HCP_Universe,MY,1
+HCP_Universe,HCP_Universe,EC,1
+HCP_Universe,HCP_Universe,PA,1
+HCP_Universe,HCP_Universe,HN,1
+HCP_Universe,HCP_Universe,JA,1
+HCP_Universe,HCP_Universe,NI,1
+HCP_Universe,HCP_Universe,HT,1
+HCP_Universe,HCP_Universe,BZ,1
+HCP_Universe,HCP_Universe,US,1
+HCP_Universe,HCP_Universe,CR,1
+HCP_Universe,HCP_Universe,SV,1
+HCP_Universe,HCP_Universe,CA,1
+HCP_Universe,HCP_Universe,JM,1
+HCP_Universe,HCP_Universe,PL,1
+Softserve,Softserve_ES,ES,1
+Softserve,Softserve_RO,RO,1
+Softserve,Softserve_IT,IT,1
+Softserve,Softserve_FR,FR,1
+TrinityAPI,TrinityAPI,00,1
+Newspage_PH,Newspage_PH_IT,IT,1
+Newspage_PH,Newspage_PH_FR,FR,1
+Newspage_PH,Newspage_PH_BE,BE,1
+Newspage_PH,Newspage_PH_GR,GR,1
+Newspage_PH,Newspage_PH_DE,DE,1
+Newspage_PH,Newspage_PH_AT,AT,1
+Newspage_PH,Newspage_PH_CH,CH,1
+Newspage_PH,Newspage_PH_KR,KR,1
+Newspage_PH,Newspage_PH_GB,GB,1
+Newspage_PH,Newspage_PH_AU,AU,1
+Newspage_PH,Newspage_PH_HU,HU,1
+Newspage_PH,Newspage_PH_PL,PL,1
+Newspage_PH,Newspage_PH_CZ,CZ,1
+Newspage_PH,Newspage_PH_SK,SK,1
+Newspage_PH,Newspage_PH_RO,RO,1
+Newspage_PH,Newspage_PH_ES,ES,1
+Newspage_PH,Newspage_PH_PT,PT,1
+CARE,CARE,MX,1
+CARE,CARE,US,1
+CARE,CARE,PH,1
+CARE,CARE,CO,1
+CARE,CARE,ID,1
+CARE,CARE,ES,1
+CARE,CARE,PE,1
+CARE,CARE,TH,1
+CARE,CARE,VN,1
+CARE,CARE,PL,1
+CARE,CARE,SV,1
+CARE,CARE,GB,1
+CARE,CARE,GT,1
+CARE,CARE,CA,1
+CARE,CARE,EC,1
+CARE,CARE,CR,1
+CARE,CARE,MY,1
+CARE,CARE,PA,1
+CARE,CARE,SG,1
+CARE,CARE,DO,1
+CARE,CARE,NI,1
+CARE,CARE,TT,1
+CARE,CARE,PR,1
+CARE,CARE,JM,1
+CARE,CARE,BZ,1
+CARE,CARE,GY,1
+CARE,CARE,HT,1
+CARE,CARE,KH,1
+CARE,CARE,ME,1
+CARE,CARE,AR,1
+CARE,CARE,CE,1
+CARE,CARE,PO,1
+CARE,CARE,IN,1
+BVC,BVC,IN,1
+BVC,BVC,MX,1
+BVC,BVC,MY,1
+BVC,BVC,PH,1
+BVC,BVC,TH,1
+BVC,BVC,VN,1
+Supply,Supply,All,1
+productknowledge,productknowledge,All,1

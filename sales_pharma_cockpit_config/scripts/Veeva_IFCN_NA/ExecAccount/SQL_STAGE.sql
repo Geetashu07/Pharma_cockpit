@@ -1,0 +1,37 @@
+create or replace temporary view staging_execaccount as    
+select   
+
+ExecAccountSrcId,
+AccountSrcId,
+ManualMapId,
+IntelligentMapId,
+IntelligentMapLastUpd,
+cast("Veeva_IFCN_NA" as STRING) as Source,
+current_timestamp as ETLDate,
+Country,
+SourceFile,
+IsDeleted,
+CreatedDate,
+LastModifiedDate,
+ExternalId1,
+ExternalId2,
+ExternalId3,
+ExternalId4,
+ExternalId5,
+OnekeyId,
+RecordTypeId,
+Status,
+Name,
+ChainName,
+BuildingName,
+AddressLine1,
+AddressLine2,
+AddressLine3,
+City,
+Brick,
+PostalCode,
+State,
+Region,
+AccountType
+
+FROM dedup_execaccount

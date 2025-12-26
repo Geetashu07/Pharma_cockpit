@@ -1,0 +1,235 @@
+{
+	"name": "ArchiveContainerSFTP",
+	"properties": {
+		"activities": [
+			{
+				"name": "Copy from SFTP to Data Lake",
+				"type": "Copy",
+				"dependsOn": [
+					{
+						"activity": "Set month_id",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "7.00:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "BinarySource",
+						"storeSettings": {
+							"type": "SftpReadSettings",
+							"maxConcurrentConnections": 1,
+							"recursive": false,
+							"deleteFilesAfterCompletion": {
+								"value": "@pipeline().parameters.move",
+								"type": "Expression"
+							},
+							"disableChunking": false
+						},
+						"formatSettings": {
+							"type": "BinaryReadSettings"
+						}
+					},
+					"sink": {
+						"type": "BinarySink",
+						"storeSettings": {
+							"type": "AzureBlobFSWriteSettings"
+						}
+					},
+					"enableStaging": false
+				},
+				"inputs": [
+					{
+						"referenceName": "DS_SFTP_ZIP_IQVIA46",
+						"type": "DatasetReference"
+					}
+				],
+				"outputs": [
+					{
+						"referenceName": "DS_ADLS_ZIP_IQVIA46",
+						"type": "DatasetReference",
+						"parameters": {
+							"folderName": {
+								"value": "@concat('sales_pharma_cockpit_raw/cegedim/',variables('month_id'),'/',variables('date_id'))",
+								"type": "Expression"
+							},
+							"containerName": {
+								"value": "@pipeline().globalParameters.adlstrinity_blob_raw",
+								"type": "Expression"
+							}
+						}
+					}
+				]
+			},
+			{
+				"name": "Set date_id",
+				"type": "SetVariable",
+				"dependsOn": [
+					{
+						"activity": "Check if any file exists on SFTP",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "date_id",
+					"value": {
+						"value": "@concat('date_id=',formatDateTime(utcnow(), 'yyyyMMdd'))",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "Set month_id",
+				"type": "SetVariable",
+				"dependsOn": [
+					{
+						"activity": "Set date_id",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "month_id",
+					"value": {
+						"value": "@concat('month_id=',formatDateTime(utcnow(), 'yyyyMM'))",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "CopyToBronze",
+				"description": "Custom script for moving files from archive to bronze",
+				"type": "DatabricksNotebook",
+				"dependsOn": [
+					{
+						"activity": "Copy from SFTP to Data Lake",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "7.00:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"notebookPath": {
+						"value": "@concat(\n    pipeline().parameters.workspace_path, \n    '/ArchiveContainer/CopyToBronze/cegedim_archive_to_bronze'\n)",
+						"type": "Expression"
+					},
+					"baseParameters": {
+						"source_directory": {
+							"value": "@concat(\n    '/Volumes/trinity_', \n    pipeline().globalParameters.environment, \n    '_domain_sales/sales_pharma_cockpit_raw/ev_trinity_', \n    pipeline().globalParameters.environment, \n    '_dd_trinity_', \n    pipeline().globalParameters.environment, \n    '_domain_sales_pharma_cockpit_raw/cegedim'\n)",
+							"type": "Expression"
+						},
+						"target_directory": {
+							"value": "@concat(\n    '/Volumes/trinity_', \n    pipeline().globalParameters.environment, \n    '_domain_sales/sales_pharma_cockpit_bronze/ev_trinity_', \n    pipeline().globalParameters.environment, \n    '_dd_trinity_', \n    pipeline().globalParameters.environment, \n    '_domain_sales_pharma_cockpit_bronze/iqvia46'\n)",
+							"type": "Expression"
+						},
+						"lag": {
+							"value": "@pipeline().parameters.lag",
+							"type": "Expression"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "LS_ADB_Trinity_Domain_Sales",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "No files - no flow",
+				"type": "Wait",
+				"dependsOn": [
+					{
+						"activity": "CopyToBronze",
+						"dependencyConditions": [
+							"Skipped"
+						]
+					},
+					{
+						"activity": "Check if any file exists on SFTP",
+						"dependencyConditions": [
+							"Failed"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"waitTimeInSeconds": 1
+				}
+			},
+			{
+				"name": "Check if any file exists on SFTP",
+				"type": "Validation",
+				"dependsOn": [],
+				"userProperties": [],
+				"typeProperties": {
+					"dataset": {
+						"referenceName": "DS_SFTP_ZIP_IQVIA46",
+						"type": "DatasetReference"
+					},
+					"timeout": "0.00:03:00",
+					"sleep": 1,
+					"childItems": true
+				}
+			}
+		],
+		"concurrency": 1,
+		"parameters": {
+			"lag": {
+				"type": "string",
+				"defaultValue": "0,1,2"
+			},
+			"cluster_id": {
+				"type": "string",
+				"defaultValue": "1120-144418-vowed380"
+			},
+			"workspace_path": {
+				"type": "string",
+				"defaultValue": "/Workspace/Repos/Project - Pharma Cockpit/trinity-product-pharmacockpit-databricks/ADF"
+			},
+			"move": {
+				"type": "bool",
+				"defaultValue": false
+			}
+		},
+		"variables": {
+			"month_id": {
+				"type": "String"
+			},
+			"date_id": {
+				"type": "String"
+			}
+		},
+		"folder": {
+			"name": "Archive"
+		},
+		"annotations": []
+	}
+}

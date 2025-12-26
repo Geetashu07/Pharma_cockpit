@@ -1,0 +1,44 @@
+{
+	"name": "DS_Salesforce",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "LS_Salesforce",
+			"type": "LinkedServiceReference",
+			"parameters": {
+				"URL": {
+					"value": "@dataset().URL",
+					"type": "Expression"
+				},
+				"ClientID": {
+					"value": "@dataset().ClientID",
+					"type": "Expression"
+				},
+				"ClientSecret": {
+					"value": "@dataset().ClientSecret",
+					"type": "Expression"
+				},
+				"APIVersion": {
+					"value": "@dataset().APIVersion",
+					"type": "Expression"
+				}
+			}
+		},
+		"parameters": {
+			"URL": {
+				"type": "string"
+			},
+			"ClientID": {
+				"type": "string"
+			},
+			"ClientSecret": {
+				"type": "string"
+			},
+			"APIVersion": {
+				"type": "string"
+			}
+		},
+		"annotations": [],
+		"type": "SalesforceV2Object",
+		"schema": []
+	}
+}

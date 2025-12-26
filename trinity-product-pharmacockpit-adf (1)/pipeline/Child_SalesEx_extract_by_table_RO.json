@@ -1,0 +1,381 @@
+{
+	"name": "Child_SalesEx_extract_by_table_RO",
+	"properties": {
+		"activities": [
+			{
+				"name": "Lookup tables to export",
+				"description": "Gets enabled tables to export",
+				"type": "Lookup",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "7.00:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "AzureSqlSource",
+						"sqlReaderQuery": {
+							"value": "@Concat('Select * from Batch_Control_salesex_extract_config where enabled = 1 and country=''',pipeline().parameters.Country,'''')",
+							"type": "Expression"
+						},
+						"queryTimeout": "00:15:00",
+						"partitionOption": "None"
+					},
+					"dataset": {
+						"referenceName": "Azure_HC",
+						"type": "DatasetReference",
+						"parameters": {
+							"dstTable": "Batch_Control_salesex_extract_config",
+							"kv_sql_connection_secret_name": "rb-ceu-connectionstringHC",
+							"dbname": "HC"
+						}
+					},
+					"firstRowOnly": false
+				}
+			},
+			{
+				"name": "For each table to export",
+				"type": "ForEach",
+				"dependsOn": [
+					{
+						"activity": "Lookup tables to export",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					},
+					{
+						"activity": "Set connection secret name",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					},
+					{
+						"activity": "Set dbname",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('Lookup tables to export').output.Value",
+						"type": "Expression"
+					},
+					"activities": [
+						{
+							"name": "TimeStamp",
+							"type": "SetVariable",
+							"dependsOn": [
+								{
+									"activity": "Get last table export timestamp",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"policy": {
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"variableName": "TimeStamp",
+								"value": {
+									"value": "@activity('Get last table export timestamp').output?.firstRow?.new_Time_Stamp",
+									"type": "Expression"
+								}
+							}
+						},
+						{
+							"name": "Get last table export timestamp",
+							"type": "Lookup",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "7.00:00:00",
+								"retry": 10,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"source": {
+									"type": "SqlSource",
+									"sqlReaderStoredProcedureName": "[dbo].[sp_salesex_extract_get_timeStamp_batch_control_adf]",
+									"storedProcedureParameters": {
+										"table_name": {
+											"type": "String",
+											"value": {
+												"value": "@item().Table_Name",
+												"type": "Expression"
+											}
+										},
+										"Country": {
+											"type": "String",
+											"value": {
+												"value": "@pipeline().parameters.Country",
+												"type": "Expression"
+											}
+										}
+									},
+									"partitionOption": "None"
+								},
+								"dataset": {
+									"referenceName": "azure_HC_pictures_security",
+									"type": "DatasetReference",
+									"parameters": {
+										"dbname": "HC"
+									}
+								}
+							}
+						},
+						{
+							"name": "lastTimeStamp",
+							"type": "SetVariable",
+							"dependsOn": [
+								{
+									"activity": "Get last table export timestamp",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"policy": {
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"variableName": "lastTimeStamp",
+								"value": {
+									"value": "@coalesce(pipeline().parameters.HistoryLoadTimeStamp,addhours(coalesce(activity('Get last table export timestamp').output?.firstRow?.Time_Stamp,'2015-03-11T13:13:09.4765908Z'),-48),'2015-03-11T13:13:09.4765908Z')",
+									"type": "Expression"
+								}
+							}
+						},
+						{
+							"name": "If incremental_RO",
+							"type": "IfCondition",
+							"dependsOn": [
+								{
+									"activity": "Get last table export timestamp",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"userProperties": [],
+							"typeProperties": {
+								"expression": {
+									"value": "@equals(item().country,'RO')",
+									"type": "Expression"
+								},
+								"ifTrueActivities": [
+									{
+										"name": "Export full_non_incr table to blob parquet RO",
+										"type": "Copy",
+										"dependsOn": [],
+										"policy": {
+											"timeout": "7.00:00:00",
+											"retry": 3,
+											"retryIntervalInSeconds": 30,
+											"secureOutput": false,
+											"secureInput": false
+										},
+										"userProperties": [],
+										"typeProperties": {
+											"source": {
+												"type": "SqlServerSource",
+												"sqlReaderQuery": {
+													"value": "@concat('Select * from ',item().sql_query_or_object_name,' where Country=''',pipeline().parameters.Country,'''')",
+													"type": "Expression"
+												},
+												"queryTimeout": "02:00:00",
+												"partitionOption": "None"
+											},
+											"sink": {
+												"type": "ParquetSink",
+												"storeSettings": {
+													"type": "AzureBlobFSWriteSettings"
+												},
+												"formatSettings": {
+													"type": "ParquetWriteSettings"
+												}
+											},
+											"enableStaging": false,
+											"translator": {
+												"type": "TabularTranslator",
+												"typeConversion": true,
+												"typeConversionSettings": {
+													"allowDataTruncation": true,
+													"treatBooleanAsNumber": false
+												}
+											}
+										},
+										"inputs": [
+											{
+												"referenceName": "HermesROTable",
+												"type": "DatasetReference",
+												"parameters": {
+													"kv_sql_connection_secret_name": {
+														"value": "@variables('kv_connection_secret_name')",
+														"type": "Expression"
+													},
+													"dstTable": {
+														"value": "not needed",
+														"type": "Expression"
+													}
+												}
+											}
+										],
+										"outputs": [
+											{
+												"referenceName": "SalesExExtractFile_parquet",
+												"type": "DatasetReference",
+												"parameters": {
+													"file_name": {
+														"value": "@replace(replace(replace(item().Export_file_name,'TIMESTAMP',formatDateTime(activity('Get last table export timestamp').output?.firstRow?.new_Time_Stamp,'yyyyMMddTHHmmss')),'COUNTRY',pipeline().parameters.Country),'.txt','.parquet')\n\n",
+														"type": "Expression"
+													},
+													"folderpath_month": {
+														"value": "@concat('month_id=', formatDateTime(activity('Get last table export timestamp').output?.firstRow?.new_Time_Stamp, 'yyyyMM'))",
+														"type": "Expression"
+													},
+													"folderpath_day": {
+														"value": "@concat('date_id=', formatDateTime(activity('Get last table export timestamp').output?.firstRow?.new_Time_Stamp, 'yyyyMMdd'))",
+														"type": "Expression"
+													},
+													"container_name": {
+														"value": "@pipeline().globalParameters.adlstrinity_blob_raw",
+														"type": "Expression"
+													}
+												}
+											}
+										]
+									}
+								]
+							}
+						}
+					]
+				}
+			},
+			{
+				"name": "Lookup which connection to use",
+				"description": "Gets connection secret name for keyvault for iterated country",
+				"type": "Lookup",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "7.00:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "AzureSqlSource",
+						"sqlReaderQuery": {
+							"value": "@Concat('Select [kv_secret_name_for_connection_string] from Batch_Control_salesex_extract_kv_secrets_for_connections where  country=''',pipeline().parameters.Country,'''')",
+							"type": "Expression"
+						},
+						"queryTimeout": "00:15:00",
+						"partitionOption": "None"
+					},
+					"dataset": {
+						"referenceName": "Azure_HC",
+						"type": "DatasetReference",
+						"parameters": {
+							"dstTable": "not used",
+							"kv_sql_connection_secret_name": "rb-ceu-connectionstringHC",
+							"dbname": "HC"
+						}
+					},
+					"firstRowOnly": false
+				}
+			},
+			{
+				"name": "Set connection secret name",
+				"type": "SetVariable",
+				"dependsOn": [
+					{
+						"activity": "Lookup which connection to use",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "kv_connection_secret_name",
+					"value": {
+						"value": "@activity('Lookup which connection to use').output.value[0].kv_secret_name_for_connection_string ",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "Set dbname",
+				"type": "SetVariable",
+				"dependsOn": [],
+				"policy": {
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "dbname",
+					"value": "HermesDW_Pharma"
+				}
+			}
+		],
+		"parameters": {
+			"HistoryLoadTimeStamp": {
+				"type": "string"
+			},
+			"Country": {
+				"type": "string",
+				"defaultValue": "RO"
+			}
+		},
+		"variables": {
+			"TimeStamp": {
+				"type": "String"
+			},
+			"lastTimeStamp": {
+				"type": "String"
+			},
+			"DefaultHistoryLoadTimeStamp": {
+				"type": "String",
+				"defaultValue": "2000-12-15T13:13:09.4765908Z"
+			},
+			"kv_connection_secret_name": {
+				"type": "String"
+			},
+			"countryCheck": {
+				"type": "String"
+			},
+			"incrementalcheck": {
+				"type": "String"
+			},
+			"dbname": {
+				"type": "String"
+			}
+		},
+		"folder": {
+			"name": "SalesEx_extracts"
+		},
+		"annotations": [],
+		"lastPublishTime": "2023-01-05T12:46:47Z"
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}

@@ -1,0 +1,23 @@
+{
+	"name": "LS_SFTP_IQVIA46",
+	"type": "Microsoft.DataFactory/factories/linkedservices",
+	"properties": {
+		"annotations": [],
+		"type": "Sftp",
+		"typeProperties": {
+			"host": "secure-transfer-ftp.solutions.iqvia.com",
+			"port": 22,
+			"skipHostKeyValidation": true,
+			"authenticationType": "Basic",
+			"userName": "rb_xtr",
+			"password": {
+				"type": "AzureKeyVaultSecret",
+				"store": {
+					"referenceName": "ls_kv_pharma",
+					"type": "LinkedServiceReference"
+				},
+				"secretName": "pharma-cockpit-SFTP-IQVIA-PROD-PWD"
+			}
+		}
+	}
+}

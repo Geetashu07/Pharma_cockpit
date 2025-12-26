@@ -1,0 +1,107 @@
+{
+	"name": "Parent_SalesEx_extract_by_country_RO",
+	"properties": {
+		"activities": [
+			{
+				"name": "Lookup countries to export RO",
+				"description": "Gets enabled countries to export",
+				"type": "Lookup",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "7.00:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "AzureSqlSource",
+						"sqlReaderQuery": "Select distinct country from [Batch_Control_salesex_extract_config] where enabled = 1 and country = 'RO'",
+						"queryTimeout": "00:15:00",
+						"partitionOption": "None"
+					},
+					"dataset": {
+						"referenceName": "Azure_HC",
+						"type": "DatasetReference",
+						"parameters": {
+							"dstTable": "Batch_Control_salesex_extract_config",
+							"kv_sql_connection_secret_name": "rb-ceu-connectionstringHC",
+							"dbname": "HC"
+						}
+					},
+					"firstRowOnly": false
+				}
+			},
+			{
+				"name": "ForEach Country RO",
+				"type": "ForEach",
+				"dependsOn": [
+					{
+						"activity": "Lookup countries to export RO",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('Lookup countries to export RO').output.value",
+						"type": "Expression"
+					},
+					"isSequential": false,
+					"activities": [
+						{
+							"name": "Extract tables for country RO",
+							"type": "ExecutePipeline",
+							"dependsOn": [],
+							"policy": {
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"pipeline": {
+									"referenceName": "Child_SalesEx_extract_by_table_RO",
+									"type": "PipelineReference"
+								},
+								"waitOnCompletion": true,
+								"parameters": {
+									"HistoryLoadTimeStamp": {
+										"value": "@pipeline().parameters.HistoryLoadTimeStamp",
+										"type": "Expression"
+									},
+									"Country": {
+										"value": "@item().Country",
+										"type": "Expression"
+									}
+								}
+							}
+						}
+					]
+				}
+			}
+		],
+		"parameters": {
+			"HistoryLoadTimeStamp": {
+				"type": "string"
+			}
+		},
+		"variables": {
+			"DefaultHistoryLoadTimeStamp": {
+				"type": "String",
+				"defaultValue": "2010-12-15T13:13:09.4765908Z"
+			},
+			"dbname": {
+				"type": "String"
+			}
+		},
+		"folder": {
+			"name": "SalesEx_extracts"
+		},
+		"annotations": [],
+		"lastPublishTime": "2023-01-19T12:58:30Z"
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}

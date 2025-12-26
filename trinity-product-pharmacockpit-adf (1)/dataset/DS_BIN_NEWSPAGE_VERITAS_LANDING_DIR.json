@@ -1,0 +1,17 @@
+{
+	"name": "DS_BIN_NEWSPAGE_VERITAS_LANDING_DIR",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "LS_ADLS_saveritasprodnewspage",
+			"type": "LinkedServiceReference"
+		},
+		"annotations": [],
+		"type": "Binary",
+		"typeProperties": {
+			"location": {
+				"type": "AzureBlobFSLocation",
+				"fileSystem": "newspage"
+			}
+		}
+	}
+}

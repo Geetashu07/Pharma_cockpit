@@ -1,0 +1,33 @@
+create or replace temporary view staging_cycleplantarget  as  
+select
+current_timestamp() AS ETLDate,
+cast("Veeva" AS STRING) AS Source,
+SourceFile,
+concat("Veeva_",Country,"_",CyclePlanTargetSrcId) AS CyclePlanTargetId,
+CyclePlanTargetSrcId,
+concat("Veeva_",Country,"_",CyclePlanSrcId) AS CyclePlanId,
+CyclePlanSrcId,
+concat("Veeva_",Country,"_",ExecAccountSrcId) AS ExecAccountId,
+ExecAccountSrcId,
+IsDeleted,
+Country,
+Status,
+Segmentation_LOV,
+Address,
+cast(ChannelInteractionsMax AS double) AS ChannelInteractionsMax,
+cast(ChannelInteractionsGoal AS double) AS ChannelInteractionsGoal,
+cast(ChannelInteractionsEarned AS double) AS ChannelInteractionsEarned,
+cast(ChannelInteractionsRemaining AS double) AS ChannelInteractionsRemaining,
+cast(ChannelInteractionsActual AS double) AS ChannelInteractionsActual,
+cast(ChannelAttainment AS double) AS ChannelAttainment,
+ChannelStatus,
+cast(ProductInteractionsGoal AS double) AS ProductInteractionsGoal,
+cast(ProductInteractionsEarned AS double) AS ProductInteractionsEarned,
+cast(ProductAttainment AS double) AS ProductAttainment,
+ProductStatus,
+CreatedDate,
+LastModifiedDate,
+cast(null as string) as Segmentation,
+ExternalId
+FROM dedup_cycleplantarget
+where Country in $countries

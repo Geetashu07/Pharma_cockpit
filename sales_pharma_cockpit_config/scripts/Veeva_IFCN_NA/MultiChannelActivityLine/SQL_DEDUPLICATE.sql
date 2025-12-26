@@ -1,0 +1,36 @@
+create or replace temporary view dedup_multichannelactivityline AS
+SELECT * FROM (
+Select
+row_number() OVER (PARTITION BY (Id) ORDER BY SystemModstamp DESC) as ROWNUM,
+Id AS MultiChannelActivityLineSrcId,
+IsDeleted,
+Multichannel_Activity_vod__c as MultiChannelActivitySrcId,
+NULL MultiChannelActivityId,
+NULL as RecordType,
+RecordTypeId,
+date_format((to_date(DateTime_vod__c)),'yyyyMMdd') as ActivityDateKey,
+Detail_Group_vod__c AS DetailGroupSrcId,
+Product_vod__c AS ExecProductSrcId,
+Event_Type_vod__c AS EventType,
+Event_Subtype_vod__c AS EventSubType,
+View_Order_vod__c AS ViewOrder,
+Key_Message_vod__c AS KeyMessageSrcId,
+CLM_Presentation_vod__c AS PresentationSrcId,
+Duration_vod__c AS Duration,
+Reaction_vod__c AS Reaction,
+CreatedDate,
+LastModifiedDate,
+PITCHER_Content_Id__c as PitcherContentId,
+PITCHER_Content_Name__c as PitcherContentName,
+PITCHER_Content_Category__c as PitcherContentCategory,
+Content_Sub_Category__c as PitcherContentSubCategory,
+Content_Topic__c as PitcherContentTopic,
+Content_Language__c as PitcherContentLanguage,
+PITCHER_Content_Keyword__c as PitcherContentKeyword,
+PITCHER_URL__c as PitcherContentURL,
+PITCHER_Question__c as PitcherSurveyQuestion,
+PITCHER_Answer__c as PitcherSurveyAnswer,
+Content_Group__c as PitcherContentGroup,
+Source_Filename as SourceFile
+FROM LAND_MultiChannelActivityLine ) as x
+WHERE ROWNUM = 1

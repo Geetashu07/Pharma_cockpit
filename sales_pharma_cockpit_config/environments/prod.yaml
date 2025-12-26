@@ -1,0 +1,9 @@
+catalog:
+  mkterb_catalog:
+    name: trinity_prod_domain_mkt_erb
+  finlegal_catalog:
+    name: trinity_prod_domain_fin_legal
+  sales_catalog:
+    name: trinity_prod_domain_sales
+  master_catalog:
+    name: trinity_prod_domain_master

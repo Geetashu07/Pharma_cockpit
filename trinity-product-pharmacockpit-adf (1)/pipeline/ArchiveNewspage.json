@@ -1,0 +1,917 @@
+{
+	"name": "ArchiveNewspage",
+	"properties": {
+		"activities": [
+			{
+				"name": "NewspageLookupMasks",
+				"type": "Lookup",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "7.00:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "DelimitedTextSource",
+						"storeSettings": {
+							"type": "AzureBlobFSReadSettings",
+							"recursive": true,
+							"enablePartitionDiscovery": false
+						},
+						"formatSettings": {
+							"type": "DelimitedTextReadSettings"
+						}
+					},
+					"dataset": {
+						"referenceName": "DS_CSV_CONFIG_FILE",
+						"type": "DatasetReference",
+						"parameters": {
+							"FileName": "newspage_masks_config.csv",
+							"ContainerName": {
+								"value": "@pipeline().globalParameters.adlstrinity_blob_config",
+								"type": "Expression"
+							}
+						}
+					},
+					"firstRowOnly": false
+				}
+			},
+			{
+				"name": "SetDateTo",
+				"type": "SetVariable",
+				"dependsOn": [
+					{
+						"activity": "NewspageLookupMasks",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "v_date_to",
+					"value": {
+						"value": "@if(equals(pipeline().parameters.p_date_to, null), utcnow(), formatDateTime(pipeline().parameters.p_date_to))",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "SetDateFrom",
+				"type": "SetVariable",
+				"dependsOn": [
+					{
+						"activity": "NewspageLookupMasks",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "v_date_from",
+					"value": {
+						"value": "@if(equals(pipeline().parameters.p_date_from, null), addToTime(utcnow(), -2, 'Day'), formatDateTime(pipeline().parameters.p_date_from))",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "FilterForCountry",
+				"type": "IfCondition",
+				"dependsOn": [
+					{
+						"activity": "FilterForChannel",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"expression": {
+						"value": "@equals(pipeline().parameters.p_countries, null)",
+						"type": "Expression"
+					},
+					"ifFalseActivities": [
+						{
+							"name": "FilterMasksCountry",
+							"type": "Filter",
+							"dependsOn": [
+								{
+									"activity": "SetCountryList",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"userProperties": [],
+							"typeProperties": {
+								"items": {
+									"value": "@variables('v_mask_array')",
+									"type": "Expression"
+								},
+								"condition": {
+									"value": "@contains(variables('v_country_list'),concat('''',item().country,''''))",
+									"type": "Expression"
+								}
+							}
+						},
+						{
+							"name": "CountriesFiltered",
+							"type": "SetVariable",
+							"dependsOn": [
+								{
+									"activity": "FilterMasksCountry",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"policy": {
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"variableName": "v_mask_array",
+								"value": {
+									"value": "@activity('FilterMasksCountry').output.value",
+									"type": "Expression"
+								}
+							}
+						},
+						{
+							"name": "SetCountryList",
+							"type": "SetVariable",
+							"dependsOn": [],
+							"policy": {
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"variableName": "v_country_list",
+								"value": {
+									"value": "@split(substring(replace(pipeline().parameters.p_countries,' ',''),1,sub(length(replace(pipeline().parameters.p_countries, ' ','')),2)),',')",
+									"type": "Expression"
+								}
+							}
+						}
+					],
+					"ifTrueActivities": [
+						{
+							"name": "NoCountryChosen",
+							"type": "Wait",
+							"dependsOn": [],
+							"userProperties": [],
+							"typeProperties": {
+								"waitTimeInSeconds": 1
+							}
+						}
+					]
+				}
+			},
+			{
+				"name": "ForEachMask",
+				"type": "ForEach",
+				"dependsOn": [
+					{
+						"activity": "FilterForCountry",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@variables('v_mask_array')",
+						"type": "Expression"
+					},
+					"isSequential": true,
+					"activities": [
+						{
+							"name": "SetCurrentMask",
+							"type": "SetVariable",
+							"dependsOn": [],
+							"policy": {
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"variableName": "v_current_mask",
+								"value": {
+									"value": "@if(\n    equals(pipeline().parameters.p_uat, false), \n    item().source_mask, \n    item().uat_mask\n)",
+									"type": "Expression"
+								}
+							}
+						},
+						{
+							"name": "SetCurrentSrcName",
+							"type": "SetVariable",
+							"dependsOn": [],
+							"policy": {
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"variableName": "v_current_src_name",
+								"value": {
+									"value": "@item().src_name",
+									"type": "Expression"
+								}
+							}
+						},
+						{
+							"name": "SwitchSrc",
+							"type": "Switch",
+							"dependsOn": [
+								{
+									"activity": "SetCurrentMask",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								},
+								{
+									"activity": "SetCurrentSrcName",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								},
+								{
+									"activity": "SetStageCurrentTemporaryFolderName",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								},
+								{
+									"activity": "SetTargetDirectory",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								},
+								{
+									"activity": "SetArchivingLocation",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"userProperties": [],
+							"typeProperties": {
+								"on": {
+									"value": "@variables('v_current_src_name')",
+									"type": "Expression"
+								},
+								"cases": [
+									{
+										"value": "saveritasprodnewspage",
+										"activities": [
+											{
+												"name": "CopyToStageDirectory_saveritasprodnewspage",
+												"type": "Copy",
+												"dependsOn": [],
+												"policy": {
+													"timeout": "0.00:30:00",
+													"retry": 0,
+													"retryIntervalInSeconds": 30,
+													"secureOutput": false,
+													"secureInput": false
+												},
+												"userProperties": [],
+												"typeProperties": {
+													"source": {
+														"type": "BinarySource",
+														"storeSettings": {
+															"type": "AzureBlobFSReadSettings",
+															"recursive": true,
+															"modifiedDatetimeStart": {
+																"value": "@formatDateTime(variables('v_date_from'))",
+																"type": "Expression"
+															},
+															"modifiedDatetimeEnd": {
+																"value": "@formatDateTime(variables('v_date_to'))",
+																"type": "Expression"
+															},
+															"wildcardFileName": {
+																"value": "@{variables('v_current_mask')}*",
+																"type": "Expression"
+															}
+														},
+														"formatSettings": {
+															"type": "BinaryReadSettings"
+														}
+													},
+													"sink": {
+														"type": "BinarySink",
+														"storeSettings": {
+															"type": "AzureBlobFSWriteSettings"
+														}
+													},
+													"enableStaging": false
+												},
+												"inputs": [
+													{
+														"referenceName": "DS_BIN_NEWSPAGE_VERITAS_LANDING_DIR",
+														"type": "DatasetReference"
+													}
+												],
+												"outputs": [
+													{
+														"referenceName": "DS_BIN_NEWSPAGE_LANDING_TRG",
+														"type": "DatasetReference",
+														"parameters": {
+															"DS_current_stage_directory": {
+																"value": "@variables('v_current_stage_directory_date')",
+																"type": "Expression"
+															},
+															"ContainerName": {
+																"value": "@pipeline().globalParameters.adlstrinity_blob_raw",
+																"type": "Expression"
+															}
+														}
+													}
+												]
+											},
+											{
+												"name": "CopyToArchivingBlob-saveritasprodnewspage",
+												"type": "Copy",
+												"dependsOn": [
+													{
+														"activity": "CopyToStageDirectory_saveritasprodnewspage",
+														"dependencyConditions": [
+															"Succeeded"
+														]
+													}
+												],
+												"policy": {
+													"timeout": "0.00:30:00",
+													"retry": 0,
+													"retryIntervalInSeconds": 30,
+													"secureOutput": false,
+													"secureInput": false
+												},
+												"userProperties": [],
+												"typeProperties": {
+													"source": {
+														"type": "BinarySource",
+														"storeSettings": {
+															"type": "AzureBlobFSReadSettings",
+															"recursive": true
+														},
+														"formatSettings": {
+															"type": "BinaryReadSettings"
+														}
+													},
+													"sink": {
+														"type": "BinarySink",
+														"storeSettings": {
+															"type": "AzureBlobFSWriteSettings"
+														}
+													},
+													"enableStaging": false
+												},
+												"inputs": [
+													{
+														"referenceName": "DS_BIN_NEWSPAGE_LANDING_TRG",
+														"type": "DatasetReference",
+														"parameters": {
+															"DS_current_stage_directory": {
+																"value": "@variables('v_current_stage_directory_date')",
+																"type": "Expression"
+															},
+															"ContainerName": {
+																"value": "@pipeline().globalParameters.adlstrinity_blob_raw",
+																"type": "Expression"
+															}
+														}
+													}
+												],
+												"outputs": [
+													{
+														"referenceName": "DS_BIN_NEWSPAGE_LANDING_TRG",
+														"type": "DatasetReference",
+														"parameters": {
+															"DS_current_stage_directory": {
+																"value": "@variables('v_archiving_location')",
+																"type": "Expression"
+															},
+															"ContainerName": {
+																"value": "@pipeline().globalParameters.adlstrinity_blob_raw",
+																"type": "Expression"
+															}
+														}
+													}
+												]
+											}
+										]
+									},
+									{
+										"value": "satrinityprodpcst4",
+										"activities": [
+											{
+												"name": "CopyToStageDirectory-satrinityprodpcst4",
+												"type": "Copy",
+												"dependsOn": [],
+												"policy": {
+													"timeout": "0.00:30:00",
+													"retry": 0,
+													"retryIntervalInSeconds": 30,
+													"secureOutput": false,
+													"secureInput": false
+												},
+												"userProperties": [],
+												"typeProperties": {
+													"source": {
+														"type": "BinarySource",
+														"storeSettings": {
+															"type": "AzureBlobFSReadSettings",
+															"recursive": false,
+															"modifiedDatetimeStart": {
+																"value": "@formatDateTime(variables('v_date_from'))",
+																"type": "Expression"
+															},
+															"modifiedDatetimeEnd": {
+																"value": "@formatDateTime(variables('v_date_to'))",
+																"type": "Expression"
+															},
+															"wildcardFileName": "@{variables('v_current_mask')}*",
+															"deleteFilesAfterCompletion": false
+														},
+														"formatSettings": {
+															"type": "BinaryReadSettings"
+														}
+													},
+													"sink": {
+														"type": "BinarySink",
+														"storeSettings": {
+															"type": "AzureBlobFSWriteSettings"
+														}
+													},
+													"enableStaging": false
+												},
+												"inputs": [
+													{
+														"referenceName": "DS_BIN_NEWSPAGE_PHARMA_LANDING_DIR",
+														"type": "DatasetReference"
+													}
+												],
+												"outputs": [
+													{
+														"referenceName": "DS_BIN_NEWSPAGE_LANDING_TRG",
+														"type": "DatasetReference",
+														"parameters": {
+															"DS_current_stage_directory": {
+																"value": "@variables('v_current_stage_directory_date')",
+																"type": "Expression"
+															},
+															"ContainerName": {
+																"value": "@pipeline().globalParameters.adlstrinity_blob_raw",
+																"type": "Expression"
+															}
+														}
+													}
+												]
+											},
+											{
+												"name": "CopyToArchivingBlob-satrinityprodpcst4",
+												"type": "Copy",
+												"dependsOn": [
+													{
+														"activity": "CopyToStageDirectory-satrinityprodpcst4",
+														"dependencyConditions": [
+															"Succeeded"
+														]
+													}
+												],
+												"policy": {
+													"timeout": "0.00:30:00",
+													"retry": 0,
+													"retryIntervalInSeconds": 30,
+													"secureOutput": false,
+													"secureInput": false
+												},
+												"userProperties": [],
+												"typeProperties": {
+													"source": {
+														"type": "BinarySource",
+														"storeSettings": {
+															"type": "AzureBlobFSReadSettings",
+															"recursive": true
+														},
+														"formatSettings": {
+															"type": "BinaryReadSettings"
+														}
+													},
+													"sink": {
+														"type": "BinarySink",
+														"storeSettings": {
+															"type": "AzureBlobFSWriteSettings"
+														}
+													},
+													"enableStaging": false
+												},
+												"inputs": [
+													{
+														"referenceName": "DS_BIN_NEWSPAGE_LANDING_TRG",
+														"type": "DatasetReference",
+														"parameters": {
+															"DS_current_stage_directory": {
+																"value": "@variables('v_current_stage_directory_date')",
+																"type": "Expression"
+															},
+															"ContainerName": {
+																"value": "@pipeline().globalParameters.adlstrinity_blob_raw",
+																"type": "Expression"
+															}
+														}
+													}
+												],
+												"outputs": [
+													{
+														"referenceName": "DS_BIN_NEWSPAGE_LANDING_TRG",
+														"type": "DatasetReference",
+														"parameters": {
+															"DS_current_stage_directory": {
+																"value": "@variables('v_archiving_location')",
+																"type": "Expression"
+															},
+															"ContainerName": {
+																"value": "@pipeline().globalParameters.adlstrinity_blob_raw",
+																"type": "Expression"
+															}
+														}
+													}
+												]
+											}
+										]
+									}
+								]
+							}
+						},
+						{
+							"name": "IsStageEmptyCheck",
+							"type": "GetMetadata",
+							"dependsOn": [
+								{
+									"activity": "SwitchSrc",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"policy": {
+								"timeout": "7.00:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"dataset": {
+									"referenceName": "DS_BIN_NEWSPAGE_LANDING_TRG",
+									"type": "DatasetReference",
+									"parameters": {
+										"DS_current_stage_directory": {
+											"value": "@variables('v_current_stage_directory_date')",
+											"type": "Expression"
+										},
+										"ContainerName": {
+											"value": "@pipeline().globalParameters.adlstrinity_blob_raw",
+											"type": "Expression"
+										}
+									}
+								},
+								"fieldList": [
+									"exists"
+								],
+								"storeSettings": {
+									"type": "AzureBlobFSReadSettings",
+									"recursive": true,
+									"enablePartitionDiscovery": false
+								},
+								"formatSettings": {
+									"type": "BinaryReadSettings"
+								}
+							}
+						},
+						{
+							"name": "AtLeastOneFileExists",
+							"type": "IfCondition",
+							"dependsOn": [
+								{
+									"activity": "SetCurrentADFParameters",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"userProperties": [],
+							"typeProperties": {
+								"expression": {
+									"value": "@activity('IsStageEmptyCheck').output.exists",
+									"type": "Expression"
+								},
+								"ifFalseActivities": [
+									{
+										"name": "NoDataFound",
+										"type": "Wait",
+										"dependsOn": [],
+										"userProperties": [],
+										"typeProperties": {
+											"waitTimeInSeconds": 1
+										}
+									}
+								],
+								"ifTrueActivities": [
+									{
+										"name": "NewspageCopyToBronze",
+										"type": "DatabricksNotebook",
+										"dependsOn": [],
+										"policy": {
+											"timeout": "7.00:00:00",
+											"retry": 0,
+											"retryIntervalInSeconds": 30,
+											"secureOutput": false,
+											"secureInput": false
+										},
+										"userProperties": [],
+										"typeProperties": {
+											"notebookPath": {
+												"value": "@concat(pipeline().parameters.workspace_path,'/ArchiveContainer/CopyToBronze/newspage_archive_to_bronze')",
+												"type": "Expression"
+											},
+											"baseParameters": {
+												"source_directory": {
+													"value": "@concat(pipeline().globalParameters.volumes_trinity_raw, '/',  variables('v_current_stage_directory_date'))",
+													"type": "Expression"
+												},
+												"target_directory": {
+													"value": "@variables('v_target_directory_formatted')",
+													"type": "Expression"
+												},
+												"adf_parameters": {
+													"value": "@variables('v_current_adf_parameters')",
+													"type": "Expression"
+												}
+											}
+										},
+										"linkedServiceName": {
+											"referenceName": "LS_ADB_Trinity_Domain_Sales",
+											"type": "LinkedServiceReference"
+										}
+									}
+								]
+							}
+						},
+						{
+							"name": "SetCurrentADFParameters",
+							"type": "SetVariable",
+							"dependsOn": [
+								{
+									"activity": "IsStageEmptyCheck",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"policy": {
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"variableName": "v_current_adf_parameters",
+								"value": {
+									"value": "@concat(item().country, ',', item().channel)",
+									"type": "Expression"
+								}
+							}
+						},
+						{
+							"name": "SetStageCurrentTemporaryFolderName",
+							"type": "SetVariable",
+							"dependsOn": [],
+							"policy": {
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"variableName": "v_current_stage_directory_date",
+								"value": {
+									"value": "@concat(variables('v_current_stage_directory'), '_', item().channel, '_', item().country, '_', formatDateTime(utcnow(), 'yyyyMMdd_hhmmss_fffff_tt'))",
+									"type": "Expression"
+								}
+							}
+						},
+						{
+							"name": "SetTargetDirectory",
+							"type": "SetVariable",
+							"dependsOn": [],
+							"policy": {
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"variableName": "v_target_directory_formatted",
+								"value": {
+									"value": "@if(equals(item().channel,'HC'), concat(pipeline().globalParameters.volumes_trinity_bronze, '/newspage'), concat(pipeline().globalParameters.volumes_trinity_bronze, '/newspage_', toLower(item().channel)))",
+									"type": "Expression"
+								}
+							}
+						},
+						{
+							"name": "SetArchivingLocation",
+							"type": "SetVariable",
+							"dependsOn": [],
+							"policy": {
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"variableName": "v_archiving_location",
+								"value": {
+									"value": "@concat('Newspage_', item().channel,'/Newspage_', item().channel, '_', item().country)",
+									"type": "Expression"
+								}
+							}
+						}
+					]
+				}
+			},
+			{
+				"name": "FilterForChannel",
+				"type": "IfCondition",
+				"dependsOn": [
+					{
+						"activity": "SetDateTo",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					},
+					{
+						"activity": "SetDateFrom",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"expression": {
+						"value": "@equals(pipeline().parameters.p_channel, null)",
+						"type": "Expression"
+					},
+					"ifFalseActivities": [
+						{
+							"name": "FilterChannels",
+							"type": "Filter",
+							"dependsOn": [],
+							"userProperties": [],
+							"typeProperties": {
+								"items": {
+									"value": "@activity('NewspageLookupMasks').output.value",
+									"type": "Expression"
+								},
+								"condition": {
+									"value": "@equals(item().channel,pipeline().parameters.p_channel)",
+									"type": "Expression"
+								}
+							}
+						},
+						{
+							"name": "ChannelsFiltered",
+							"type": "SetVariable",
+							"dependsOn": [
+								{
+									"activity": "FilterChannels",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"policy": {
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"variableName": "v_mask_array",
+								"value": {
+									"value": "@activity('FilterChannels').output.value",
+									"type": "Expression"
+								}
+							}
+						}
+					],
+					"ifTrueActivities": [
+						{
+							"name": "NoChannelChosen",
+							"type": "SetVariable",
+							"dependsOn": [],
+							"policy": {
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"variableName": "v_mask_array",
+								"value": {
+									"value": "@activity('NewspageLookupMasks').output.value",
+									"type": "Expression"
+								}
+							}
+						}
+					]
+				}
+			}
+		],
+		"parameters": {
+			"p_cluster_id": {
+				"type": "string",
+				"defaultValue": "0115-122858-link915"
+			},
+			"p_countries": {
+				"type": "string",
+				"defaultValue": "('MX')"
+			},
+			"p_channel": {
+				"type": "string",
+				"defaultValue": "HC"
+			},
+			"p_date_from": {
+				"type": "string"
+			},
+			"p_date_to": {
+				"type": "string"
+			},
+			"workspace_path": {
+				"type": "string",
+				"defaultValue": "/Workspace/Repos/Project - Pharma Cockpit/trinity-product-pharmacockpit-databricks/ADF"
+			},
+			"p_uat": {
+				"type": "bool",
+				"defaultValue": false
+			}
+		},
+		"variables": {
+			"v_date_from": {
+				"type": "String"
+			},
+			"v_date_to": {
+				"type": "String"
+			},
+			"v_current_mask": {
+				"type": "String"
+			},
+			"v_mask_array": {
+				"type": "Array"
+			},
+			"v_current_src_name": {
+				"type": "String"
+			},
+			"v_current_adf_parameters": {
+				"type": "String"
+			},
+			"v_current_stage_directory": {
+				"type": "String",
+				"defaultValue": "newspage_temp_landing/newspage_temporary"
+			},
+			"v_current_stage_directory_date": {
+				"type": "String"
+			},
+			"v_country_list": {
+				"type": "Array"
+			},
+			"v_target_directory_formatted": {
+				"type": "String"
+			},
+			"v_archiving_location": {
+				"type": "String"
+			}
+		},
+		"folder": {
+			"name": "Archive"
+		},
+		"annotations": []
+	}
+}

@@ -1,0 +1,1 @@
+schema,table,column,like,isBlock,isActive,triage

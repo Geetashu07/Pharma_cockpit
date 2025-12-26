@@ -1,0 +1,42 @@
+CREATE OR REPLACE TEMPORARY VIEW DEDUP_XREF_FACT_DIM_VISION AS
+SELECT
+    XREF_FACT_DIM_KEY,
+    TENANT_ID,
+    CUSTOMER_ID,
+    EVENT_ID,
+    SALESFORCE_ID,
+    PERIOD_ID,
+    SURVEY_ID,
+    SURVEY_QUESTION_ID,
+    VISION_RESPONSE,
+    SOURCEFILE
+FROM
+(select 
+    row_number() OVER (
+        PARTITION BY (
+            XREF_FACT_DIM_KEY,
+            TENANT_ID,
+            CUSTOMER_ID,
+            EVENT_ID,
+            SALESFORCE_ID,
+            PERIOD_ID,
+            SURVEY_ID,
+            SURVEY_QUESTION_ID,
+            VISION_RESPONSE) 
+        ORDER BY (
+            DATE_ID,
+            DATE_INSERTED
+        ) DESC) as ROWNUM,
+    XREF_FACT_DIM_KEY,
+    TENANT_ID,
+    CUSTOMER_ID,
+    EVENT_ID,
+    SALESFORCE_ID,
+    PERIOD_ID,
+    SURVEY_ID,
+    SURVEY_QUESTION_ID,
+    VISION_RESPONSE,
+    SOURCEFILE
+ FROM
+IQVIA46_xref_fact_dim_vision) 
+WHERE ROWNUM = 1

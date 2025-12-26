@@ -1,0 +1,36 @@
+{
+	"name": "CopyArchiveFromOldADLS_jw-0100UTC",
+	"properties": {
+		"description": "veeva",
+		"annotations": [],
+		"runtimeState": "Stopped",
+		"pipelines": [
+			{
+				"pipelineReference": {
+					"referenceName": "CopyArchiveFromOldADLS_jw",
+					"type": "PipelineReference"
+				},
+				"parameters": {
+					"p_main_catalog": "veeva"
+				}
+			}
+		],
+		"type": "ScheduleTrigger",
+		"typeProperties": {
+			"recurrence": {
+				"frequency": "Day",
+				"interval": 1,
+				"startTime": "2024-10-04T14:51:00Z",
+				"timeZone": "UTC",
+				"schedule": {
+					"minutes": [
+						0
+					],
+					"hours": [
+						1
+					]
+				}
+			}
+		}
+	}
+}

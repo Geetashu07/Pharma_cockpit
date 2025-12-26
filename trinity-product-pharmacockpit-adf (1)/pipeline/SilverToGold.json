@@ -1,0 +1,533 @@
+{
+	"name": "SilverToGold",
+	"properties": {
+		"activities": [
+			{
+				"name": "DQ_checks",
+				"type": "ExecutePipeline",
+				"dependsOn": [
+					{
+						"activity": "if_full_reload",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"pipeline": {
+						"referenceName": "DQ_checks",
+						"type": "PipelineReference"
+					},
+					"waitOnCompletion": true,
+					"parameters": {
+						"countryList": {
+							"value": "@pipeline().parameters.countryList",
+							"type": "Expression"
+						},
+						"periodDays": {
+							"value": "@pipeline().parameters.periodDays",
+							"type": "Expression"
+						},
+						"source": {
+							"value": "@pipeline().parameters.source",
+							"type": "Expression"
+						},
+						"branch": {
+							"value": "@pipeline().parameters.branch",
+							"type": "Expression"
+						},
+						"branch_adf_config": {
+							"value": "@pipeline().parameters.branch_adf_config",
+							"type": "Expression"
+						},
+						"cluster_id": {
+							"value": "@pipeline().parameters.cluster_id",
+							"type": "Expression"
+						},
+						"workspace_path": {
+							"value": "@pipeline().parameters.workspace_path",
+							"type": "Expression"
+						},
+						"schema_filter": {
+							"value": "@pipeline().parameters.schema_filter",
+							"type": "Expression"
+						},
+						"table_filter": {
+							"value": "@variables('dq_lov_table_list')",
+							"type": "Expression"
+						}
+					}
+				}
+			},
+			{
+				"name": "UpdateGoldTables",
+				"type": "ExecutePipeline",
+				"state": "Inactive",
+				"onInactiveMarkAs": "Succeeded",
+				"dependsOn": [
+					{
+						"activity": "DQ_checks",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"pipeline": {
+						"referenceName": "UpdateGoldTables",
+						"type": "PipelineReference"
+					},
+					"waitOnCompletion": true,
+					"parameters": {
+						"countries": {
+							"value": "@pipeline().parameters.countryList",
+							"type": "Expression"
+						},
+						"sources": {
+							"value": "@pipeline().parameters.source",
+							"type": "Expression"
+						},
+						"branch_adf_config": {
+							"value": "@pipeline().parameters.branch_adf_config",
+							"type": "Expression"
+						},
+						"cluster_id": {
+							"value": "@pipeline().parameters.cluster_id",
+							"type": "Expression"
+						},
+						"workspace_path": {
+							"value": "@pipeline().parameters.workspace_path",
+							"type": "Expression"
+						},
+						"table_filter": {
+							"value": "@pipeline().parameters.table_filter",
+							"type": "Expression"
+						}
+					}
+				}
+			},
+			{
+				"name": "UpdateGoldViews",
+				"type": "ExecutePipeline",
+				"state": "Inactive",
+				"onInactiveMarkAs": "Succeeded",
+				"dependsOn": [
+					{
+						"activity": "DQ_checks",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"pipeline": {
+						"referenceName": "UpdateGoldTables",
+						"type": "PipelineReference"
+					},
+					"waitOnCompletion": true
+				}
+			},
+			{
+				"name": "if_full_reload",
+				"description": "if full reload LOV need to be run twice for daisy chain",
+				"type": "IfCondition",
+				"dependsOn": [
+					{
+						"activity": "If table filter",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"expression": {
+						"value": "@pipeline().parameters.delete_data_before_load",
+						"type": "Expression"
+					},
+					"ifFalseActivities": [
+						{
+							"name": "LOV_update",
+							"type": "ExecutePipeline",
+							"dependsOn": [],
+							"policy": {
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"pipeline": {
+									"referenceName": "LOV_update",
+									"type": "PipelineReference"
+								},
+								"waitOnCompletion": true,
+								"parameters": {
+									"periodDays": {
+										"value": "@pipeline().parameters.periodDays",
+										"type": "Expression"
+									},
+									"countryList": {
+										"value": "@pipeline().parameters.countryList",
+										"type": "Expression"
+									},
+									"branch": {
+										"value": "@pipeline().parameters.branch",
+										"type": "Expression"
+									},
+									"source": {
+										"value": "@pipeline().parameters.source",
+										"type": "Expression"
+									},
+									"branch_adf_config": {
+										"value": "@pipeline().parameters.branch_adf_config",
+										"type": "Expression"
+									},
+									"cluster_id": {
+										"value": "@pipeline().parameters.cluster_id",
+										"type": "Expression"
+									},
+									"workspace_path": {
+										"value": "@pipeline().parameters.workspace_path",
+										"type": "Expression"
+									},
+									"schema_filter": {
+										"value": "@pipeline().parameters.schema_filter",
+										"type": "Expression"
+									},
+									"table_filter": {
+										"value": "@variables('dq_lov_table_list')",
+										"type": "Expression"
+									}
+								}
+							}
+						},
+						{
+							"name": "MasterDataApp_sync",
+							"type": "ExecutePipeline",
+							"dependsOn": [],
+							"policy": {
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"pipeline": {
+									"referenceName": "MasterDataApp_sync",
+									"type": "PipelineReference"
+								},
+								"waitOnCompletion": true,
+								"parameters": {
+									"periodDays": "5",
+									"countryList": {
+										"value": "@pipeline().parameters.countryList",
+										"type": "Expression"
+									},
+									"sources": {
+										"value": "@pipeline().parameters.source",
+										"type": "Expression"
+									},
+									"branch_adf_config": {
+										"value": "@pipeline().parameters.branch_adf_config",
+										"type": "Expression"
+									},
+									"cluster_id": {
+										"value": "@pipeline().parameters.cluster_id",
+										"type": "Expression"
+									},
+									"workspace_path": {
+										"value": "@pipeline().parameters.workspace_path",
+										"type": "Expression"
+									},
+									"schema_filter": {
+										"value": "@pipeline().parameters.schema_filter",
+										"type": "Expression"
+									},
+									"table_filter": {
+										"value": "@variables('dq_lov_table_list')",
+										"type": "Expression"
+									}
+								}
+							}
+						}
+					],
+					"ifTrueActivities": [
+						{
+							"name": "LOV_update1",
+							"type": "ExecutePipeline",
+							"dependsOn": [],
+							"policy": {
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"pipeline": {
+									"referenceName": "LOV_update",
+									"type": "PipelineReference"
+								},
+								"waitOnCompletion": true,
+								"parameters": {
+									"periodDays": {
+										"value": "@pipeline().parameters.periodDays",
+										"type": "Expression"
+									},
+									"countryList": {
+										"value": "@pipeline().parameters.countryList",
+										"type": "Expression"
+									},
+									"branch": {
+										"value": "@pipeline().parameters.branch",
+										"type": "Expression"
+									},
+									"source": {
+										"value": "@pipeline().parameters.source",
+										"type": "Expression"
+									},
+									"branch_adf_config": {
+										"value": "@pipeline().parameters.branch_adf_config",
+										"type": "Expression"
+									},
+									"cluster_id": {
+										"value": "@pipeline().parameters.cluster_id",
+										"type": "Expression"
+									},
+									"workspace_path": {
+										"value": "@pipeline().parameters.workspace_path",
+										"type": "Expression"
+									},
+									"schema_filter": {
+										"value": "@pipeline().parameters.schema_filter",
+										"type": "Expression"
+									},
+									"table_filter": {
+										"value": "@variables('dq_lov_table_list')",
+										"type": "Expression"
+									}
+								}
+							}
+						},
+						{
+							"name": "LOV_update2",
+							"type": "ExecutePipeline",
+							"dependsOn": [
+								{
+									"activity": "LOV_update1",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"policy": {
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"pipeline": {
+									"referenceName": "LOV_update",
+									"type": "PipelineReference"
+								},
+								"waitOnCompletion": true,
+								"parameters": {
+									"periodDays": {
+										"value": "@pipeline().parameters.periodDays",
+										"type": "Expression"
+									},
+									"countryList": {
+										"value": "@pipeline().parameters.countryList",
+										"type": "Expression"
+									},
+									"branch": {
+										"value": "@pipeline().parameters.branch",
+										"type": "Expression"
+									},
+									"source": {
+										"value": "@pipeline().parameters.source",
+										"type": "Expression"
+									},
+									"branch_adf_config": {
+										"value": "@pipeline().parameters.branch_adf_config",
+										"type": "Expression"
+									},
+									"cluster_id": {
+										"value": "@pipeline().parameters.cluster_id",
+										"type": "Expression"
+									},
+									"workspace_path": {
+										"value": "@pipeline().parameters.workspace_path",
+										"type": "Expression"
+									},
+									"schema_filter": {
+										"value": "@pipeline().parameters.schema_filter",
+										"type": "Expression"
+									},
+									"table_filter": {
+										"value": "@variables('dq_lov_table_list')",
+										"type": "Expression"
+									}
+								}
+							}
+						},
+						{
+							"name": "MasterDataApp_sync-full",
+							"type": "ExecutePipeline",
+							"dependsOn": [],
+							"policy": {
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"pipeline": {
+									"referenceName": "MasterDataApp_sync",
+									"type": "PipelineReference"
+								},
+								"waitOnCompletion": true,
+								"parameters": {
+									"periodDays": {
+										"value": "@pipeline().parameters.periodDays",
+										"type": "Expression"
+									},
+									"countryList": {
+										"value": "@pipeline().parameters.countryList",
+										"type": "Expression"
+									},
+									"sources": {
+										"value": "@pipeline().parameters.source",
+										"type": "Expression"
+									},
+									"branch_adf_config": {
+										"value": "@pipeline().parameters.branch_adf_config",
+										"type": "Expression"
+									},
+									"cluster_id": {
+										"value": "@pipeline().parameters.cluster_id",
+										"type": "Expression"
+									},
+									"workspace_path": {
+										"value": "@pipeline().parameters.workspace_path",
+										"type": "Expression"
+									},
+									"schema_filter": {
+										"value": "@pipeline().parameters.schema_filter",
+										"type": "Expression"
+									},
+									"table_filter": {
+										"value": "@variables('dq_lov_table_list')",
+										"type": "Expression"
+									}
+								}
+							}
+						}
+					]
+				}
+			},
+			{
+				"name": "If table filter",
+				"type": "IfCondition",
+				"dependsOn": [],
+				"userProperties": [],
+				"typeProperties": {
+					"expression": {
+						"value": "@if(not(empty(pipeline().parameters.table_filter)),true,false)",
+						"type": "Expression"
+					},
+					"ifTrueActivities": [
+						{
+							"name": "setDqLovTables",
+							"type": "SetVariable",
+							"dependsOn": [],
+							"policy": {
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"variableName": "dq_lov_table_list",
+								"value": {
+									"value": "@split(replace(join(pipeline().parameters.table_filter, ','), 'mart_', ''), ',')",
+									"type": "Expression"
+								}
+							}
+						}
+					]
+				}
+			}
+		],
+		"parameters": {
+			"countryList": {
+				"type": "string",
+				"defaultValue": "('MX','US')"
+			},
+			"ReportEmails": {
+				"type": "string"
+			},
+			"source": {
+				"type": "string",
+				"defaultValue": "(Newspage_HC,Veeva)"
+			},
+			"branch": {
+				"type": "string",
+				"defaultValue": "master"
+			},
+			"periodDays": {
+				"type": "string",
+				"defaultValue": "False"
+			},
+			"PipelineRunID": {
+				"type": "string",
+				"defaultValue": "no parent pipeline"
+			},
+			"branch_adf_config": {
+				"type": "string",
+				"defaultValue": "master"
+			},
+			"cluster_id": {
+				"type": "string",
+				"defaultValue": "0429-113643-20368004"
+			},
+			"workspace_path": {
+				"type": "string",
+				"defaultValue": "/Workspace/Repos/Project - Pharma Cockpit/trinity-product-pharmacockpit-databricks/ADF"
+			},
+			"delete_data_before_load": {
+				"type": "bool",
+				"defaultValue": false
+			},
+			"schema_filter": {
+				"type": "array",
+				"defaultValue": [
+					"mart",
+					"mart"
+				]
+			},
+			"table_filter": {
+				"type": "array",
+				"defaultValue": []
+			},
+			"environment": {
+				"type": "string",
+				"defaultValue": "dev"
+			}
+		},
+		"variables": {
+			"dq_lov_table_list": {
+				"type": "Array",
+				"defaultValue": []
+			}
+		},
+		"folder": {
+			"name": "Common"
+		},
+		"annotations": [],
+		"lastPublishTime": "2024-08-29T12:47:29Z"
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}

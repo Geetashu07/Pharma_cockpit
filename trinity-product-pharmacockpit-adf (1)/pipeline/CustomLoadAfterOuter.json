@@ -1,0 +1,881 @@
+{
+	"name": "CustomLoadAfterOuter",
+	"properties": {
+		"activities": [
+			{
+				"name": "ProcessBatch1",
+				"type": "ForEach",
+				"dependsOn": [
+					{
+						"activity": "Batch1",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('Batch1').output.value",
+						"type": "Expression"
+					},
+					"batchCount": 15,
+					"activities": [
+						{
+							"name": "1",
+							"type": "DatabricksNotebook",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "7.00:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"notebookPath": {
+									"value": "@concat(pipeline().parameters.workspace_path,'/Architecture/Custom Logic/Custom_Logic_After_Outer')",
+									"type": "Expression"
+								},
+								"baseParameters": {
+									"path": {
+										"value": "@item().path",
+										"type": "Expression"
+									},
+									"environment": {
+										"value": "@pipeline().globalParameters.environment",
+										"type": "Expression"
+									}
+								}
+							},
+							"linkedServiceName": {
+								"referenceName": "LS_ADB_Trinity_Domain_Sales",
+								"type": "LinkedServiceReference"
+							}
+						}
+					]
+				}
+			},
+			{
+				"name": "Batch1",
+				"type": "Filter",
+				"dependsOn": [
+					{
+						"activity": "Filter SQLS",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('Filter SQLS').output.value",
+						"type": "Expression"
+					},
+					"condition": {
+						"value": "@equals(item().Batch,'1')",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "ProcessBatch2",
+				"type": "ForEach",
+				"dependsOn": [
+					{
+						"activity": "Batch2",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('Batch2').output.value",
+						"type": "Expression"
+					},
+					"batchCount": 15,
+					"activities": [
+						{
+							"name": "2",
+							"type": "DatabricksNotebook",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "7.00:00:00",
+								"retry": 2,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"notebookPath": {
+									"value": "@concat(pipeline().parameters.workspace_path,'/Architecture/Custom Logic/Custom_Logic_After_Outer')",
+									"type": "Expression"
+								},
+								"baseParameters": {
+									"path": {
+										"value": "@item().path",
+										"type": "Expression"
+									},
+									"environment": {
+										"value": "@pipeline().globalParameters.environment",
+										"type": "Expression"
+									}
+								}
+							},
+							"linkedServiceName": {
+								"referenceName": "LS_ADB_Trinity_Domain_Sales",
+								"type": "LinkedServiceReference"
+							}
+						}
+					]
+				}
+			},
+			{
+				"name": "Batch2",
+				"type": "Filter",
+				"dependsOn": [
+					{
+						"activity": "ProcessBatch1",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('Filter SQLS').output.value",
+						"type": "Expression"
+					},
+					"condition": {
+						"value": "@equals(item().Batch,'2')",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "Batch3",
+				"type": "Filter",
+				"dependsOn": [
+					{
+						"activity": "ProcessBatch2",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('Filter SQLS').output.value",
+						"type": "Expression"
+					},
+					"condition": {
+						"value": "@equals(item().Batch,'3')",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "Batch4",
+				"type": "Filter",
+				"dependsOn": [
+					{
+						"activity": "ProcessBatch3",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('Filter SQLS').output.value",
+						"type": "Expression"
+					},
+					"condition": {
+						"value": "@equals(item().Batch,'4')",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "ProcessBatch4",
+				"type": "ForEach",
+				"dependsOn": [
+					{
+						"activity": "Batch4",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('Batch4').output.value",
+						"type": "Expression"
+					},
+					"batchCount": 15,
+					"activities": [
+						{
+							"name": "4",
+							"type": "DatabricksNotebook",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "7.00:00:00",
+								"retry": 2,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"notebookPath": {
+									"value": "@concat(pipeline().parameters.workspace_path,'/Architecture/Custom Logic/Custom_Logic_After_Outer')",
+									"type": "Expression"
+								},
+								"baseParameters": {
+									"path": {
+										"value": "@item().path",
+										"type": "Expression"
+									},
+									"environment": {
+										"value": "@pipeline().globalParameters.environment",
+										"type": "Expression"
+									}
+								}
+							},
+							"linkedServiceName": {
+								"referenceName": "LS_ADB_Trinity_Domain_Sales",
+								"type": "LinkedServiceReference"
+							}
+						}
+					]
+				}
+			},
+			{
+				"name": "ProcessBatch3",
+				"type": "ForEach",
+				"dependsOn": [
+					{
+						"activity": "Batch3",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('Batch3').output.value",
+						"type": "Expression"
+					},
+					"batchCount": 15,
+					"activities": [
+						{
+							"name": "3",
+							"type": "DatabricksNotebook",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "7.00:00:00",
+								"retry": 2,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"notebookPath": {
+									"value": "@concat(pipeline().parameters.workspace_path,'/Architecture/Custom Logic/Custom_Logic_After_Outer')",
+									"type": "Expression"
+								},
+								"baseParameters": {
+									"path": {
+										"value": "@item().path",
+										"type": "Expression"
+									},
+									"environment": {
+										"value": "@pipeline().globalParameters.environment",
+										"type": "Expression"
+									}
+								}
+							},
+							"linkedServiceName": {
+								"referenceName": "LS_ADB_Trinity_Domain_Sales",
+								"type": "LinkedServiceReference"
+							}
+						}
+					]
+				}
+			},
+			{
+				"name": "Batch5",
+				"type": "Filter",
+				"dependsOn": [
+					{
+						"activity": "ProcessBatch4",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('Filter SQLS').output.value",
+						"type": "Expression"
+					},
+					"condition": {
+						"value": "@equals(item().Batch,'5')",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "ProcessBatch5",
+				"type": "ForEach",
+				"dependsOn": [
+					{
+						"activity": "Batch5",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('Batch5').output.value",
+						"type": "Expression"
+					},
+					"batchCount": 15,
+					"activities": [
+						{
+							"name": "5",
+							"type": "DatabricksNotebook",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "7.00:00:00",
+								"retry": 2,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"notebookPath": {
+									"value": "@concat(pipeline().parameters.workspace_path,'/Architecture/Custom Logic/Custom_Logic_After_Outer')",
+									"type": "Expression"
+								},
+								"baseParameters": {
+									"path": {
+										"value": "@item().path",
+										"type": "Expression"
+									},
+									"environment": {
+										"value": "@pipeline().globalParameters.environment",
+										"type": "Expression"
+									}
+								}
+							},
+							"linkedServiceName": {
+								"referenceName": "LS_ADB_Trinity_Domain_Sales",
+								"type": "LinkedServiceReference"
+							}
+						}
+					]
+				}
+			},
+			{
+				"name": "Filter SQLS",
+				"type": "Filter",
+				"dependsOn": [
+					{
+						"activity": "Set variable1",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@pipeline().parameters.LookupScript",
+						"type": "Expression"
+					},
+					"condition": {
+						"value": "@equals(item().isNotebook,'0')",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "ProcessBatch1_Notebook",
+				"type": "ForEach",
+				"dependsOn": [
+					{
+						"activity": "Batch1_Notebook",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('Batch1_Notebook').output.value",
+						"type": "Expression"
+					},
+					"batchCount": 15,
+					"activities": [
+						{
+							"name": "1_Notebook",
+							"type": "DatabricksNotebook",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "7.00:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"notebookPath": {
+									"value": "@concat(pipeline().parameters.workspace_path, '/Architecture/Custom Logic/', item().path)",
+									"type": "Expression"
+								},
+								"baseParameters": {
+									"path": {
+										"value": "@item().path",
+										"type": "Expression"
+									},
+									"environment": {
+										"value": "@pipeline().globalParameters.environment",
+										"type": "Expression"
+									}
+								}
+							},
+							"linkedServiceName": {
+								"referenceName": "LS_ADB_Trinity_Domain_Sales",
+								"type": "LinkedServiceReference"
+							}
+						}
+					]
+				}
+			},
+			{
+				"name": "Batch1_Notebook",
+				"type": "Filter",
+				"dependsOn": [
+					{
+						"activity": "Filter Notebooks",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('Filter Notebooks').output.value",
+						"type": "Expression"
+					},
+					"condition": {
+						"value": "@equals(item().Batch,'1')",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "ProcessBatch2_Notebook",
+				"type": "ForEach",
+				"dependsOn": [
+					{
+						"activity": "Batch2_Notebook",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('Batch2_Notebook').output.value",
+						"type": "Expression"
+					},
+					"batchCount": 15,
+					"activities": [
+						{
+							"name": "2_Notebook",
+							"type": "DatabricksNotebook",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "7.00:00:00",
+								"retry": 2,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"notebookPath": {
+									"value": "@concat(pipeline().parameters.workspace_path, '/Architecture/Custom Logic/', item().path)",
+									"type": "Expression"
+								},
+								"baseParameters": {
+									"path": {
+										"value": "@item().path",
+										"type": "Expression"
+									},
+									"environment": {
+										"value": "@pipeline().globalParameters.environment",
+										"type": "Expression"
+									}
+								}
+							},
+							"linkedServiceName": {
+								"referenceName": "LS_ADB_Trinity_Domain_Sales",
+								"type": "LinkedServiceReference"
+							}
+						}
+					]
+				}
+			},
+			{
+				"name": "Batch2_Notebook",
+				"type": "Filter",
+				"dependsOn": [
+					{
+						"activity": "ProcessBatch1_Notebook",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('Filter Notebooks').output.value",
+						"type": "Expression"
+					},
+					"condition": {
+						"value": "@equals(item().Batch,'2')",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "Batch3_Notebook",
+				"type": "Filter",
+				"dependsOn": [
+					{
+						"activity": "ProcessBatch2_Notebook",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('Filter Notebooks').output.value",
+						"type": "Expression"
+					},
+					"condition": {
+						"value": "@equals(item().Batch,'3')",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "Batch4_Notebook",
+				"type": "Filter",
+				"dependsOn": [
+					{
+						"activity": "ProcessBatch3_Notebook",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('Filter Notebooks').output.value",
+						"type": "Expression"
+					},
+					"condition": {
+						"value": "@equals(item().Batch,'4')",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "ProcessBatch4_Notebook",
+				"type": "ForEach",
+				"dependsOn": [
+					{
+						"activity": "Batch4_Notebook",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('Batch4_Notebook').output.value",
+						"type": "Expression"
+					},
+					"batchCount": 15,
+					"activities": [
+						{
+							"name": "4_Notebook",
+							"type": "DatabricksNotebook",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "7.00:00:00",
+								"retry": 2,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"notebookPath": {
+									"value": "@concat(pipeline().parameters.workspace_path, '/Architecture/Custom Logic/', item().path)",
+									"type": "Expression"
+								},
+								"baseParameters": {
+									"path": {
+										"value": "@item().path",
+										"type": "Expression"
+									},
+									"environment": {
+										"value": "@pipeline().globalParameters.environment",
+										"type": "Expression"
+									}
+								}
+							},
+							"linkedServiceName": {
+								"referenceName": "LS_ADB_Trinity_Domain_Sales",
+								"type": "LinkedServiceReference"
+							}
+						}
+					]
+				}
+			},
+			{
+				"name": "ProcessBatch3_Notebook",
+				"type": "ForEach",
+				"dependsOn": [
+					{
+						"activity": "Batch3_Notebook",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('Batch3_Notebook').output.value",
+						"type": "Expression"
+					},
+					"batchCount": 15,
+					"activities": [
+						{
+							"name": "3_Notebook",
+							"type": "DatabricksNotebook",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "7.00:00:00",
+								"retry": 2,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"notebookPath": {
+									"value": "@concat(pipeline().parameters.workspace_path, '/Architecture/Custom Logic/', item().path)",
+									"type": "Expression"
+								},
+								"baseParameters": {
+									"path": {
+										"value": "@item().path",
+										"type": "Expression"
+									},
+									"environment": {
+										"value": "@pipeline().globalParameters.environment",
+										"type": "Expression"
+									}
+								}
+							},
+							"linkedServiceName": {
+								"referenceName": "LS_ADB_Trinity_Domain_Sales",
+								"type": "LinkedServiceReference"
+							}
+						}
+					]
+				}
+			},
+			{
+				"name": "Batch5_Notebook",
+				"type": "Filter",
+				"dependsOn": [
+					{
+						"activity": "ProcessBatch4_Notebook",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('Filter Notebooks').output.value",
+						"type": "Expression"
+					},
+					"condition": {
+						"value": "@equals(item().Batch,'5')",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "ProcessBatch5_Notebook",
+				"type": "ForEach",
+				"dependsOn": [
+					{
+						"activity": "Batch5_Notebook",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('Batch5_Notebook').output.value",
+						"type": "Expression"
+					},
+					"batchCount": 15,
+					"activities": [
+						{
+							"name": "5_Notebook",
+							"type": "DatabricksNotebook",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "7.00:00:00",
+								"retry": 2,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"notebookPath": {
+									"value": "@concat(pipeline().parameters.workspace_path, '/Architecture/Custom Logic/', item().path)",
+									"type": "Expression"
+								},
+								"baseParameters": {
+									"path": {
+										"value": "@item().path",
+										"type": "Expression"
+									},
+									"environment": {
+										"value": "@pipeline().globalParameters.environment",
+										"type": "Expression"
+									}
+								}
+							},
+							"linkedServiceName": {
+								"referenceName": "LS_ADB_Trinity_Domain_Sales",
+								"type": "LinkedServiceReference"
+							}
+						}
+					]
+				}
+			},
+			{
+				"name": "Filter Notebooks",
+				"type": "Filter",
+				"dependsOn": [
+					{
+						"activity": "Set variable1",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@pipeline().parameters.LookupScript",
+						"type": "Expression"
+					},
+					"condition": {
+						"value": "@equals(item().isNotebook,'1')",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "Set variable1",
+				"type": "SetVariable",
+				"dependsOn": [],
+				"policy": {
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "test4",
+					"value": {
+						"value": "@pipeline().parameters.LookupScript",
+						"type": "Expression"
+					}
+				}
+			}
+		],
+		"parameters": {
+			"workspace_path": {
+				"type": "string",
+				"defaultValue": "/Workspace/Repos/Project - Pharma Cockpit/trinity-product-pharmacockpit-databricks/ADF"
+			},
+			"cluster_id_for_custom_logic": {
+				"type": "string",
+				"defaultValue": "0429-113643-20368004"
+			},
+			"branch_adf_config": {
+				"type": "string",
+				"defaultValue": "master"
+			},
+			"LookupScript": {
+				"type": "array"
+			}
+		},
+		"variables": {
+			"test4": {
+				"type": "Array"
+			},
+			"arraytest": {
+				"type": "Array"
+			}
+		},
+		"folder": {
+			"name": "Common"
+		},
+		"annotations": [],
+		"lastPublishTime": "2024-09-09T12:24:25Z"
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}

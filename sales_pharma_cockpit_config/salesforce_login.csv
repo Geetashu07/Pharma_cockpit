@@ -1,0 +1,9 @@
+Source,Login,Password,Token,ClientID,ClientSecret,URL,APIVersion
+AP4,sex.integration-ap4@rb.com,veevapass-ap4,veevatoken-ap4,,,,
+NA133,sex.integration-na85@rb.com,veevapass-na133,veevatoken-na133,3MVG9KsVczVNcM8yXYaQXbp_owRw2t7w72u6S4kNfESFi.KiH0FAHy9jtHBltyl7Ye6WO9zH20tMNQyjPTOoc,veevaclientsecret-na133,https://rbhealth.my.salesforce.com/,61.0
+UM5,sex.integration-um5@rb.com,veevapass-um5,veevatoken-um5,3MVG9tzQRhEbH_K3w.AxLYgtVMBSHz_PeWbbm.U.hzmUDVJPSYr7Z0GQOvd147w8T.v2yDTAz1PhWk36XdEW5,veevaclientsecret-um5,https://reckitt-emea.my.salesforce.com/,61.0
+IFCN_LATAM,user.medcockpit@reckitt.com,veevapass-ifcnmex,veevatoken-ifcnmex,,,,
+AP13,rbpulseintegration.user@rb.cn,veevapass-ap13,veevatoken-ap13,,,,
+IFCN_NA,stephen.hind@rb.com.align,veevapass-ifcnus,veevatoken-ifcnna,,,,
+EU_SAND,sex.integration-um5@rb.com.eufull,veevapass-sandbox,veevatoken-sandbox,,,,
+ANZB2B,userrbpulseeu@rb.com.prod,cc-anzb2b-pass,cc-anzb2b-token2,,,,

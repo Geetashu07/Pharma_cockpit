@@ -1,0 +1,54 @@
+create or replace temporary view dedup_cycleplanproduct AS
+
+SELECT * FROM (
+
+SELECT
+row_number() OVER (PARTITION BY (Id) ORDER BY SystemModstamp DESC) as ROWNUM,
+Source_Filename,
+Id,
+IsDeleted,
+Name,
+CreatedDate,
+LastModifiedDate,
+Cycle_Plan_Channel_vod__c,
+Channel_vod__c,
+Cycle_Product_vod__c,
+External_Id_vod__c,
+Last_Calculated_vod__c,
+Product_Activity_Goal_vod__c,
+Product_Activity_Max_vod__c,
+Product_Activity_Remaining_vod__c,
+Product_Actual_Activity_vod__c,
+Product_Attainment_vod__c,
+Product_Interactions_Actual_vod__c,
+Product_Interactions_Earned_vod__c,
+Product_Interactions_Goal_vod__c,
+Product_Name_vod__c,
+VExternal_Id_vod__c,
+Country_Code__c,
+Detail_Priority_vod__c,
+Product_Status_vod__c,
+Team_Product_Activity_Goal_vod__c,
+Team_Product_Activity_Max_vod__c,
+Team_Product_Activity_Remaining_vod__c,
+Team_Product_Actual_Activity_vod__c,
+Team_Product_Attainment_vod__c,
+Team_Product_Interactions_Actual_vod__c,
+Team_Product_Interactions_Earned_vod__c,
+Team_Product_Interactions_Goal_vod__c,
+Team_Product_Status_vod__c,
+Activity_Goal_Edit_vod__c,
+Cycle_Plan_vod__c,
+Detail_Group_Name_vod__c,
+Team_Activity_Goal_Edit_vod__c,
+zvod_PM_Awareness__c,
+zvod_PM_Adoption_Level__c,
+zvod_PM_Segment__c,
+zvod_PM_RB_Account_Segmentation__c,
+RB_P0116_Cycle_Plan__c,
+RB_P0116_Target_Account__c
+FROM LAND_cycleplanproduct
+
+) 
+
+WHERE ROWNUM =1

@@ -1,0 +1,9 @@
+schema,table,column,expectedRelationship,compareColumn,isBlock,isActive,triage
+sales_pharma_cockpit_gold,mart_personhistory,startDate,<=,endDate,1,1,SCD
+sales_pharma_cockpit_gold,mart_accounthistory_2,startDate,<=,endDate,1,1,SCD
+sales_pharma_cockpit_gold,mart_accountterritoryhistory_2,startDate,<=,endDate,1,1,SCD
+sales_pharma_cockpit_gold,mart_channelpreferencehistory,startDate,<=,endDate,1,1,SCD
+sales_pharma_cockpit_gold,mart_productmetricshistory_2,startDate,<=,endDate,1,1,SCD
+sales_pharma_cockpit_gold,mart_salesrephistory_2,startDate,<=,endDate,1,1,SCD
+sales_pharma_cockpit_gold,mart_salesterritoryhistory_2,startDate,<=,endDate,1,1,SCD
+sales_pharma_cockpit_gold,mart_userterritoryhistory_2,startDate,<=,endDate,1,1,SCD

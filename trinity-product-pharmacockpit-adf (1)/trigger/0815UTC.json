@@ -1,0 +1,45 @@
+{
+	"name": "0815UTC",
+	"properties": {
+		"description": "Universal (FR,DE)",
+		"annotations": [
+			"PROD"
+		],
+		"runtimeState": "Stopped",
+		"pipelines": [
+			{
+				"pipelineReference": {
+					"referenceName": "SalesEx_Outer",
+					"type": "PipelineReference"
+				},
+				"parameters": {
+					"countries": "('FR','DE')",
+					"sources": "(Universal)",
+					"month": "auto",
+					"date": "auto",
+					"lag": "0",
+					"branch": "master",
+					"environment": "mart",
+					"delete_data_before_load": true
+				}
+			}
+		],
+		"type": "ScheduleTrigger",
+		"typeProperties": {
+			"recurrence": {
+				"frequency": "Day",
+				"interval": 1,
+				"startTime": "2022-01-18T06:14:00Z",
+				"timeZone": "UTC",
+				"schedule": {
+					"minutes": [
+						15
+					],
+					"hours": [
+						8
+					]
+				}
+			}
+		}
+	}
+}

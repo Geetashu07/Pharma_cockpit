@@ -1,0 +1,42 @@
+create or replace temporary view dedup_InventoryMonitoringLine as 
+select * from (
+select
+row_number() OVER (PARTITION BY (Id) ORDER BY SystemModstamp DESC,date_inserted DESC) as ROWNUM,
+Id as InventoryMonitoringLineSrcId,
+IsDeleted,
+Name as InventoryMonitoringLineName,
+CurrencyIsoCode as CurrencyCode,
+RecordTypeId,
+CreatedDate,
+CreatedById,
+LastModifiedDate,
+LastModifiedById,
+SystemModstamp,
+MayEdit,
+IsLocked,
+Inventory_Monitoring_vod__c as InventoryMonitoringSrcId,
+Consumer_Price_vod__c as ConsumerPrice,
+Facings_horizontal_vod__c as FacingsHorizontal,
+Facings_simple_vod__c as FacingsSimple,
+Facings_vertical_vod__c as FacingsVertical,
+Inventory_vod__c as Inventory,
+Layer_vod__c as Layer,
+Mobile_ID_vod__c as MobileId,
+Moved_Goods_vod__c as MovedGoods,
+Position_vod__c as Position,
+Product_vod__c as Product,
+U_M_vod__c as UnitOfMeasure,
+User_Modified_vod__c as UserModified,
+RB_PH_Distribution__c as Distribution,
+RB_PH_End_Date__c as EndDate,
+RB_PH_Pharmacy_Segmentation__c as PharmacySegmentation,
+RB_PH_Photo_Check__c as PhotoCheck,
+RB_PH_Primary_Display__c as PrimaryDisplay,
+RB_PH_Secondary_Display__c as SecondaryDisplay,
+RB_PH_Start_Date__c as StartDate,
+RB_PH_User__c as User,
+RB_PH_Photo_Identifier__c as PhotoIdentifier,
+Source_Filename as SourceFile
+from land_InventoryMonitoringLine
+)
+where ROWNUM = 1

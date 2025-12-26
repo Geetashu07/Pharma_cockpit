@@ -1,0 +1,130 @@
+create or replace temporary view merge_cycleplan as
+select CyclePlanId, CyclePlanSrcId, CycleId, CycleSrcId, EndDate, SalesRepId, 
+SalesRepSrcId, SalesTerritoryId, SalesTerritorySrcId, StartDate, Country, Source, 
+ActualCalls, ChannelInteractionAttainment, ChannelInteractionsEarned, 
+ChannelInteractionsGoal, ChannelInteractionStatus, CreatedDate, DaysRemaining, 
+DaysTotal, PercentCycleCompleted, ProductInteractionAttainment, ProductInteractionsEarned, 
+ProductInteractionsGoal, ProductInteractionStatus, Status, TargetedCalls, 
+TotalTargets, ETLDate, IsDeleted, LastModifiedDate, SourceFile,PartitionCode, ExternalId
+from staging_cycleplan
+AS t1
+JOIN mart.partitions AS p
+ON p.PartitionColumn1 = t1.Country AND p.PartitionColumn2 = t1.Source;
+
+MERGE INTO uatgold.CyclePlan as TRG
+USING 
+merge_cycleplan
+AS SRC
+ON TRG.CyclePlanSrcId= SRC.CyclePlanSrcId and TRG.Source='Veeva' and TRG.Country in $countries and TRG.Country = SRC.Country
+WHEN MATCHED THEN
+UPDATE SET
+ETLDate=SRC.ETLDate,
+Source=SRC.Source,
+SourceFile=SRC.SourceFile,
+CyclePlanId=SRC.CyclePlanId,
+CyclePlanSrcId=SRC.CyclePlanSrcId,
+CycleId=SRC.CycleId,
+CycleSrcId=SRC.CycleSrcId,
+Country=SRC.Country,
+SalesTerritoryId=SRC.SalesTerritoryId,
+SalesTerritorySrcId=SRC.SalesTerritorySrcId,
+IsDeleted=SRC.IsDeleted,
+StartDate=SRC.StartDate,
+EndDate=SRC.EndDate,
+Status=SRC.Status,
+DaysTotal=SRC.DaysTotal,
+DaysRemaining=SRC.DaysRemaining,
+PercentCycleCompleted=SRC.PercentCycleCompleted,
+ChannelInteractionStatus=SRC.ChannelInteractionStatus,
+ChannelInteractionsGoal=SRC.ChannelInteractionsGoal,
+ChannelInteractionsEarned=SRC.ChannelInteractionsEarned,
+ChannelInteractionAttainment=SRC.ChannelInteractionAttainment,
+ProductInteractionsGoal=SRC.ProductInteractionsGoal,
+ProductInteractionsEarned=SRC.ProductInteractionsEarned,
+ProductInteractionAttainment=SRC.ProductInteractionAttainment,
+ProductInteractionStatus=SRC.ProductInteractionStatus,
+CreatedDate=SRC.CreatedDate,
+LastModifiedDate=SRC.LastModifiedDate,
+SalesRepId=SRC.SalesRepId,
+SalesRepSrcId=SRC.SalesRepSrcId,
+ActualCalls=SRC.ActualCalls,
+TargetedCalls=SRC.TargetedCalls,
+TotalTargets=SRC.TotalTargets,
+PartitionCode=SRC.PartitionCode,
+ExternalId=SRC.ExternalId
+
+WHEN NOT MATCHED
+THEN INSERT 
+    (
+CyclePlanId, 
+CyclePlanSrcId, 
+CycleId, 
+CycleSrcId, 
+EndDate, 
+SalesRepId, 
+SalesRepSrcId, 
+SalesTerritoryId, 
+SalesTerritorySrcId, 
+StartDate, 
+Country, 
+Source, 
+ActualCalls, 
+ChannelInteractionAttainment, 
+ChannelInteractionsEarned, 
+ChannelInteractionsGoal, 
+ChannelInteractionStatus, 
+CreatedDate, 
+DaysRemaining, 
+DaysTotal, 
+PercentCycleCompleted, 
+ProductInteractionAttainment, 
+ProductInteractionsEarned, 
+ProductInteractionsGoal, 
+ProductInteractionStatus, 
+Status, 
+TargetedCalls, 
+TotalTargets, 
+ETLDate, 
+IsDeleted, 
+LastModifiedDate, 
+SourceFile,
+PartitionCode,
+ExternalId
+)
+VALUES
+    (
+SRC.CyclePlanId, 
+SRC.CyclePlanSrcId, 
+SRC.CycleId, 
+SRC.CycleSrcId, 
+SRC.EndDate, 
+SRC.SalesRepId, 
+SRC.SalesRepSrcId, 
+SRC.SalesTerritoryId, 
+SRC.SalesTerritorySrcId, 
+SRC.StartDate, 
+SRC.Country, 
+SRC.Source, 
+SRC.ActualCalls, 
+SRC.ChannelInteractionAttainment, 
+SRC.ChannelInteractionsEarned, 
+SRC.ChannelInteractionsGoal, 
+SRC.ChannelInteractionStatus, 
+SRC.CreatedDate, 
+SRC.DaysRemaining, 
+SRC.DaysTotal, 
+SRC.PercentCycleCompleted, 
+SRC.ProductInteractionAttainment, 
+SRC.ProductInteractionsEarned, 
+SRC.ProductInteractionsGoal, 
+SRC.ProductInteractionStatus, 
+SRC.Status, 
+SRC.TargetedCalls, 
+SRC.TotalTargets, 
+SRC.ETLDate, 
+SRC.IsDeleted, 
+SRC.LastModifiedDate, 
+SRC.SourceFile,
+SRC.PartitionCode,
+SRC.ExternalId
+)

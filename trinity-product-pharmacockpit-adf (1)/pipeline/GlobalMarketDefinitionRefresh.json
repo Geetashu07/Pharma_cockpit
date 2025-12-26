@@ -1,0 +1,201 @@
+{
+	"name": "GlobalMarketDefinitionRefresh",
+	"properties": {
+		"activities": [
+			{
+				"name": "Ingest Market Definition Data",
+				"type": "DatabricksNotebook",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "7.00:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"notebookPath": {
+						"value": "@concat(pipeline().parameters.workspace_path,'/Architecture/CustomDataFixing/marketDefinition_powerapps_ingestMappings')\n",
+						"type": "Expression"
+					},
+					"baseParameters": {
+						"environment": {
+							"value": "@pipeline().globalParameters.environment",
+							"type": "Expression"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "LS_ADB_Trinity_Domain_Sales",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "GetPartitionDictionary",
+				"description": "Uses lag parameter to construct partition dict, this dict is used to determine period of data should undergo etl",
+				"type": "DatabricksNotebook",
+				"dependsOn": [
+					{
+						"activity": "Ingest Market Definition Data",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "7.00:00:00",
+					"retry": 1,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"notebookPath": {
+						"value": "@concat(pipeline().parameters.workspace_path,'/Architecture/Bronze/GetPartitionDictionary')",
+						"type": "Expression"
+					},
+					"baseParameters": {
+						"lag": {
+							"value": "0,1",
+							"type": "Expression"
+						},
+						"tenant": {
+							"value": "CLOSE_UP",
+							"type": "Expression"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "LS_ADB_Trinity_Domain_Sales",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "BronzeToSilver",
+				"type": "DatabricksNotebook",
+				"dependsOn": [
+					{
+						"activity": "GetPartitionDictionary",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "7.00:00:00",
+					"retry": 1,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"notebookPath": {
+						"value": "@concat(pipeline().parameters.workspace_path,'/Architecture/Bronze/BronzeToSilver')",
+						"type": "Expression"
+					},
+					"baseParameters": {
+						"etl_key": {
+							"value": "prescriber_market_definition_2",
+							"type": "Expression"
+						},
+						"partition_dictionary": {
+							"value": "@activity('GetPartitionDictionary').output.Runoutput",
+							"type": "Expression"
+						},
+						"branch": {
+							"value": "@pipeline().parameters.branch",
+							"type": "Expression"
+						},
+						"countries": {
+							"value": "@pipeline().parameters.countries",
+							"type": "Expression"
+						},
+						"raise_error_when_no_data": {
+							"value": "@pipeline().parameters.raise_error_when_no_data",
+							"type": "Expression"
+						},
+						"environment": {
+							"value": "@pipeline().globalParameters.environment",
+							"type": "Expression"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "LS_ADB_Trinity_Domain_Sales",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "Export Market Definition data",
+				"type": "DatabricksNotebook",
+				"dependsOn": [
+					{
+						"activity": "BronzeToSilver",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "7.00:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"notebookPath": {
+						"value": "@concat(pipeline().parameters.workspace_path,'/Architecture/CustomDataFixing/marketDefinition_powerapps_export')",
+						"type": "Expression"
+					},
+					"baseParameters": {
+						"environment": {
+							"value": "@pipeline().globalParameters.environment",
+							"type": "Expression"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "LS_ADB_Trinity_Domain_Sales",
+					"type": "LinkedServiceReference"
+				}
+			}
+		],
+		"parameters": {
+			"cluster_id": {
+				"type": "string",
+				"defaultValue": "0429-113643-20368004"
+			},
+			"workspace_path": {
+				"type": "string",
+				"defaultValue": "/Workspace/Repos/Project - Pharma Cockpit/trinity-product-pharmacockpit-databricks/ADF"
+			},
+			"branch": {
+				"type": "string",
+				"defaultValue": "master"
+			},
+			"countries": {
+				"type": "string",
+				"defaultValue": "('MX', 'EC', 'PE', 'CO', 'US')"
+			},
+			"raise_error_when_no_data": {
+				"type": "string",
+				"defaultValue": "true"
+			},
+			"environment": {
+				"type": "string",
+				"defaultValue": "dev"
+			}
+		},
+		"folder": {
+			"name": "Common/Maintenance"
+		},
+		"annotations": [],
+		"lastPublishTime": "2024-07-08T11:39:39Z"
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}

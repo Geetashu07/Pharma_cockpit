@@ -1,0 +1,51 @@
+CompanyCode|PartnerCode|SalesRepCode|CustomerCode|VisitDate|VisitKey|VisitCycleCode|VisitCycleDesc|VisitCycleType|VisitConfirmationStatus|ScheduleStartTime|ScheduleEndTime|OperationFlag
+PT|HQ|||2025-10-05||Republic Day|National|||1900-01-01 00:00:00|1900-01-01 00:00:00|
+PT|HQ|||2025-12-01||Independence Restoration Day|National|||1900-01-01 00:00:00|1900-01-01 00:00:00|
+PT|HQ|||2025-12-08||Immaculate Conception|National|||1900-01-01 00:00:00|1900-01-01 00:00:00|
+PT|HQ|00000075|1000000206|2025-12-16||HQCY0000007500000001|Adhoc Route Plan 1||Y|1900-01-01 00:00:00|1900-01-01 00:00:00|
+PT|HQ|00000075|1000002242|2025-12-16||HQCY0000007500000001|Adhoc Route Plan 1||N|1900-01-01 00:00:00|1900-01-01 00:00:00|
+PT|HQ|00000074|1000002242|2025-12-18||HQCY0000007400000001|Adhoc Route Plan 1|| |1900-01-01 00:00:00|1900-01-01 00:00:00|
+PT|HQ|00000075|1000000206|2025-12-22||HQCY0000007500000001|Adhoc Route Plan 1||Y|1900-01-01 00:00:00|1900-01-01 00:00:00|
+PT|HQ|00000075|1000000206|2025-12-23||HQCY0000007500000001|Adhoc Route Plan 1||N|1900-01-01 00:00:00|1900-01-01 00:00:00|
+PT|HQ|||2025-12-25||Christmas|National|||1900-01-01 00:00:00|1900-01-01 00:00:00|
+
+
+
+
+
+
+
+
+
+
+CompanyCode|PartnerCode|SalesRepCode|CustomerCode|VisitDate|VisitKey|VisitCycleCode|VisitCycleDesc|VisitCycleType|VisitConfirmationStatus|ScheduleStartTime|ScheduleEndTime|OperationFlag
+RO|HQ|||2025-08-15||Bank Holiday|National|||1900-01-01 00:00:00|1900-01-01 00:00:00|
+RO|HQ|||2025-12-01||Bank Holiday|National|||1900-01-01 00:00:00|1900-01-01 00:00:00|
+RO|HQ|||2025-12-24||Bank Holiday|National|||1900-01-01 00:00:00|1900-01-01 00:00:00|
+RO|HQ|113|174289|2025-12-24||HQCY11300000001|Adhoc Route Plan 1|||1900-01-01 00:00:00|1900-01-01 00:00:00|
+RO|HQ|||2025-12-25||Bank Holiday|National|||1900-01-01 00:00:00|1900-01-01 00:00:00|
+RO|HQ|||2025-12-26||Bank Holiday|National|||1900-01-01 00:00:00|1900-01-01 00:00:00|
+RO|HQ|||2025-12-31||Bank Holiday|National|||1900-01-01 00:00:00|1900-01-01 00:00:00|
+RO|HQ|||2026-01-01||Bank Holiday|National|||1900-01-01 00:00:00|1900-01-01 00:00:00|
+RO|HQ|||2026-01-02||Bank Holiday|National|||1900-01-01 00:00:00|1900-01-01 00:00:00|
+RO|HQ|||2026-01-06||Bank Holiday|National|||1900-01-01 00:00:00|1900-01-01 00:00:00|
+RO|HQ|||2026-01-07||Bank Holiday|National|||1900-01-01 00:00:00|1900-01-01 00:00:00|
+RO|HQ|||2026-01-24||Bank Holiday|National|||1900-01-01 00:00:00|1900-01-01 00:00:00|
+
+
+
+
+
+
+
+CompanyCode|PartnerCode|SalesRepCode|CustomerCode|VisitDate|VisitKey|VisitCycleCode|VisitCycleDesc|VisitCycleType|VisitConfirmationStatus|ScheduleStartTime|ScheduleEndTime|OperationFlag
+ES|HQ|||2025-10-12||National Day of Spain|National|||1900-01-01 00:00:00|1900-01-01 00:00:00|
+ES|HQ|||2025-11-01||All Saints' Day|National|||1900-01-01 00:00:00|1900-01-01 00:00:00|
+ES|HQ|||2025-12-06||Spanish Constitution Day |National|||1900-01-01 00:00:00|1900-01-01 00:00:00|
+ES|HQ|||2025-12-08||Feast of the Immaculate Conception|National|||1900-01-01 00:00:00|1900-01-01 00:00:00|
+ES|HQ|00000052||2025-12-18|VSHQ000000522025101015490216|ACT03|Company meeting|O||2025-12-18 00:00:00|2025-12-18 00:00:00|R
+ES|HQ|||2025-12-25||Christmas|National|||1900-01-01 00:00:00|1900-01-01 00:00:00|
+ES|HQ|||2025-12-26||Boxing Day|National|||1900-01-01 00:00:00|1900-01-01 00:00:00|
+ES|HQ|00000048|1000060466|2026-01-01||HQCY000000487700000003|Tele Sales Cycle Route 00000048|||1900-01-01 00:00:00|1900-01-01 00:00:00|
+ES|HQ|00000048|1000000061|2026-01-12||HQCY000000487700000003|Tele Sales Cycle Route 00000048|||1900-01-01 00:00:00|1900-01-01 00:00:00|
+ES|HQ|00000048|1000060454|2026-01-30||HQCY000000487700000003|Tele Sales Cycle Route 00000048|||1900-01-01 00:00:00|1900-01-01 00:00:00|
